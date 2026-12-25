@@ -26,7 +26,8 @@ export function blossom(layer, E, PH) {
   for (const [n, p, r, s] of B) { const P = p.map((q) => px(...q)), x = P.map((q) => q.x), y = P.map((q) => q.y); layer(n, (m) => branch(m, P, r, s, { from: .16 }), { reach: [V(Math.min(...x) - 1.1, Math.min(...y) - 1.1, .4), V(Math.max(...x) + 1.1, Math.max(...y) + 1.1, .4)], foot: P[0], neck: P[3], r: 1 }) }
   layer('front', (m) => { branch(m, [px(-4.6, 2.6, 6), px(-3.3, 1.9, 6.2), px(-2.5, 1.65, 6.3)], .05, 71, { fine: 0, dense: 1, size: .8 }); branch(m, [px(4.7, 2.5, 6), px(3.5, 2.05, 6.2), px(2.7, 1.9, 6.4)], .05, 72, { fine: 0, dense: 1, size: .8 }) }, { half: 1 })
   const c = E.camera; c.fov = 26.6; c.near = 1; c.far = 60; c.position.set(0, -.9, 14); c.lookAt(0, .05, 0); E.focus = V(0, 1.5, .15); E.aperture = .24; E.subject = V(0, 1.6, 0); E.reach = 8
-  E.softbox({ at: [8.5, 5.5, 11], to: [0, 1.5, 0], w: 4, h: 4, power: 980, color: 0xffd2a4, angle: 34, blend: .3, near: 5, far: 34, bias: -.00025, map: E.shadow })
+  // the last of the sun, low and behind on the right, so the petals glow
+  E.softbox({ at: [8.5, 4.6, -10.5], to: [0, 1.5, 0], w: 3, h: 3, power: 3600, color: 0xffb070, angle: 34, blend: .3, near: 4, far: 36, bias: -.00025, map: E.shadow })
   E.bounce = [0xffd0dc, .46]
   E.room = (d) => { const up = Math.max(0, d.y), dn = Math.max(0, -d.y), f = Math.max(0, d.z), h = 1 - Math.abs(d.y); return [.20 * up + .16 * h + .07 * f + .12 * dn, .25 * up + .19 * h + .08 * f + .13 * dn, .42 * up + .30 * h + .10 * f + .18 * dn] }
 }

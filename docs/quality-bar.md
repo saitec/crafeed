@@ -28,4 +28,4 @@ One world, one sun. You land among daisies in plain daylight, go under them, com
 - Four brands have only one ad picture, so their cards have no side ads.
 - The ads and founder photos are the small files from the old site, so they go soft on very large screens.
 - Sound is only real recordings of buttons (Josh W. Comeau's button-sounds, MIT). Nobody here could listen to them on the page, only check that they play.
-- The page opens after about 0.45 MB on a phone and 0.8 MB on a laptop. The rest of the home page (about 3 MB more on a phone) follows in scroll order while you read the first screen.
+- The page opens after about 0.33 MB on a phone and 0.8 MB on a laptop. The rest of the home page (about 3 MB more on a phone) follows in scroll order while you read the first screen.

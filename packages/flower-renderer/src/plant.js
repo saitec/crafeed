@@ -31,7 +31,8 @@ export function tube(ms, pts, r, c, { seg = 22, sides = 8, tr: T = .15, ro = .5,
 }
 export const GREEN = hex('#4c8a34'), DEEP = hex('#1f5a2a'), LIME = hex('#8fb84c'), SUN = hex('#ff9a10'), EGG = hex('#ffc022'), OCH = hex('#d9780c')
 export const KIND = {
-  white: { a: hex('#fffdf6'), b: hex('#f1efe2'), t: hex('#ffffff') }, pink: { a: hex('#ff74b6'), b: hex('#ffe0ec'), t: hex('#ff5aa8') }, rose: { a: hex('#ff3d92'), b: hex('#ffb4d4'), t: hex('#f02a80') }, blush: { a: hex('#ffa6d0'), b: hex('#fff4f7'), t: hex('#ff94c6') }, coral: { a: hex('#ff7a5a'), b: hex('#ffc09a'), t: hex('#ff6248') }
+  white: { a: hex('#fffdf6'), b: hex('#f1efe2'), t: hex('#ffffff') }, pink: { a: hex('#ff74b6'), b: hex('#ffe0ec'), t: hex('#ff5aa8') }, rose: { a: hex('#ff3d92'), b: hex('#ffb4d4'), t: hex('#f02a80') }, blush: { a: hex('#ffa6d0'), b: hex('#fff4f7'), t: hex('#ff94c6') }, magenta: { a: hex('#ee2f8d'), b: hex('#ffc0de'), t: hex('#d81b74') }, coral: { a: hex('#ff7a5a'), b: hex('#ffc09a'), t: hex('#ff6248') },
+  lilac: { a: hex('#a990ff'), b: hex('#efe6ff'), t: hex('#9277f4') }, butter: { a: hex('#ffd23c'), b: hex('#ffe98c'), t: hex('#ffc21a') }
 }
 // p: the middle of the face, face: where it looks, root: where the stem leaves the ground
 export function daisy(ms, { p, face, r = .78, kind = 'white', root, seed = 1, fine = 1, open = 1, thick = .034 }) {
@@ -42,7 +43,7 @@ export function daisy(ms, { p, face, r = .78, kind = 'white', root, seed = 1, fi
   // the middle: a dome of tiny florets in a sunflower spiral, open ones at the rim, tight ones in the centre
   const N = fine ? 300 : 60, dome = rc * .78; ball(ms, rc * .97, M.clone().multiply(new THREE.Matrix4().makeScale(1, 1, .79)), mul(SUN, 1.05), .8, .6, fine ? 12 : 6)
   for (let i = 0; i < N; i++) { const t = (i + .5) / N, a = i * 2.399963, q = Math.sqrt(t), rr = rc * q, z = dome * Math.sqrt(Math.max(0, 1 - q * q * .93)), nx = V(Math.cos(a) * q, Math.sin(a) * q, .35 + .9 * (1 - q)).normalize(), F = M.clone().multiply(place(V(Math.cos(a) * rr, Math.sin(a) * rr, z), nx)), s = rc * (fine ? .082 : .16) * mix(.82, 1.2, R()), c = mul(lerp3(lerp3(LIME, EGG, .88), lerp3(EGG, SUN, .8), ss(.02, .5, t)), mix(.92, 1.12, R()))
-    ball(ms, s, F.multiply(new THREE.Matrix4().makeScale(1, 1, 1.7)), c, .7, .55, fine ? 4 : 3); if (fine && t > .38) for (let k = 0; k < 3; k++) { const b = k * 2.09 + a; ball(ms, s * .42, F.clone().multiply(tr(Math.cos(b) * s * .95, Math.sin(b) * s * .95, s * .95)), mul(EGG, 1.06), .5, .5, 3) } }
+    ball(ms, s, F.multiply(new THREE.Matrix4().makeScale(1, 1, 1.35)), mul(c, 1.25), .9, .55, fine ? 4 : 3); if (fine && t > .38) for (let k = 0; k < 3; k++) { const b = k * 2.09 + a; ball(ms, s * .42, F.clone().multiply(tr(Math.cos(b) * s * .95, Math.sin(b) * s * .95, s * .95)), mul(EGG, 1.06), .5, .5, 3) } }
   // the green cup behind it, in scales
   for (let k = 0; k < 2; k++) for (let i = 0; i < 13; i++) petal(ms, { L: rc * (k ? 1.02 : 1.2), W: rc * .42, lift: 0, droop: -.28, cup: .3, ridge: .02, nu: 4, nv: 3, tip: .5, seed: i, tr: .25, ro: .55, col: (u) => lerp3(mul(GREEN, .9), LIME, u * .5) }, M.clone().multiply(rot(V(0, 0, 1), (i + k * .5) / 13 * 6.283)).multiply(tr(0, rc * .12, -.17 * r - k * .025)))
   if (root) { const back = p.clone().addScaledVector(face.clone().normalize(), -.16 * r), d = back.distanceTo(root), neck = back.clone().addScaledVector(face.clone().normalize(), -d * .22).add(V(0, -d * .20, 0)); const L = [root, root.clone().lerp(neck, .55).add(V((R() - .5) * .25, 0, (R() - .5) * .1)), neck, back]; tube(ms, L, (u) => thick * mix(1.12, .92, u) * (1 + .7 * ss(.93, 1, u)), (u, a) => mul(lerp3(GREEN, LIME, .25 + .25 * u), 1 + .10 * Math.cos(a * 5)), { seg: 30, sides: 10, tr: .2, ro: .46, bump: .05, seed }); return back }
@@ -63,3 +64,32 @@ export function blade(ms, { p, h = 1.4, w = .05, lean = V(.3, 0, .1), seed = 1 }
   const R = rng(seed * 31), a = R() * 3, c = lerp3(lerp3(DEEP, GREEN, R()), LIME, R() * .45), sx = Math.cos(a), sz = Math.sin(a), b = .2 + R() * .5
   ms.grid(10, 2, (u, v0) => { const v = v0 * 2 - 1, q = w * .5 * (1 - Math.pow(u, 2.2)) * mix(.75, 1, ss(0, .3, u)); return { p: V(p.x + lean.x * h * u * u + v * q * sx, p.y + h * u * (1 - b * .3 * u * u), p.z + lean.z * h * u * u + v * q * sz + Math.abs(v) * q * .5), c: mul(c, mix(.55, 1.15, u) * (1 + (v0 === .5 ? .12 : 0))), tr: .6, ro: .4, q: [u, v, 0, seed] } })
 }
+
+// A daisy grown round a picture. The middle is a soft square, so the petals start further out at its corners. Gives back what the photo needs.
+export const squircle = (a, n = 4.6) => Math.pow(Math.pow(Math.abs(Math.sin(a)), n) + Math.pow(Math.abs(Math.cos(a)), n), -1 / n)
+export function framed(ms, { p, face, r = 1, kind = 'white', root, seed = 1, q = 1 }) {
+  const R = rng(seed * 4409), K = KIND[kind], M = place(p, face, 0), rc = r * .625
+  for (let ring = 0; ring < 3; ring++) { const cnt = [27, 25, 21][ring]; for (let i = 0; i < cnt; i++) { const a = (i + ring * .37 + (R() - .5) * .5) / cnt * 2 * PI, s = rc * squircle(a), L = (r * mix(1.0, squircle(a), .42) - s * .86) * mix(.90, 1.10, R()) * [1, .97, .88][ring], sh = mix(.92, 1.04, R()), sd = R() * 40
+    petal(ms, { L, W: r * mix(.215, .275, R()), lift: mix(.10, .34, R()) * (ring === 2 ? 1.35 : 1), droop: mix(.10, .46, R()) * (ring === 2 ? .5 : 1), cup: mix(.05, .36, R()), ridge: .055, twist: (R() - .5) * .4, side: (R() - .5) * .14, seed: sd, nu: 14, nv: 8, tr: .85, ro: .52, col: (u, v) => mul(lerp3(lerp3(K.b, K.a, ss(.05, .55, u)), K.t, ss(.6, 1, u) * .5), sh * (1 - .05 * ss(.3, 0, u))) },
+      M.clone().multiply(rot(V(0, 0, 1), a)).multiply(tr(0, s * .86, -.035 * r * (1 - ring))).multiply(rot(V(1, 0, 0), mix(-.12, .10, R()) + (ring === 2 ? .10 : 0)))) } }
+  ms.grid(2, 60, (u, v) => { const a = v * 2 * PI, b = rc * squircle(a) * mix(.80, 1.05, u); return { p: V(Math.sin(a) * b, Math.cos(a) * b, r * (.085 - .02 * u)), c: mul(SUN, 1.2), tr: .8, ro: .6 } }, M)
+  // the rim: a narrow band of tiny florets, the same ones a plain daisy has
+  for (let i = 0; i < 170; i++) { const a = i / 170 * 2 * PI + (R() - .5) * .03, b = rc * squircle(a) * mix(.925, 1.02, R()), F = M.clone().multiply(place(V(Math.sin(a) * b, Math.cos(a) * b, r * mix(.105, .135, R())), V(Math.sin(a) * .5, Math.cos(a) * .5, 1).normalize())), s = r * .027 * mix(.8, 1.25, R()); ball(ms, s, F.multiply(new THREE.Matrix4().makeScale(1, 1, 1.5)), mul(lerp3(EGG, SUN, R() * .5), 1.35), .9, .55, 4) }
+  if (root) stem(ms, p, face, root, r, seed)
+  return { M, rc: rc * .965 }
+}
+export function stem(ms, p, face, root, r, seed) {
+  const R = rng(seed * 61), back = p.clone().addScaledVector(face.clone().normalize(), -.10 * r), d = back.distanceTo(root), neck = back.clone().add(V((R() - .5) * .1 * r, -d * .3, -.12 * r)), w = .022 + r * .030
+  const C = tube(ms, [root, root.clone().lerp(neck, .5).add(V((R() - .5) * .22 * d * .4, 0, 0)), neck, back], (u) => w * mix(1.15, .9, u), (u, a) => mul(lerp3(GREEN, LIME, .2 + .25 * u), 1 + .10 * Math.cos(a * 5)), { seg: 26, sides: 9, tr: .2, ro: .46, bump: .05, seed })
+  for (let i = 0; i < 7; i++) { const u = mix(.06, .62, (i + R() * .6) / 7), q = C.getPointAt(u), a = i * 2.4 + R(); leaf(ms, { p: q, dir: V(Math.cos(a), .7 + R() * .5, Math.sin(a) * .6 + .2), L: r * mix(.42, .72, R()) * (1.1 - u * .6), seed: seed * 17 + i }) }
+}
+// far off, a flower is a small ragged disc and a yellow dot
+export function speck(ms, { p, r = .2, kind = 'white', seed = 1 }) {
+  const R = rng(seed * 97), K = KIND[kind], M = place(p, V((R() - .5) * .8, .5 + R() * .7, .8), R() * 6); ms.grid(2, 20, (u, v) => { const a = v * 2 * PI, q = r * u * (u > .9 ? .80 + .20 * Math.cos(v * 10 * 2 * PI) : 1); return { p: V(Math.sin(a) * q, Math.cos(a) * q, .12 * r * u), c: lerp3(K.b, K.a, u * .8), tr: .8, ro: .6 } }, M); ball(ms, r * .3, M.clone().multiply(tr(0, 0, .05 * r)), mul(EGG, 1.1), .7, .6, 3)
+}
+export function grass(ms, { p, h = .6, w = .03, seed = 1, dry = 0, nu = 5, lean = .5 }) {
+  const R = rng(seed * 53 + 7), a = R() * 6.283, la = R() * 6.283, k = lean * (.25 + R()), sx = Math.cos(a) , sz = Math.sin(a) * .6, dx = Math.cos(la) * k, dz = Math.sin(la) * k * .7, c = lerp3(lerp3(lerp3(DEEP, GREEN, .25 + R() * .75), LIME, R() * .5), hex('#d9b65a'), R() < .06 + dry * .5 ? .3 + R() * .6 : dry * .35), bend = .25 + R() * .45
+  ms.grid(nu, 2, (u, v0) => { const v = v0 * 2 - 1, q = w * .5 * (1 - Math.pow(u, 2.4)) + .0015; return { p: V(p.x + dx * h * u * u + v * q * sx, p.y + h * u * (1 - bend * .45 * u * u), p.z + dz * h * u * u + v * q * sz), c: mul(c, mix(.42, 1.18, u) * (v0 === .5 ? 1.1 : 1)), tr: .75, ro: .42 } })
+}
+export function pad(ms, { p, r = .5, seed = 1 }) { const R = rng(seed * 29), t0 = R() * 6.28, c = lerp3(DEEP, lerp3(GREEN, LIME, R() * .6), .55 + R() * .4); ms.grid(8, 40, (u, v) => { const a = t0 + mix(.13, 6.15, v), q = r * u * (1 + .025 * Math.sin(a * 5 + seed)); return { p: V(p.x + Math.cos(a) * q, p.y + .012 + .02 * r * u * u * (1 + Math.sin(a * 3 + seed)), p.z + Math.sin(a) * q), c: mul(c, (.9 + .18 * Math.pow(Math.abs(Math.cos(a * 6.5)), 14) * (1 - u) + .12 * u) ), tr: .3, ro: .34 } }) }
+export function lily(ms, { p, r = .3, seed = 1 }) { const R = rng(seed * 11), M = place(p, V(0, 1, .12)); for (let k = 0; k < 4; k++) for (let i = 0; i < 9 - k; i++) petal(ms, { L: r * (1 - k * .12), W: r * .40, lift: .10, droop: -.10, cup: .45, ridge: 0, tip: .42, round: 1.35, base: .55, notch: 0, wave: .01, nu: 10, nv: 7, seed: i + k * 9, tr: .7, col: (u) => lerp3(hex('#ff9fc4'), hex('#fff6fa'), ss(0, .65, u)) }, M.clone().multiply(rot(V(0, 0, 1), (i + k * .5 + R() * .2) / (9 - k) * 6.283)).multiply(tr(0, r * .10, .02 * k)).multiply(rot(V(1, 0, 0), .16 + k * .32))); ball(ms, r * .17, M.clone().multiply(tr(0, 0, r * .16)), mul(EGG, 1.3), .8, .6, 6) }

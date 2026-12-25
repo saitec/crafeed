@@ -1,25 +1,27 @@
 // Your Muppet Web engine, pointed at a set outdoors: the same moving lens, moving lamp and sampled sky, averaged.
 // The one thing added: every sample also draws each layer on its own (with real holes round it), so the page can lean one flower without the rest.
 import * as THREE from '../lib/three.module.min.js'
-import { Engine, uSeed } from './engine.js'
+import { Engine, uSeed, uKey, uSky } from './engine.js'
 export function material() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .5, metalness: 0 })
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aM; attribute vec4 aQ; varying vec2 vM; varying vec4 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=aM; vQ=aQ;')
+    s.uniforms.uKey = uKey; s.uniforms.uSky = uSky
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uKey, uSky; attribute vec2 aM; attribute vec4 aQ; varying vec2 vM; varying vec4 vQ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=aM; vQ=aQ;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec2 vM; varying vec4 vQ;
 float h1(float p){ return fract(sin(p*127.1)*43758.5453); } float n1(float x){ float i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(h1(i),h1(i+1.),f); }
 float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
-float vein(vec4 q){ return n2(vec2(q.y*7.+q.w,q.x*1.6))*.6+n2(vec2(q.y*19.+q.w*3.,q.x*2.6))*.4; }`)
+// fine lines running the length of the petal, fading out at the tip
+float vein(vec4 q){ float a=.5+.5*cos(q.y*44.+n1(q.x*3.+q.w)*1.6), b=n2(vec2(q.y*26.+q.w*3.,q.x*1.1)); return mix(.55,a*.55+b*.45,smoothstep(1.,.55,q.x)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
- if(vQ.z>.5&&vQ.z<1.5){ float k=vein(vQ); diffuseColor.rgb*=mix(.90,1.05,k); } if(vQ.z>1.5){ float b=n2(vec2(vQ.y*9.,vQ.x*60.+vQ.w)); diffuseColor.rgb*=mix(.45,1.35,b); }`)
+ if(vQ.z>.5&&vQ.z<1.5){ float k=vein(vQ); diffuseColor.rgb*=mix(.93,1.03,k); } if(vQ.z>1.5){ float b=n2(vec2(vQ.y*9.,vQ.x*60.+vQ.w)); diffuseColor.rgb*=mix(.45,1.35,b); }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=vM.y;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
- if(vQ.z>.5){ float hh=vQ.z<1.5?vein(vQ)*.012:n2(vec2(vQ.y*9.,vQ.x*60.+vQ.w))*.03; vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition); vec3 r1=cross(dy,normal),r2=cross(normal,dx); float dt=dot(dx,r1); vec3 gg=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); vec3 nn=abs(dt)*normal-gg; if(dot(nn,nn)>1e-20) normal=normalize(nn); }`)
+ if(vQ.z>.5){ float hh=vQ.z<1.5?vein(vQ)*.0045:n2(vec2(vQ.y*9.,vQ.x*60.+vQ.w))*.03; vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition); vec3 r1=cross(dy,normal),r2=cross(normal,dx); float dt=dot(dx,r1); vec3 gg=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2); vec3 nn=abs(dt)*normal-gg; if(dot(nn,nn)>1e-20) normal=normalize(nn); }`)
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
 void RE_Direct_Leaf(const in IncidentLight dl,const in vec3 gp,const in vec3 gn,const in vec3 gv,const in vec3 gc,const in PhysicalMaterial m,inout ReflectedLight rl){
   float nl=dot(gn,dl.direction), T=vM.x, f=clamp((nl+.25*T)/(1.+.25*T),0.,1.), b=clamp(-nl,0.,1.); vec3 E=dl.color*RECIPROCAL_PI, d=m.diffuseColor;
-  rl.directDiffuse+=E*(d*f+T*.62*b*d*sqrt(max(d,0.))); rl.directSpecular+=saturate(nl)*dl.color*BRDF_GGX_Leaf(dl.direction,gv,gn,m)*.55; }
+  rl.directDiffuse+=E*(d*f+T*.95*pow(b,.7)*pow(max(d,0.),vec3(1.5))); rl.directSpecular+=saturate(nl)*dl.color*BRDF_GGX_Leaf(dl.direction,gv,gn,m)*.55; }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Leaf
 `).replace('BRDF_GGX_Leaf(dl.direction,gv,gn,m)', 'BRDF_GGX(dl.direction,gv,gn,m)')

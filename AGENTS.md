@@ -15,7 +15,7 @@ The Crafeed website: a static page with WebGL 2 scenes. `main` publishes itself,
 
 - `apps/web/build.py`: all copy, numbers, quotes and markup. The page is one f-string, so literal braces are doubled (`{{ }}`).
 - `apps/web/site/app.js`: starts everything. Pages are `.view` elements switched by the address hash.
-- `meadow.js`: which scenes are awake and how big they are. `render.js`: the one shared WebGL context. `sets.js`, `flowers.js`, `dig.js`, `cards.js`, `moon.js`: one painter each.
+- `meadow.js`: which scenes are awake and how big they are. `render.js`: the one shared WebGL context. `sets.js`, `flowers.js`, `dig.js`, `cards.js`, `moon.js`: one painter each. `petals.js`: every loose petal and the air that moves it, run on the graphics card. `loose.js` hands it to the meadows.
 - `fieldset.js`, `places.js`, `digset.js`: written by bake scripts. Do not edit.
 - `apps/web/dist`: generated. Do not edit or commit.
 

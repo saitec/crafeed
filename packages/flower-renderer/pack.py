@@ -3,10 +3,7 @@
 import numpy as np,json,sys,os
 from PIL import Image,ImageFilter
 from scipy import ndimage as nd
-from comp import tone,load
-def warm(c): # the hearts and buds: lift the yellow and push it towards orange, leave petals and leaves alone
-    r,g,b=c[...,0],c[...,1],c[...,2]; mx=np.maximum(np.maximum(r,g),1e-3); w=np.clip(((np.minimum(r,g)-b)/mx-.38)/.25,0,1)*np.clip((r-g*.98)/(mx*.05),0,1); w=w[...,None]
-    y=np.power(np.clip(c,0,1),.66)*np.array([1.05,.90,.55]); return np.clip(c*(1-w)+y*w,0,1)
+from comp import tone,load,warm
 SITE='../../apps/web/site/'; old={}
 p=SITE+'fieldset.js'
 if os.path.exists(p): old=json.loads(open(p).read().split('FIELD = ')[1])
@@ -17,7 +14,9 @@ for S in sys.argv[1:]:
     if name=='daisy': # nothing shows through the blurred front from here down
         f=next(l for l in m['layers'] if l['name']=='front'); A=load(S,f)[1][...,0]; q5=np.percentile(A,5,axis=1); mn=A.mean(1); ok=np.where((mn>.93)&(q5>.6))[0]; solid=int(ok[0]) if len(ok) else int(H*.8); cut=min(H,solid+int(H*.10)); print(S,'hidden below',round(cut/H,3))
     for l in m['layers']:
-        c,A=load(S,l); rgb=tone(c,ex); rgb=warm(rgb) if name=='daisy' else rgb; a=A[...,0]; n=l['name']; far=n in('back','front'); a=np.where(a<.012,0,a); k=1
+        c,A=load(S,l); rgb=tone(c,ex); rgb=warm(rgb) if name=='daisy' else rgb; a=A[...,0]; n=l['name']; far=n in('back','front')
+        if n=='front' and name=='daisy': lf=np.clip((rgb[...,1]-np.maximum(rgb[...,0],rgb[...,2]))*6,0,1)[...,None]; rgb=rgb*(1-lf*(1-np.array([1.25,.92,.42]))) # leaves close to the lens: olive, not emerald
+        a=np.where(a<.012,0,a); k=1
         if n!='front': a[max(0,cut-l['y']):]=0
         if far: # smooth on purpose: these are out of focus
             k=3; pm=np.dstack([rgb*a[...,None],a]); pm=np.dstack([nd.gaussian_filter(pm[...,i],3.2 if n=='back' else 7,mode='nearest') for i in range(4)])
@@ -58,7 +57,7 @@ for S in sys.argv[1:]:
         bw,bh=round(q['b'][2]*W),round(q['b'][3]*H); t=np.dstack([im[...,:3]*im[...,3:],im[...,3]]); 
         if t.shape[:2]!=(bh,bw): t=np.dstack([np.asarray(Image.fromarray(t[...,j]).resize((bw,bh),Image.BICUBIC)) for j in range(4)])
         x,y=round(q['b'][0]*W),round(q['b'][1]*H); t=t[:H-y,:W-x]; v=full[y:y+t.shape[0],x:x+t.shape[1]]
-        if q['z']>1 and name=='daisy': g=(np.clip(((np.arange(t.shape[0])+y)/H-.55)/.45,0,1)); g=.55*g*g*(3-2*g); g=g[:,None,None]; t[...,:3]=t[...,:3]*(1-g)+np.array([.07,.42,.58])*t[...,3:]*g
+        if q['z']>1 and name=='daisy': g=(np.clip(((np.arange(t.shape[0])+y)/H-.55)/.45,0,1)); g=.55*g*g*(3-2*g); g=g[:,None,None]; t[...,:3]=t[...,:3]*(1-g)+np.array([.035,.17,.075])*t[...,3:]*g
         v[:]=t+v*(1-t[...,3:])
     A=full[...,3:]; f=np.dstack([np.clip(full[...,:3]/np.maximum(A,1e-4),0,1),np.clip(A[...,0],0,1)]); im=Image.fromarray((f*255+.5).astype(np.uint8)).resize((800,1600) if ph else (1600,1000),Image.LANCZOS); im.save(f'{SITE}img/{name}{"m" if ph else ""}.webp',quality=70,alpha_quality=75,method=6)
     old.setdefault(name,{})['m' if ph else 'd']=dict(a=H/W,l=out); print(S,'sheet',SW,SH,len(pcs),os.path.getsize(f'{SITE}img/{name}_{"m" if ph else "d"}.webp')//1024,'KB still',os.path.getsize(f'{SITE}img/{name}{"m" if ph else ""}.webp')//1024)
