@@ -48,7 +48,7 @@ flowers('daisy', '#scene-hero', { make, calm, wind: airNow })
 dig({ make, S, calm, wake }); flowers('dusk', '#scene-dusk', { make, calm, wind: airNow, warm: () => +$('#k-audit').checked })
 
 // ---------------------------------------------------------------- golden hour
-place('gold', '#scene-gold', { ...room, kinds: [1, 2], key: [1.05, .80, .52], rays: { d: [.80, .72], m: [.80, .72], reach: .40, gaps: .92, power: 1.7, hide: .62, warm: [1, .93, .68], cool: [1, .74, .42] } })
+place('gold', '#scene-gold', { ...room, pal: [[1, .99, .96], [1, .77, .32], [1, .52, .38], [1, .56, .77]], light: { key: [1.7, 1.05, .55], sky: [.72, .52, .44], sun: [.55, -.34, -.76] }, rays: { d: [.80, .72], m: [.80, .72], reach: .40, gaps: .92, power: 1.7, hide: .62, warm: [1, .93, .68], cool: [1, .74, .42] } })
 
 // ---------------------------------------------------------------- seven brands, one card at a time
 cards({ make, S, calm, wind: airNow, room })
@@ -63,10 +63,10 @@ $('.chai img').addEventListener('click', (e) => { e.target.animate?.([{ rotate: 
 feel({ blow, calm })
 
 // ---------------------------------------------------------------- customers: a clear pond in the morning
-place('pond', '#scene-pond', { ...room, petals: 7, kinds: [1, 2], rays: { d: [.10, .02], m: [.10, .02], reach: .34, gaps: .96, power: .95, hide: .86, warm: [1, .93, .72], cool: [.80, .90, 1] } })
+place('pond', '#scene-pond', { ...room, petals: 9, pal: [[1, .99, .96], [1, .56, .77], [.70, .60, 1], [1, .77, .32]], rays: { d: [.10, .02], m: [.10, .02], reach: .34, gaps: .96, power: .95, hide: .86, warm: [1, .93, .72], cool: [.80, .90, 1] } })
 
 // ---------------------------------------------------------------- the story page: dawn, and the logo's ribbon running through it
-place('dawn', '#scene-dawn', { ...room, kinds: [0, 1], key: [.96, .84, .94], rays: { d: [.16, .56], m: [.16, .56], reach: .36, gaps: .9, power: 1.2, hide: .7, warm: [1, .92, .76], cool: [1, .84, .86] } })
+place('dawn', '#scene-dawn', { ...room, pal: [[1, .99, .96], [.70, .60, 1], [1, .56, .77]], light: { key: [1.35, 1.0, .82], sky: [.70, .62, .82], sun: [-.55, -.34, -.76] }, rays: { d: [.16, .56], m: [.16, .56], reach: .36, gaps: .9, power: 1.2, hide: .7, warm: [1, .92, .76], cool: [1, .84, .86] } })
 { // the ribbon: the same drawing as the loader, in full colour. It runs faster while you scroll
   const c = $('#ribbon'), g = c.getContext('2d'), R = window.crafeedRibbon; let run = 0, last = 0, raf = 0, on = false, y0 = 0, v = 0
   const draw = (now) => { raf = 0; const w = c.clientWidth, h = c.clientHeight; if (!w || !R) return; const dt = Math.min(.05, (now - last) / 1000 || 0), d = Math.min(2, devicePixelRatio || 1), nar = w < 900; last = now; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d) }
@@ -76,7 +76,7 @@ place('dawn', '#scene-dawn', { ...room, kinds: [0, 1], key: [.96, .84, .94], ray
 }
 
 // ---------------------------------------------------------------- the results page: the same evening, by the water
-place('lake', '#scene-lake', { ...room, kinds: [1, 2], key: [1.05, .80, .52], rays: { d: [.56, .569], m: [.56, .65], reach: .38, gaps: .92, power: 1.5, hide: .7, ...HOT } })
+place('lake', '#scene-lake', { ...room, pal: [[1, .99, .96], [1, .77, .32], [1, .52, .38], [1, .56, .77]], light: { key: [1.7, 1.05, .55], sky: [.72, .52, .44], sun: [.12, -.42, -.90] }, rays: { d: [.56, .569], m: [.56, .65], reach: .38, gaps: .92, power: 1.5, hide: .7, ...HOT } })
 
 // ---------------------------------------------------------------- the customers page: six founders, six flowers
 place('garden', '#scene-garden', { ...room, rays: { d: [.5, -.04], m: [.5, -.04], reach: .36, gaps: .96, power: .95, hide: .84, warm: [1, .93, .72], cool: [.80, .90, 1] } })

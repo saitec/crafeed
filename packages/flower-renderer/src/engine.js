@@ -23,6 +23,10 @@ const C = THREE.ShaderChunk;
 C.lights_fragment_maps = C.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', '');
 // A light's shadow bias also grows with slope, so thin fibres never self-shadow into speckle.
 export const uSeed = { value: 0 }, uPix = { value: 0.002 };
+// A petal lit from behind must not cast a shadow on itself, so the lookup steps a little towards whichever side the light is on.
+export const uKey = { value: new THREE.Vector3(0, 1, 0) }, uSky = { value: new THREE.Vector3(0, 1, 0) };
+{ const f = 'shadowmap_vertex', t = C[f], a = 'shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias', b = 'shadowWorldNormal * spotLightShadows[ i ].shadowNormalBias'; if (!t.includes(a) || !t.includes(b)) throw new Error('three.js shadow code moved');
+  C[f] = t.replace(a, 'shadowWorldNormal * sign( dot( shadowWorldNormal, uSky ) ) * directionalLightShadows[ i ].shadowNormalBias + uSky * .012').replace(b, 'shadowWorldNormal * sign( dot( shadowWorldNormal, uKey ) ) * spotLightShadows[ i ].shadowNormalBias + uKey * .022'); }
 
 const G = 1.32471795724474602596, A1 = 1 / G, A2 = 1 / (G * G);           // R2 low-discrepancy sequence
 const r2 = (i, k) => { const s = k * .381966; return [(.5 + s + i * A1) % 1, (.5 + s * 1.7 + i * A2) % 1]; };
@@ -104,11 +108,11 @@ export class Engine {
     // softboxes
     this.lights.forEach((l, k) => { const d = l.userData, on = N < 2 || (i + k) % d.every === 0; l.intensity = on ? d.power * Math.min(d.every, N) : 0; l.shadow.autoUpdate = on; if (!on) return;
       const [u, v] = r2(shuffle(Math.floor(i / d.every), Math.max(1, Math.ceil(N / d.every)), 2 + k), 2 + k), z = d.at.clone().sub(l.target.position).normalize(), x = new THREE.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x);
-      l.position.copy(d.at).addScaledVector(x, (u - .5) * d.w * this.softness).addScaledVector(y, (v - .5) * d.h * this.softness); });
+      if (!k) uKey.value.copy(z); l.position.copy(d.at).addScaledVector(x, (u - .5) * d.w * this.softness).addScaledVector(y, (v - .5) * d.h * this.softness); });
     this.glows.forEach((l, k) => { const d = l.userData, [u, v] = r2(shuffle(i, N, 5 + k), 5 + k), q = u * (d.pts.length - 1), a = Math.floor(q); l.position.copy(d.pts[a]).lerp(d.pts[Math.min(a + 1, d.pts.length - 1)], q - a); l.position.x += (v - .5) * d.r * 2; l.position.y += (((v * 7) % 1) - .5) * d.r * 2; });
     // sky and bounce: one light from anywhere on the sphere, coloured by what is over there
     const [u, v] = U(7), z = 1 - 2 * u, t = v * 6.2831853, s = Math.sqrt(1 - z * z), d = new THREE.Vector3(s * Math.cos(t), z, s * Math.sin(t)), c = this.room(d), q = 4 * Math.PI, S = this.sky, e = this.reach, sc = S.shadow.camera;
-    S.target.position.copy(this.subject); S.position.copy(this.subject).addScaledVector(d, 22); S.color.setRGB(c[0] * q, c[1] * q, c[2] * q); if (sc.right !== e) { sc.left = sc.bottom = -e; sc.right = sc.top = e; sc.near = 6; sc.far = 40; sc.updateProjectionMatrix(); }
+    uSky.value.copy(d); S.target.position.copy(this.subject); S.position.copy(this.subject).addScaledVector(d, 22); S.color.setRGB(c[0] * q, c[1] * q, c[2] * q); if (sc.right !== e) { sc.left = sc.bottom = -e; sc.right = sc.top = e; sc.near = 6; sc.far = 40; sc.updateProjectionMatrix(); }
     if (!this.casters) this.tag(); for (const [o] of this.casters) o.castShadow = true;
     const seen = this.mirror && i % this.mirrorEvery === 0; if (seen) this.reflect(cam); if (seen) this.r.shadowMap.autoUpdate = false;
     this.letGo();

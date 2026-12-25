@@ -48,7 +48,7 @@ apps/web/                     the website
   dist/                       what gets published (made by the build, never edited)
 packages/
   site-checks/                opens the site like a visitor would and complains
-  flower-renderer/            films the daisies and the blossom
+  flower-renderer/            grows and films every flower
   scene-archive/              how the other scenes were made, kept for reference
 skills/go-live/               the recipe for doing all this to another repo
 docs/                         screenshots, the tour, the quality bar
@@ -111,6 +111,7 @@ The checks open the site in a real browser on a phone-sized and a laptop-sized s
 | `files` | the page names a file that isn't there, or a picture is over 600 KB |
 | `words` | an em dash or a word we don't use sneaks in |
 | `weightPhone`, `weightLaptop` | too much has to load before the page opens |
+| `petals` | the loose petals stop flying, stop landing on the water, or don't survive losing the graphics card |
 | `pagesPhone`, `pagesLaptop` | anything scrolls sideways, text is tiny, a button is too small, or a link goes nowhere |
 | `form` | the form stops writing the right email |
 | `noWebGL` | a browser without 3D sees an empty hero |
@@ -128,7 +129,7 @@ npm run check && echo "safe to push"
 node packages/site-checks/check.cjs scroll weight
 ```
 
-**Weight is the one to watch.** The page opens after about 430 KB on a phone and 780 KB on a laptop. The limits are 700 KB and 1,100 KB. Everything else, about 3 MB on a phone, comes in quietly while you read the first screen. One careless picture can undo that, so when the weight check fails, make the picture smaller. Don't raise the limit.
+**Weight is the one to watch.** The page opens after about 330 KB on a phone and 780 KB on a laptop. The limits are 700 KB and 1,100 KB. Everything else, about 3 MB on a phone, comes in quietly while you read the first screen. One careless picture can undo that, so when the weight check fails, make the picture smaller. Don't raise the limit.
 
 **What the checks can't tell you.** They run on a machine without a graphics card. They'll catch a broken page, never a choppy one. After any change to a scene, scroll the page on a real phone, ideally an old one. Nobody can hear the button sounds from here either.
 
@@ -179,7 +180,7 @@ Run the checks after, and look for newer versions of the `actions/…` lines in 
 npm run shots
 ```
 
-**When you want new flowers.** See [packages/flower-renderer](packages/flower-renderer/README.md). Bring patience. Without a graphics card it films all night.
+**When you want new flowers.** See [packages/flower-renderer](packages/flower-renderer/README.md). Bring patience. Without a graphics card it films for a good hour.
 
 ## Do this to your other repos
 
@@ -190,4 +191,4 @@ The way this repo is set up is a skill you can reuse. It lives in [skills/go-liv
 - Nobody has measured how smooth it is on real phones.
 - Some brands only gave us one picture, so their cards have no smaller ads beside them.
 - The ads and portraits are small files from the old site. They go a bit soft on very large screens.
-- The older scenes can't be rendered again from this repo alone. [The archive](packages/scene-archive/README.md) says what's missing.
+- Underground, the chai and the moon can't be rendered again from this repo alone. [The archive](packages/scene-archive/README.md) says what's missing.

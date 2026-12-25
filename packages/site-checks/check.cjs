@@ -34,6 +34,15 @@ const tests = {
     await run(async (p) => { await p.evaluate(() => document.querySelector('#work').scrollIntoView({ behavior: 'instant' })); await p.waitForFunction(async () => (await import('./meadow.js')).scenes.some((s) => s.dead), null, { timeout: 30000 }); const all = await p.evaluate(async () => (await import('./meadow.js')).scenes.map((s) => [s.key, !!s.live, !!s.dead])); const hero = all.find((s) => /hero/.test(s[0])); must(hero && !hero[2], 'the hero died too: ' + JSON.stringify(all)) },
       { phone: true, init: `const c=WebGL2RenderingContext.prototype,s=c.shaderSource;c.shaderSource=function(x,t){s.call(this,x,t.includes('uniform vec4 T[')?'broken':t)}` }); return 'only that scene falls back'
   },
+  // the loose petals live on the graphics card: they fly, they come down on water and stay there, and they survive losing the card
+  async petals() {
+    const r = await run2(async () => {
+      const { GL } = await import('./render.js'), { Petals } = await import('./petals.js'), G = new GL(), g = G.g, P = new Petals({}), w = 400, h = 300, water = 120
+      const go = (sec) => { for (let t = 0; t < sec; t += .04) P.move(G, .04, w, h, { t, water }) }, at = () => { const b = P.set[0].b, d = new Float32Array(P.n * 16); g.bindBuffer(g.ARRAY_BUFFER, b); g.getBufferSubData(g.ARRAY_BUFFER, 0, d); g.bindBuffer(g.ARRAY_BUFFER, null); const o = { up: 0, wet: 0 }; for (let i = 0; i < P.n; i++) if (d[i * 16 + 3] < d[i * 16 + 6]) d[i * 16 + 11] < 0 ? o.up++ : o.wet++; return o }
+      const seen = () => { G.open(w, h); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); P.draw(G, w, h, { t: 1, water }); const px = new Uint8Array(w * h * 4); g.readPixels(0, G.canvas.height - h, w, h, g.RGBA, g.UNSIGNED_BYTE, px); let n = 0; for (let i = 3; i < px.length; i += 4) n += px[i] > 40; return n }
+      P.shed(200, 40, 30, 20, [1, .5, .7], 16); go(.6); const a = at(), drawn = seen(); go(6); const b = at(), x = g.getExtension('WEBGL_lose_context'); x.loseContext(); await new Promise((r) => setTimeout(r, 60)); x.restoreContext(); await new Promise((r) => setTimeout(r, 200)); P.shed(200, 40, 30, 20, [1, .5, .7], 16); go(.6); return { a, b, drawn, again: at().up, error: g.getError(), broken: !!P.broken }
+    }); must(r.a.up === 20 && r.drawn > 300 && r.b.wet > 5 && r.again === 20 && !r.error && !r.broken, JSON.stringify(r)); return `${r.a.up} let go, ${r.b.wet} afloat`
+  },
   // a thumb flicking down the page: nothing blanks, pops in or changes the page's height
   async scroll() {
     let said; await run(async (p, _, errors) => {
@@ -45,6 +54,7 @@ const tests = {
     }, { phone: true }); return said
   },
 }
+const run2 = async (fn) => { let r; await run(async (p, _, e) => { r = await p.evaluate(fn); must(!e.length, e.join()) }, {}); return r }
 // how much has to arrive before the loader is told to open
 async function weight(phone) {
   let n; const s = []; await run(async (p, seen) => { await p.waitForFunction(() => window.readyAt, null, { timeout: 60000 }); const t = await p.evaluate(() => window.needed); n = seen.filter(([u]) => t.includes(u.slice(1) || 'index.html')).reduce((a, x) => a + x[1], 0) },

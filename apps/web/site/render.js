@@ -13,11 +13,11 @@ export class GL {
   }
   boot() { this.progs = {}; this.made = {}; this.queue = []; this.pumping = false; this.tex = {}; this.cur = null; this.va = this.g.createVertexArray(); this.g.bindVertexArray(this.va) }
   // start building a program without waiting for it. The graphics driver does the work on its own threads
-  begin(name, v, f) { if (this.made[name] || this.lost) return this.made[name]; const g = this.g, P = g.createProgram(), sh = [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]].map(([k, s]) => { const x = g.createShader(k); g.shaderSource(x, s); g.compileShader(x); g.attachShader(P, x); return x }); g.linkProgram(P); return this.made[name] = { P, sh } }
+  begin(name, v, f, feed) { if (this.made[name] || this.lost) return this.made[name]; const g = this.g, P = g.createProgram(), sh = [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]].map(([k, s]) => { const x = g.createShader(k); g.shaderSource(x, s); g.compileShader(x); g.attachShader(P, x); return x }); if (feed) g.transformFeedbackVaryings(P, feed, g.INTERLEAVED_ATTRIBS); g.linkProgram(P); return this.made[name] = { P, sh } }
   // resolves when all of these have been built
   built(names) { const ext = this.g.getExtension('KHR_parallel_shader_compile'); if (!ext) return Promise.resolve(); return new Promise((ok) => { const look = () => this.lost || names.every((n) => !this.made[n] || this.g.getProgramParameter(this.made[n].P, ext.COMPLETION_STATUS_KHR)) ? ok() : setTimeout(look, 30); look() }) }
-  prog(name, v, f) {
-    const had = this.progs[name]; if (had) return had; const g = this.g, { P, sh } = this.begin(name, v, f)
+  prog(name, v, f, feed) {
+    const had = this.progs[name]; if (had) return had; const g = this.g, { P, sh } = this.begin(name, v, f, feed)
     if (!g.getProgramParameter(P, g.LINK_STATUS) && !g.isContextLost()) throw new Error(name + ': ' + (sh.map((x) => g.getShaderInfoLog(x)).join('') || g.getProgramInfoLog(P)))
     const e = { P, u: {}, unit: {} }; let t = 0; g.useProgram(P); this.cur = e; for (let i = g.getProgramParameter(P, g.ACTIVE_UNIFORMS) || 0; i--;) { const q = g.getActiveUniform(P, i), n = q.name.replace('[0]', ''); e.u[n] = g.getUniformLocation(P, q.name); if (q.type === g.SAMPLER_2D) { e.unit[n] = t; g.uniform1i(e.u[n], t++) } } return this.progs[name] = e
   }
@@ -45,10 +45,10 @@ export class GL {
     const c = this.canvas; g.bindFramebuffer(g.FRAMEBUFFER, e.fb); g.viewport(0, 0, w, h); const [a, b] = this.rows, y0 = Math.max(0, Math.floor((this.H - b) / k) - 24), y1 = Math.min(h, Math.ceil((this.H - a) / k) + 24); g.scissor(0, y0, w, y1 - y0); this.draw(p, set, tex); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, c.height - this.H, this.W, this.H); g.scissor(0, c.height - b, this.W, b - a); return [w / e.size[0], h / e.size[1], .5 / e.size[0], .5 / e.size[1]]
   }
   // draw n corners with a program. Numbers and lists become its uniforms, tex its pictures. how: 'over' blends, 'add' is light
-  draw(p, set, tex = {}, { n = 3, copies = 0, how = '', strip = false, cull = '' } = {}) {
+  draw(p, set, tex = {}, { n = 3, copies = 0, how = '', strip = false, cull = '', va = null, feed = false } = {}) {
     const g = this.g, u = p.u; if (this.cur !== p) { this.cur = p; g.useProgram(p.P) } let i = 0; for (const k in tex) if (p.unit[k] !== undefined) { g.activeTexture(g.TEXTURE0 + p.unit[k]); g.bindTexture(g.TEXTURE_2D, this.tex[tex[k]].t) }
     for (const k in set) { const v = set[k]; if (u[k] === undefined) continue; typeof v === 'number' ? g.uniform1f(u[k], v) : v.length > 4 ? g[`uniform${v.of || 4}fv`](u[k], v) : g[`uniform${v.length}fv`](u[k], v) }
-    if (how) { g.enable(g.BLEND); g.blendFunc(g.ONE, how === 'add' ? g.ONE : g.ONE_MINUS_SRC_ALPHA) } else g.disable(g.BLEND); g.bindVertexArray(this.va); if (cull) { g.enable(g.CULL_FACE); g.cullFace(cull === 'far' ? g.FRONT : g.BACK) } const m = strip ? g.TRIANGLE_STRIP : how === 'add' && !strip ? g.POINTS : g.TRIANGLES; copies ? g.drawArraysInstanced(m, 0, n, copies) : g.drawArrays(m, 0, n); if (cull) g.disable(g.CULL_FACE)
+    if (how) { g.enable(g.BLEND); g.blendFunc(g.ONE, how === 'add' ? g.ONE : g.ONE_MINUS_SRC_ALPHA) } else g.disable(g.BLEND); g.bindVertexArray(va || this.va); if (cull) { g.enable(g.CULL_FACE); g.cullFace(cull === 'far' ? g.FRONT : g.BACK) } const m = strip ? g.TRIANGLE_STRIP : how === 'add' && !strip ? g.POINTS : g.TRIANGLES; if (feed) { g.beginTransformFeedback(g.POINTS); g.drawArrays(g.POINTS, 0, n); g.endTransformFeedback() } else copies ? g.drawArraysInstanced(m, 0, n, copies) : g.drawArrays(m, 0, n); if (cull) g.disable(g.CULL_FACE)
   }
 }
 // a list of numbers of a fixed length, as a shader wants it: rows of `of`
