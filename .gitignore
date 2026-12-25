@@ -1,0 +1,7 @@
+node_modules/
+apps/web/dist/
+packages/flower-renderer/out/
+.shots/
+__pycache__/
+.env*
+.DS_Store

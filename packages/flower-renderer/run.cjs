@@ -1,0 +1,5 @@
+// node run.cjs SET WIDTH SAMPLES [layers,comma]
+const [,,set,W,N,only='']=process.argv,fs=require('fs'),http=require('http'),path=require('path'),T={js:'text/javascript',html:'text/html'};
+const S=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(q.method==='POST'){const b=[];q.on('data',d=>b.push(d));q.on('end',()=>{fs.writeFileSync(__dirname+'/out/'+path.basename(u),Buffer.concat(b));r.end()});return}const f=__dirname+(u==='/'?'/index.html':u);if(!fs.existsSync(f)){r.statusCode=404;return r.end()}r.setHeader('content-type',T[path.extname(f).slice(1)]||'');r.end(fs.readFileSync(f))}).listen(0,async()=>{
+const b=await require('playwright').chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage();p.on('console',m=>console.log(m.text().slice(0,900)));p.on('pageerror',e=>{console.log('ERR',e.message);process.exit(1)});p.setDefaultTimeout(0);
+await p.goto(`http://localhost:${S.address().port}/?set=${set}&w=${W}&n=${N}&only=${only}${process.env.X||''}`);await p.waitForFunction('window.finished',null,{timeout:0});await b.close();process.exit()})

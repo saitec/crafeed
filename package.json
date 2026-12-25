@@ -1,0 +1,15 @@
+{
+  "name": "crafeed",
+  "private": true,
+  "description": "The Crafeed website, the flowers it is made of, and the checks that keep it fast.",
+  "workspaces": ["packages/site-checks"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "python3 apps/web/build.py",
+    "dev": "node packages/site-checks/serve.cjs",
+    "check": "npm run build && node packages/site-checks/check.cjs",
+    "shots": "npm run build && node packages/site-checks/shots.cjs",
+    "deploy": "bash packages/site-checks/deploy.sh",
+    "verify": "node packages/site-checks/verify.cjs"
+  }
+}

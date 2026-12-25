@@ -1,0 +1,5 @@
+{
+  "name": "go-live",
+  "version": "1.0.0",
+  "description": "Take a repo live, completely: tidy monorepo, checks in a real browser, lots of screenshots, an easy README, guides for people and agents, and a site that updates itself on every push."
+}
