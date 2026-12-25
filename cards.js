@@ -28,7 +28,7 @@ export function cards({ make, S, calm, wind, room }) {
   const colour = (i, k) => i < 0 ? [.62, .55, .86] : B[Math.min(i, N - 1)][k]
   const step = (s, dt) => { const to = want(); P = P === null || s.away || Math.abs(to - P) > 2.5 ? to : P + (to - P) * (1 - Math.exp(-dt * 13)); if (Math.abs(to - P) < .0004) P = to; s.away = false; say() }
   const spot = (w, h) => w / h < .95 ? { x: w * .5, y: h * .655, h: Math.min(h * .455, w * 1.12) } : { x: w * .715, y: h * .475, h: Math.min(h * .66, w * .46) }
-  const scene = place('dawn', '#scene-cards', { ...room, petals: 7, kinds: [0, 1], key: [1, .94, .90], textures: [...new Set(B.flatMap((b) => [b.face, b.grow, ...b.side]))], progs: [['card', CV, CF]],
+  const scene = place('dawn', '#scene-cards', { ...room, petals: 8, pal: [[1, .99, .96], [1, .74, .86]], light: { sky: [.72, .70, .76] }, textures: [...new Set(B.flatMap((b) => [b.face, b.grow, ...b.side]))], progs: [['card', CV, CF]],
     rays: { d: [.16, .56], m: [.16, .56], reach: .46, gaps: .92, power: 1.5, hide: .75, warm: [1, .95, .84], cool: [1, .93, .88] },
     sky(s, dt) { step(s, dt); const f = Math.floor(P), k = ease(clamp((P - f - .30) / .40)), c = (n) => colour(f, n).map((v, i) => mix(v, colour(f + 1, n)[i], k)), at = spot(s.w, s.h); const go = ease(clamp((P + .86) / .62)), lo = c('lo'); return { dye: go * .97, hi: c('hi'), lo, k: go, power: mix(1.5, .70, go), cool: lo.map((v) => mix(v, 1, mix(.95, .30, go))), sun: [at.x + s.w * .06 * Math.sin(P * 1.7), at.y - at.h * .20 + at.h * .10 * Math.cos(P * 2.3)] } },
     over(G, s, dt, { lamp }) {
