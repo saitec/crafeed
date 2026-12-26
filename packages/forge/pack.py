@@ -3,7 +3,7 @@ After merins-corner's pack.py, for cells of any shape."""
 import sys, os, json, glob, cv2, numpy as np
 from scipy import ndimage as nd
 from PIL import Image
-from dress import dress, FLOORC
+from dress import dress, FLOORC, screws
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=HERE+'/../../apps/web/site/machines'; os.makedirs(OUT,exist_ok=True); LIST=OUT+'/sheets.json'
 W=np.array([.956,.947,.965],np.float32); PAGE=np.array([250,249,251])/255
 srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,1)**(1/2.4)-.055)
@@ -47,7 +47,7 @@ def pack(t):
     d=f'{HERE}/out/{t}'; S=json.load(open(d+'/scene.json')); w,h=S['cell']; b=raw(d+'/l_body.png'); pa=paper_of(b); K=b.shape[1]/w; f=lambda a:np.clip(srgb(a/pa*W),0,1); items={}; solo=S['solo']; bm=mask(d+'/m_body.png'); C=S.get('cases',[]); mine=lambda n:[c for c in C if (c['layer']=='p:'+n if n else not c['layer'].startswith('p:'))]
     def look(a,n,m):
         """a render as it goes on the page: the walls and floors of its cases dressed, then the paper's white"""
-        q=mine(n); return np.clip(srgb(dress(a/pa,K,q,mask(d+f'/s_{"p_"+n if n else "body"}.png'),len(t))*W),0,1) if q else inner(f(a),m,K) if not n or n in solo else f(a)
+        q=mine(n); return screws(np.clip(srgb(dress(a/pa,K,q,mask(d+f'/s_{"p_"+n if n else "body"}.png'),len(t))*W),0,1) if q else inner(f(a),m,K) if not n or n in solo else f(a),K,[z[1:] for z in S.get('screws',[]) if (z[0]=='p:'+n if n else not z[0].startswith('p:'))])
     body=look(b,'',bm); has=(bm>.004).any()
     if has: items['body']=crop(body,bm)
     if os.path.exists(d+'/m_cap.png'): items['cap']=crop(body,mask(d+'/m_cap.png'))

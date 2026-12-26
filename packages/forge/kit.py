@@ -1,7 +1,7 @@
 """One look for everything: see-through plastic that keeps its hue, white nylon, steel, one red part, and gears that really mesh."""
 import toys as T, math
 from shape import *
-NY=dict(kind='white',rgb=[.76,.75,.725]); ST=T.STEEL; RED=T.gloss(.66,.012,.010,rough=.24)
+NY=dict(kind='white',rgb=[.76,.75,.725]); ST=T.STEEL; RED=T.gloss(.62,.014,.012,rough=.40)
 def pl(floor,wall):
     """what the thin floor and the tall wall should look like, turned into a skin tint and a depth tint"""
     floor=[f**1.12*.94 for f in floor]; wall=[w*.62 for w in wall]; V=[min(.97,max(.02,(w/f)**(1/2.2))) for f,w in zip(floor,wall)]; return [min(.99,f/v**.42) for f,v in zip(floor,V)],V
@@ -11,10 +11,10 @@ PL={n:pl(*q) for n,q in dict(teal=((.14,.56,.65),(.002,.16,.32)), blue=((.17,.46
 INKW=T.gloss(.03,.03,.04,rough=.3) # a black wire
 def mat(c): f,v=PL[c]; return dict(kind='clear',tint=f,rgb=v)
 def case(t,poly,c,layer='shell',wall=21,H=44,up=0,screws=(),r=17.5,ribs=(),bosses=(),vox=None,floor=1,**_):
-    """a tray in one plastic. screws sit in their own collars, clear of the wall. floor: how much its floor takes the measured colour"""
+    """a tray in one plastic. screws sit in their own collars, clear of the wall. floor: how much its floor takes the measured colour. ribs and bosses are drawn later, by dress.py, so their edges stay sharp"""
     for g in getattr(poly,'geoms',[poly]):
-        t.out.append(g); t.add(tray(g,k=wall/21,H=H,floor=7,ribs=ribs,bosses=[(x,y,r+4.5,13) for x,y in screws]+list(bosses),vox=vox),mat(c),layer,up)
-        t.info.setdefault('cases',[]).append(dict(layer=layer,tone=c,k=round(wall/21,3),floor=min(1,floor),poly=[[[round(x,2),round(y,2)] for x,y in q.coords] for q in (g.exterior,*g.interiors)]))
+        t.out.append(g); t.add(tray(g,k=wall/21,H=H,floor=7,vox=vox),mat(c),layer,up)
+        t.info.setdefault('cases',[]).append(dict(layer=layer,tone=c,k=round(wall/21,3),floor=min(1,floor),ribs=[[*map(float,a),*map(float,b),float(w)] for a,b,w,_ in ribs],bosses=[[float(q) for q in b[:3]] for b in bosses],poly=[[[round(x,2),round(y,2)] for x,y in q.coords] for q in (g.exterior,*g.interiors)]))
     if screws: t.screws(*screws,r=r,z=12+up,layer='fix' if layer=='shell' else layer)
 def lump(t,poly,c,layer,z0,z1,top=7,**k):
     for g in getattr(poly,'geoms',[poly]): t.out.append(g); t.add(plate(g,z0,z1,top,vox=.5,**k),mat(c),layer)

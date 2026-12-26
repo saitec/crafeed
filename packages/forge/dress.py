@@ -29,6 +29,32 @@ def wall(d,th,k,tone,seed=0,xy=None):
 def field(poly,W,H,K,x0=0,y0=0):
     """distance in from the outline and which way the wall faces, for every pixel"""
     X,Y=np.meshgrid(x0+(np.arange(W)+.5)/K,y0+(np.arange(H)+.5)/K); p=shapely.points(X.ravel(),Y.ravel()); b=poly.boundary; shapely.prepare(b); shapely.prepare(poly); d=shapely.distance(b,p); d=np.where(shapely.contains_xy(poly,X.ravel(),Y.ravel()),d,-d).reshape(H,W); return d,X,Y
+def capsule(x,y,ax,ay,bx,by): u=np.clip(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/max(1e-6,(bx-ax)**2+(by-ay)**2),0,1); return np.hypot(x-ax-u*(bx-ax),y-ay-u*(by-ay))
+def mould(px,X,Y,K,c,rim,deep,free):
+    """ribs and posts moulded into the floor: a fine bright edge towards the lamp, a fine dark one away from it, and a little shade on the floor behind"""
+    e=np.full(X.shape,-1e3); smax=lambda a,b,k=3.:np.maximum(a,b)+np.maximum(k-np.abs(a-b),0)**2/(4*k)   # ribs melt into each other where they meet
+    for ax,ay,bx,by,w in c.get('ribs',()): e=smax(e,w*1.75-capsule(X,Y,ax,ay,bx,by))
+    for x,y,r in c.get('bosses',()): e=smax(e,4.6-np.abs(np.hypot(X-x,Y-y)-r+4.6)) if r>12 else smax(e,r-np.hypot(X-x,Y-y))
+    if e.max()<-40: return px
+    s=cv2.GaussianBlur(e.astype(np.float32),(0,0),.7*K); gy,gx=np.gradient(s); n=np.hypot(gx,gy)+1e-6; to=np.clip((gx+gy*1.15)/n/1.52,-1,1); lit,shy=np.clip(to,0,1),np.clip(-to,0,1); g=lambda at,w:np.exp(-((e-at)/w)**2); ins=np.clip(e+.5,0,1)
+    dark=(.95*g(.3,1.05)*(.42+.58*shy)+.60*np.exp(-np.clip(-e-.4,0,None)/4.2)*(1-ins)*shy+.34*g(4.2,1.7)*lit)*free; light=(.85*g(1.9,1.)*(.15+.85*lit)+.34*g(-1.6,.9)*lit+.16*ins*shy)*free
+    for x,y,r in c.get('bosses',()):
+        if r<=12: q=np.hypot(X-x,Y-y)/r; dark=np.maximum(dark,.80*np.exp(-(q/.46)**6)*free); light=np.maximum(light*(q>.55),.75*np.exp(-((q-.62)/.13)**2)*np.clip(((X-x)+(Y-y))/r,0,1)*free)   # a post, with the hole the pin came out of
+    px=px*(1-dark[...,None]*(1-deep)); return px+(rim-px)*np.clip(light,0,1)[...,None]
+def screws(img,K,list_):
+    """a satin screw, drawn: domed head, dark ring, a cross you can put a driver in. img: sRGB"""
+    H,W=img.shape[:2]; out=img
+    for x,y,r,turn in list_:
+        q=r*1.9; a,b,p,s=max(0,int((x-q)*K)),max(0,int((y-q)*K)),min(W,int((x+q)*K)+1),min(H,int((y+q)*K)+1)
+        if p<=a or s<=b: continue
+        X,Y=np.meshgrid((a+(np.arange(p-a)+.5)/1-0)/K-x,(b+(np.arange(s-b)+.5)/1)/K-y); X/=r; Y/=r; R=np.hypot(X,Y); aa=1/(r*K); st=lambda v,w=1.:np.clip(.5-v/(aa*w),0,1); px=out[b:s,a:p]
+        sh=.34*np.exp(-np.clip(np.hypot(X-.10,Y-.14)-.98,0,None)/.13); px=px*(1-sh[...,None]*np.array([.92,.96,1.]))   # it sits in the plastic
+        ring=np.array([.30,.285,.27])+.30*np.clip((X+Y)*.7,0,1)[...,None]; px=px+(ring-px)*st(R-1.06)[...,None]
+        li=np.clip(-(X*.62+Y*.78),-1,1); v=.755+.125*li+.05*np.sin(5*X-3*Y+turn*3)*(1-R)+.10*np.exp(-((R-.88)/.06)**2)*np.clip(li*1.4,0,1)-.20*np.exp(-((R-.95)/.07)**2)*np.clip(-li*1.2,0,1); head=np.stack([v*1.012,v*.995,v*.965],-1); px=px+(head-px)*st(R-.94)[...,None]
+        cs,sn=np.cos(turn),np.sin(turn); u,w=np.abs(cs*X+sn*Y),np.abs(-sn*X+cs*Y); arm=lambda u,w:np.hypot(np.clip(u-.40,0,None),w)-.155*(1-.12*u); cr=np.minimum(arm(u,w),arm(w,u)); k=.12; m=np.clip(.5+.5*(arm(w,u)-arm(u,w))/k,0,1); cr=arm(w,u)*(1-m)+arm(u,w)*m-k*m*(1-m)
+        lip=np.clip(X*.7+Y*.7+.1,0,1)*np.exp(-((cr-.035)/.028)**2)*.30; px=px+(1-px)*(lip*(R<.9))[...,None]; hole=np.array([.19,.18,.17])+.20*np.clip(X*.7+Y*.7,0,1)[...,None]*np.clip(1+cr/.10,0,1)[...,None]; px=px+(hole-px)*st(cr)[...,None]
+        out[b:s,a:p]=px
+    return out
 # how much of a wall's depth the light meets in the floor. The colour follows from that: thin is pale and bright, deep is saturated
 # the floor of each plastic, sampled from the originals (teal, orange, green, pink) and matched to them for the rest
 FLOORC=dict(teal=(.19,.66,.74),orange=(.98,.37,.035),caramel=(.99,.44,.05),amber=(.99,.60,.05),green=(.50,.75,.085),pink=(.90,.34,.48),red=(.93,.17,.12),violet=(.54,.38,.90),blue=(.20,.50,.92))
@@ -53,6 +79,7 @@ def dress(img,K,cases,cover=None,seed=0):
         w,_,_=wall(np.clip(d,0,None),th,k,tone); m=((1-ss(20.5*k,24.5*k,d))*(d>-1.5/K)*free)[...,None]; px=px*(1-m)+w*m
         if c.get('floor'):   # the step between wall and floor: a fine bright edge, a soft shade behind it
             g=lambda at,w_:np.exp(-((d-at*k)/(w_*k))**2)*free; face=np.clip(np.cos(th-np.pi*.25),0,1); px=px*(1-(.16*g(29.5,2.2))[...,None]); rim=np.array(FLOORC.get(tone,(.9,.9,.92)) if isinstance(tone,str) else tone)**.45; px=px+(rim-px)*((.10+.42*face)*(.6+.4*np.sin(X/29+Y/37+seed))*g(26.6,1.1))[...,None]
+            px=mould(px,X,Y,K,c,rim,np.clip(np.array(FLOORC.get(tone,(.60,.62,.66)) if isinstance(tone,str) else tone),.05,.8)**1.35,free*ss(23*k,27*k,d))
         out[b:q,a:p]=px
     return out
-if __name__=='__main__': measure(HERE+'/../../apps/web/site/machines/cursors/body.webp')
+if __name__=='__main__': import sys; measure(sys.argv[1])   # only to measure again: the path to merins-corner's site/public/craft/cursors/body.webp

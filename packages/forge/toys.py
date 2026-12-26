@@ -36,7 +36,7 @@ class Toy:
         for g in polys: s.out.append(g); s.solid(g,INK,'p:ink',0,z1,1.6,.4)
         return s
     def screws(s,*xy,r=7,z=6,layer='fix'):
-        r*=1.14
+        r*=1.14; s.info.setdefault('screws',[]).extend([layer,round(float(x),2),round(float(y),2),round(float(r),2),round(.35+i*1.1,2)] for i,(x,y) in enumerate(xy))
         for i,(x,y) in enumerate(xy): s.add(plate(disc(x,y,r*.8),z-.6,z+1.9,.3),BLACK,layer); s.add(screw(x,y,z,r,turn=.35+i*1.1),dict(kind='steel',rgb=[.50,.475,.43],rough=.33),layer)
         return s
     def collar(s,a,b,r,z,mat=WHITE,layer='fix'): return s.add(lathe(a,b,[(0,r-1.6),(.12,r),(.88,r),(1,r-1.6)],z),mat,layer)
