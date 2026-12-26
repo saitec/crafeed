@@ -234,3 +234,7 @@ def coin():        # every customer lives in one of these: white resin, a steel 
     b=(256,57.5); t.solid(disc(*b,11.4),T.STEEL,'p:ball',8,31,11.3); t.solid(disc(256,57.5,11.4),dict(kind='clear',rgb=[.98,.22,.01]),'p:gem',8,31,11.3)
     t.info['quiet']=['ball','gem']; t.note(c=c,r=198.5,floor=171,ball=b).save()
 OURS=("coin",'creative','strategy','sales','mac','loupe','mark','chai','timer','flame','sorter')
+def rail():        # what the layers slide along: one steel rod, screwed to the page at both ends
+    t=T.Toy('rail',1400,120); t.add(rod((52,60),(1348,60),8,17),T.STEEL,'fix')
+    for x,s in ((70,1),(1330,-1)): t.out.append(rr(x-42,18,x+42,102,26)); nylon(t,rr(x-42,18,x+42,102,26),'fix',4,30,9); t.screws((x-s*12,60),r=16,z=29); cup(t,(x+s*34,60),(x+s*56,60),17,18,'fix')
+    t.save()
