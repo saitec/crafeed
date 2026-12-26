@@ -1,31 +1,21 @@
-# Goal: a site that could win Site of the Day, on a laptop and on a phone
+# The quality bar
 
-One world, one sun. You land among daisies in plain daylight, go under them, come back up through the brands, and end at night by the water.
+Goal: a site that could win Site of the Day, on a laptop and on a phone, in the light and in the dark.
 
-## The bar, for every section on every page
-1. **Look.** One light you could point at. Soft shadows, small flaws, clean edges, no outlines round things, nothing glowing for no reason.
-2. **Motion.** Your scroll drives it, it runs backwards just as well, and one idea per section. Nothing moves for the sake of it.
-3. **Speed.** No jump, no reload, no blank, no height change while scrolling. Main picture under 600 KB, first view under 2.5 MB.
-4. **Phone.** The same scene, framed for a tall screen. Text 13px or larger, 44px targets, no sideways scroll at 360.
-5. **Words.** Short, casual, true. No invented numbers or quotes.
-6. **For everyone.** Works with less motion, without WebGL, with a keyboard, and reads well with contrast 4.5 to 1.
+One idea runs through it. Every ad has layers, so everything is see-through, and you can look inside.
 
-## Sections (tick only after looking at it, desktop and phone)
-| Page | Section | Look | Motion | Phone |
-|---|---|---|---|---|
-| Home | Daisies | yes | yes | yes |
-| Home | Underground, the ray | yes | yes | yes |
-| Home | Numbers at sunset | yes | yes | yes |
-| Home | Brand cards | yes | yes | yes |
-| Home | Founders by the pond | yes | yes | yes |
-| Story | Dawn, plate, offers | yes | yes | yes |
-| Results | Lake, case studies, ad wall | yes | yes | yes |
-| Customers | Garden, quotes, aisles | yes | yes | yes |
-| All | Blossom at dusk with the form, night footer | yes | yes | yes |
+## For every section, on every page
+1. **Look.** One light from the top left. Plastic you can see into, with real springs, screws and wires. Soft shadows, small flaws, coloured light on the page. In the dark the plastic glows.
+2. **Touch.** Everything that looks pressable is. It winds up, lets go, overshoots and settles, and no two do the same thing.
+3. **Motion.** Your scroll or your hand drives it. Nothing moves for the sake of it, nothing jumps, the page never changes height.
+4. **Speed.** Something you can touch within 700 KB on a phone. The rest arrives as you get near it.
+5. **Phone.** Framed for a tall screen, not squeezed onto one. No tiny text, 44px targets, no sideways scroll at 360.
+6. **Words.** Short, casual, true. No invented numbers or quotes.
+7. **Brands.** Their real colours, their real product photos, and we say which pictures are ours.
+8. **For everyone.** Works with less motion, without WebGL, with a keyboard, and reads well.
 
 ## Where it still falls short
-- Smoothness on real phones is not measured. The machine that built this draws without a graphics card, at about one frame a second.
-- Four brands have only one ad picture, so their cards have no side ads.
-- The ads and founder photos are the small files from the old site, so they go soft on very large screens.
-- Sound is only real recordings of buttons (Josh W. Comeau's button-sounds, MIT). Nobody here could listen to them on the page, only check that they play.
-- The page opens after about 0.33 MB on a phone and 0.8 MB on a laptop. The rest of the home page (about 3 MB more on a phone) follows in scroll order while you read the first screen.
+- Smoothness on real phones is not measured. The machine that built this draws without a graphics card.
+- Nobody has listened to the sounds on the page, only checked that they play.
+- Our own ads and the founder photos are small files from the old site, so they go soft on very large screens.
+- Petsy's shop now belongs to Zigly, so Petsy has our ads but no new product photo. Chaika, Parvati, StarStruck and Beco's old logo have no official files here either.

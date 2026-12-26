@@ -1,7 +1,7 @@
 {
   "name": "crafeed",
   "private": true,
-  "description": "The Crafeed website, the flowers it is made of, and the checks that keep it fast.",
+  "description": "The Crafeed website, the see-through machines it is made of, and the checks that keep it fast.",
   "workspaces": ["packages/site-checks"],
   "engines": { "node": ">=22" },
   "scripts": {
