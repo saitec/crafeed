@@ -47,6 +47,9 @@ def dress(img,K,cases,cover=None,seed=0):
                 t0=THIN[tone]; t=t0*(1.28-.62*far-.22*cloud)+.55*t0*np.exp(-np.clip(d-20*k,0,None)/(13*k)); T=np.array(DEEP[tone]); base=T**t[...,None]
                 dk=np.clip(r,.03,1); f=T**(t*(1+1.5*(1/dk**.8-1)).clip(1,3.4))[...,None]*(dk**.34)[...,None]; f=f+(1-f)*(1-np.exp(-1.15*np.clip(r-1,0,None)))[...,None]   # shade is more colour, not more grey
                 m=(ss(16*k,24*k,d)*free*c['floor'])[...,None]; px=px*(1-m)+f*m
-        w,_,_=wall(np.clip(d,0,None),th,k,tone); m=((1-ss(20.5*k,24.5*k,d))*(d>-1.5/K)*free)[...,None]; out[b:q,a:p]=px*(1-m)+w*m
+        w,_,_=wall(np.clip(d,0,None),th,k,tone); m=((1-ss(20.5*k,24.5*k,d))*(d>-1.5/K)*free)[...,None]; px=px*(1-m)+w*m
+        if c.get('floor'):   # the step between wall and floor: a fine bright edge, a soft shade behind it
+            g=lambda at,w_:np.exp(-((d-at*k)/(w_*k))**2)*free; face=np.clip(np.cos(th-np.pi*.25),0,1); px=px*(1-(.16*g(29.5,2.2))[...,None]); px=px+(1-px)*((.16+.42*face)*g(26.6,.9))[...,None]
+        out[b:q,a:p]=px
     return out
 if __name__=='__main__': measure(HERE+'/../../apps/web/site/machines/cursors/body.webp')

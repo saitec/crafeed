@@ -53,15 +53,15 @@ export const ICONS = {
       paint(p) { const k = clamp(l.x, -30, 15), s = clamp(f.x, 0.42, 1.03); p.body(); p.piece("spring", { at: coil([at.cx, at.a], [at.cx, at.b], down(k), O) }); p.piece("letter", { at: move(0, k), shadow: S }); p.piece("flap", { at: scale([256, at.hinge], 1, s), shadow: { x: 5, y: 9, a: 0.24 } }); },
     };
   }),
-  // pull the awning, it rolls back out; the door opens and the sign swings. Come in
+  // pull the awning, it rolls back out; the door opens and a bag pops up in the window. Come in
   shop: rig(0.28, (r, at) => {
-    const a = r.add(1, 170, 9), d = r.add(1, 60, 8), s = r.add(0, 80, 3.2);
+    const a = r.add(1, 170, 9), d = r.add(1, 60, 8), y = r.add(0, 240, 7);
     return {
-      press() { a.target = 0.72; s.target = 0.05; },
-      release() { a.target = 1; a.v = 4.4; d.target = 0.62; r.cue.after(0.75, () => { d.target = 1; }); s.target = 0; s.v = -2.4; },
+      press() { a.target = 0.72; y.target = 7; },
+      release() { a.target = 1; a.v = 4.4; d.target = 0.62; r.cue.after(0.75, () => { d.target = 1; }); y.target = 0; y.v = -330; },
       paint(p) {
-        const q = rotate([at.sign[0], at.a], clamp(s.x, -0.3, 0.3)); p.body(); p.piece("door", { at: scale([at.hinge, 350], clamp(d.x, 0.55, 1.02), 1), shadow: S });
-        p.piece("s1", { at: q }); p.piece("s2", { at: q }); p.piece("sign", { at: q, shadow: S }); p.piece("awn", { at: scale([256, at.top], 1, clamp(a.x, 0.6, 1.12)), shadow: HIGH }); p.piece("cap");
+        const k = clamp(y.x, -30, 9); p.body(); p.piece("spring", { at: coil([at.cx, at.b], [at.cx, at.a], down(k), O) }); p.piece("pop", { at: down(k), shadow: S });
+        p.piece("door", { at: scale([at.hinge, 350], clamp(d.x, 0.55, 1.02), 1), shadow: S }); p.piece("awn", { at: scale([256, at.top], 1, clamp(a.x, 0.6, 1.12)), shadow: HIGH }); p.piece("cap");
       },
     };
   }),

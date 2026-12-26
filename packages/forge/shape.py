@@ -158,11 +158,11 @@ def plate(poly, z0, z1, top=3.0, dish=(), vox=.5):
 def screw(x, y, z, r=9.5, turn=.4):
     g = Grid((-r, -r, r, r), 7, vox=.22, pad=1.5, zmin=-1.5)
     R = np.hypot(g.X, g.Y)
-    k = r * 1.5
+    k = r * 2.5
     dome = np.sqrt(R[None] ** 2 + (g.Z - (4.6 - k)) ** 2) - k
     f = smax(smax(dome, (R - r)[None], 1.6), -g.Z, .8)
     c, s = math.cos(turn), math.sin(turn); u, w = g.X * c + g.Y * s, -g.X * s + g.Y * c
-    a, b = r * .56, r * .155
+    a, b = r * .56, r * .165
     q = lambda p, o: np.maximum(np.abs(p) - a, np.abs(o) - b)
     cross = smin(q(u, w), q(w, u), 1.6)
     f = smax(f, -cross[None], .7)
