@@ -36,7 +36,7 @@ def glow(s,cases,x0,y0,x1,y1):
         if F is None: F=(.86,.88,.90) if c['tone'] in ('clear','glass') else (.62,.63,.66)
         F=np.array(F,np.float32); F=F+(1-F)*.16; im=Image.new('L',(w,h),0); d=ImageDraw.Draw(im)
         for i,q in enumerate(c['poly']): d.polygon([(x-x0,y-y0) for x,y in q],fill=0 if i else 255)
-        m=np.asarray(im,np.float32)/255; mv=lambda dx,dy,g: cv2.GaussianBlur(cv2.warpAffine(m,np.float32([[1,0,dx],[0,1,dy]]),(w,h)),(0,0),g); a=np.clip(.80*mv(8,11,3.2)+.20*mv(17,22,8),0,1); Y,X=np.mgrid[0:h,0:w]
+        m=np.asarray(im,np.float32)/255; mv=lambda dx,dy,g: cv2.GaussianBlur(cv2.warpAffine(m,np.float32([[1,0,dx],[0,1,dy]]),(w,h)),(0,0),g); a=np.clip(.80*mv(10,13,2.8)+.20*mv(20,25,7),0,1); Y,X=np.mgrid[0:h,0:w]
         a=a*(.80+.20*np.sin(X/27+1.3*np.sin(Y/33)))*c.get('floor',1)**.3; a=cv2.resize(a.astype(np.float32),s.shape[1::-1],interpolation=cv2.INTER_AREA)[...,None]*.78; s=s*(1-a)+srgb(F)*a
     return s
 def inner(c,m,K):

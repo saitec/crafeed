@@ -4,14 +4,11 @@ import json,html,os,shutil,re,struct,sys
 os.chdir(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,'.'); sys.dont_write_bytecode=True
 from words import *
 E=html.escape; SHEETS=json.load(open('site/machines/sheets.json'))
-CURSORS=dict(arrow=((141,44,423,459),(0,0)),hand=((559,24,932,462),(512,0)),caret=((1144,51,1368,446),(1024,0)),lens=((65,534,462,957),(0,512)),move=((545,520,969,950),(512,512)),hourglass=((1107,538,1412,948),(1024,512)))
 arrow='<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 def M(n,label='',cls='',style='',attrs='',eager=False):
     """a machine: its still picture, and the canvas that takes over. With a label it is a button, without one it is a picture"""
-    if n in CURSORS: (x0,y0,x1,y1),(ox,oy)=CURSORS[n]; W=H=640; ox-=64; oy-=64
-    else: s=SHEETS[n]; x0,y0,x1,y1=s['bounds']; W,H=s['cell'][0]+128,s['cell'][1]+128; ox=oy=-64
-    w,h=x1-x0,y1-y0; tag='button' if label else 'span'; a=f'type="button" aria-label="{E(label)}"' if label else 'aria-hidden="true"'
-    return f'<{tag} class="m {cls}" {a} data-m="{n}" {attrs} style="aspect-ratio:{w:g}/{h:g};{style}"><span style="width:{W/w*100:.2f}%;height:{H/h*100:.2f}%;left:{(ox-x0)/w*100:.2f}%;top:{(oy-y0)/h*100:.2f}%"><img src="machines/{n}.still.webp" alt="" width="{W}" height="{H}" {"fetchpriority=high" if eager else "loading=lazy"} decoding="async" draggable="false"><canvas aria-hidden="true" width="8" height="8"></canvas></span></{tag}>'
+    s=SHEETS[n]; x0,y0,x1,y1=s['bounds']; W,H=s['cell'][0]+128,s['cell'][1]+128; w,h=x1-x0,y1-y0; tag='button' if label else 'span'; a=f'type="button" aria-label="{E(label)}"' if label else 'aria-hidden="true"'
+    return f'<{tag} class="m {cls}" {a} data-m="{n}" {attrs} style="aspect-ratio:{w:g}/{h:g};{style}"><span style="width:{W/w*100:.2f}%;height:{H/h*100:.2f}%;left:{(-64-x0)/w*100:.2f}%;top:{(-64-y0)/h*100:.2f}%"><img src="machines/{n}.still.webp" alt="" width="{W}" height="{H}" {"fetchpriority=high" if eager else "loading=lazy"} decoding="async" draggable="false"><canvas aria-hidden="true" width="8" height="8"></canvas></span></{tag}>'
 def bound(n): return SHEETS[n]['bounds']
 def coin(n,label=None,tag='button',attrs=''):
     """a customer: the same white resin coin for everyone, their logo set inside it, as big as the round floor allows"""

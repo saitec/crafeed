@@ -2,17 +2,16 @@
 // Crafeed adds cells of any shape and shadows that turn with their part.
 import { Program, loadTexture } from "./gl.js";
 import { ID, bounds, invert, move, mul } from "./math.js";
-import { CURSORS, LOOP } from "./rigs.js";
-import { QUAD_VS, SAND_FS, SHADOW_FS, SPRITE_FS } from "./shaders.js";
+import { LOOP } from "./rigs.js";
+import { QUAD_VS, SHADOW_FS, SPRITE_FS } from "./shaders.js";
 import SHEETS from "./sheets.js";
 import { TOYS } from "./toys.js";
 import { CUSTOMERS } from "./customers.js";
 import { OURS } from "./crafeed.js";
 import { ICONS } from "./icons.js";
-const MAKE = { ...CURSORS, ...TOYS, ...CUSTOMERS, ...OURS, ...ICONS };
+const MAKE = { ...TOYS, ...CUSTOMERS, ...OURS, ...ICONS };
 const sheets = SHEETS;
-const FILES = ["body", "parts", "mask", "mask2", "shadow"];
-const BODY = 0, PARTS = 1, MASK = 2, MASK2 = 3, SHADOW = 4, OWN = 5;
+const OWN = 0;
 const STEP = 1 / 240;
 const HOLD = 1;
 const EDGE = 64;
@@ -21,23 +20,7 @@ const MAXPX = 1600;
 export const spanOf = (name) => { const c = sheets[name]?.cell ?? [512, 512]; return [c[0] + 2 * EDGE, c[1] + 2 * EDGE]; };
 const mat = (m) => [m[0], m[1], 0, m[2], m[3], 0, m[4], m[5], 1];
 const EVERYWHERE = [-1e5, -1e5, 1e5, 1e5];
-const RED = [1, 0, 0, 0], GREEN = [0, 1, 0, 0], BLUE = [0, 0, 1, 0], ALPHA = [0, 0, 0, 1];
-const PHOTO = [1 / 1536, 1 / 1024, 0, 0];
-const CURSOR_BOUNDS = {
-  arrow: [141, 44, 423, 459],
-  hand: [559, 24, 932, 462],
-  caret: [1144, 51, 1368, 446],
-  lens: [65, 534, 462, 957],
-  move: [545, 520, 969, 950],
-  hourglass: [1107, 538, 1412, 948]
-};
-export const boundsOf = (name) => CURSOR_BOUNDS[name] ?? sheets[name].bounds;
-const CELLS = { arrow: [0, 0], hand: [512, 0], caret: [1024, 0], lens: [0, 512], move: [512, 512], hourglass: [1024, 512] };
-export const originOf = (name) => {
-  const c = CELLS[name] ?? [0, 0];
-  return [c[0] - EDGE, c[1] - EDGE];
-};
-export const isCursor = (name) => name in CELLS;
+const ALPHA = [0, 0, 0, 1];
 export const NAMES = Object.keys(MAKE);
 export class Seat {
   constructor(name, canvas, auto, onLive, onPlay) {
@@ -48,9 +31,9 @@ export class Seat {
     this.onPlay = onPlay;
     this.rig = MAKE[name](sheets[name]?.at, sheets[name]);
     this.span = spanOf(name);
-    if (!(name in CELLS)) { const b = sheets[name].bounds; this.rig.half = Math.max(200, (b[2] - b[0]) / 2); if (sheets[name].cell[0] !== 512 || sheets[name].cell[1] !== 512) { this.rig.cell = [0, 0, ...sheets[name].cell]; this.rig.centre = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; } }
+    { const b = sheets[name].bounds; this.rig.half = Math.max(200, (b[2] - b[0]) / 2); if (sheets[name].cell[0] !== 512 || sheets[name].cell[1] !== 512) { this.rig.cell = [0, 0, ...sheets[name].cell]; this.rig.centre = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; } }
     this.ctx = canvas.getContext("2d");
-    this.origin = originOf(name);
+    this.origin = [-EDGE, -EDGE];
   }
   name;
   canvas;
@@ -100,7 +83,6 @@ export class Workshop {
   canvas;
   progs;
   tex = /* @__PURE__ */ new Map();
-  photo = { want: "" };
   bound = null;
   jobs = [];
   raf = 0;
@@ -138,7 +120,6 @@ export class Workshop {
     });
     this.canvas.addEventListener("webglcontextrestored", () => {
       this.tex.clear();
-      this.photo = { want: "" };
       this.bound = null;
       this.jobs = [];
       this.setup();
@@ -158,9 +139,8 @@ export class Workshop {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0, 0, 0, 0);
     this.progs = {
-      shadow: new Program(gl, QUAD_VS, SHADOW_FS, { uShadow: SHADOW, uMask: MASK }),
-      sprite: new Program(gl, QUAD_VS, SPRITE_FS, { uTex: BODY, uMask: MASK }),
-      sand: new Program(gl, QUAD_VS, SAND_FS, { uGlass: MASK2, uBody: BODY })
+      shadow: new Program(gl, QUAD_VS, SHADOW_FS, { uShadow: OWN }),
+      sprite: new Program(gl, QUAD_VS, SPRITE_FS, { uTex: OWN, uMask: OWN })
     };
   }
   add(seat) {
@@ -212,47 +192,8 @@ export class Workshop {
       return new Promise((ok) => setTimeout(ok, 900 * (4 - tries))).then(() => this.load(url, tries - 1));
     });
   }
-  fetchPhoto(size) {
-    const p = this.photo;
-    if (p[size] || p.big || p.want || p.failed) return;
-    p.want = size;
-    Promise.all(FILES.map((f) => this.load(`${base}machines/cursors/${f}${size === "small" && f !== "shadow" ? ".s" : ""}.webp`))).then(
-      (ups) => {
-        const got = [];
-        ups.forEach((up, i) => this.jobs.push(() => {
-          const gl = this.gl;
-          gl.activeTexture(gl.TEXTURE0 + i);
-          got[i] = up();
-          if (i < ups.length - 1) {
-            const prev = p.small?.[i];
-            if (prev) gl.bindTexture(gl.TEXTURE_2D, prev);
-            return;
-          }
-          p[size] = got;
-          if (p.want === size) p.want = "";
-          got.forEach((t, j) => {
-            gl.activeTexture(gl.TEXTURE0 + j);
-            gl.bindTexture(gl.TEXTURE_2D, t);
-          });
-          if (size === "big" && p.small) {
-            p.small.forEach((t) => gl.deleteTexture(t));
-            p.small = void 0;
-          }
-          for (const s of this.seats) if (isCursor(s.name)) s.dirty = true;
-        }));
-      },
-      () => {
-        p.want = "";
-        p.failed = true;
-      }
-    );
-  }
   ready(s) {
     const size = s.px > 1.05 ? "big" : "small";
-    if (isCursor(s.name)) {
-      this.fetchPhoto(size);
-      return !!(this.photo.big || this.photo.small);
-    }
     this.fetchSheet(s.name, size);
     const t = this.tex.get(s.name);
     return !!(t.big || t.small);
@@ -371,13 +312,11 @@ export class Workshop {
   paintSeat(s) {
     const r = s.rig, [ox, oy] = s.origin, kx = 2 / s.span[0], ky = 2 / s.span[1];
     const uView = [kx, -ky, -ox * kx - 1, 1 + oy * ky];
-    if (!isCursor(s.name)) {
-      const gl = this.gl, t = this.tex.get(s.name), tex = t.big ?? t.small;
-      if (this.bound !== tex) {
-        gl.activeTexture(gl.TEXTURE0 + OWN);
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        this.bound = tex;
-      }
+    const gl = this.gl, t = this.tex.get(s.name), tex = t.big ?? t.small;
+    if (this.bound !== tex) {
+      gl.activeTexture(gl.TEXTURE0 + OWN);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      this.bound = tex;
     }
     this.paintShadow(s, uView);
     this.paintRig(s, uView);
@@ -389,9 +328,9 @@ export class Workshop {
   paintShadow(s, uView) {
     const r = s.rig, { shadow } = this.progs, c = r.centre, { l, arc, full } = this.pose(r);
     const live = Math.min(1, arc * 2.2), own = sheets[s.name], uDark = this.dark;
-    const cast = { uView, uTilt: [0, 0, 0, 0], uStretch: [1, 1], uPose: [c[0], c[1], 1, 0], uCastStretch: this.squash(r), uLive: [0, 0, 0, 0], uDark, uLit: r.lamp.x };
+    const cast = { uView, uTilt: [0, 0, 0, 0], uStretch: [1, 1], uPose: [c[0], c[1], 1, 0], uCastStretch: this.squash(r), uDark, uLit: r.lamp.x };
     const main = [r.x.x + 7 * l, r.y.x + 9 * l, r.zoom.x * (1 + 0.03 * l), Math.min(1, 1 - 0.12 * l) * (1 - live)];
-    if (own) {
+    {
       const whole = [-EDGE, -EDGE, s.span[0] - EDGE, s.span[1] - EDGE], [w, h] = own.size;
       // a part with a shadow of its own carries it along: x, y, turn round c, sx and sy
       const one = (name, { x = 0, y = 0, turn = 0, c: at = c, sx = 1, sy = 1, scale = 1, a = 1, lit = 0 } = {}) => {
@@ -399,46 +338,19 @@ export class Workshop {
         if (!sp || a < 4e-3) return;
         // shadow pictures are stored at half size, wherever they were taken
         const q = own.k ? 0.5 / own.k : 0.5, cell = name === "shadow" ? whole : [sp[4], sp[5], sp[4] + sp[2] / q, sp[5] + sp[3] / q], g = Math.abs(x) + Math.abs(y) + (turn || sx !== 1 || sy !== 1 ? 90 : 0);
-        shadow.draw({ ...cast, uLit: r.lamp.x + lit, uPose: [at[0], at[1], 1, 0], uCastStretch: [cast.uCastStretch[0] * sx, cast.uCastStretch[1] * sy], uShadow: OWN, uMask: OWN, uCell: cell, uRect: name === "shadow" ? whole : [cell[0] - g, cell[1] - g, cell[2] + g, cell[3] + g],
+        shadow.draw({ ...cast, uLit: r.lamp.x + lit, uPose: [at[0], at[1], 1, 0], uCastStretch: [cast.uCastStretch[0] * sx, cast.uCastStretch[1] * sy], uCell: cell, uRect: name === "shadow" ? whole : [cell[0] - g, cell[1] - g, cell[2] + g, cell[3] + g],
           uMap: [q / w, q / h, (sp[0] - cell[0] * q) / w, (sp[1] - cell[1] * q) / h], uCast: [main[0] + x, main[1] + y, main[2] * scale, main[3] * a], uCastTurn: r.turnBy.x + turn });
       };
       one("shadow");
       for (const t of r.casts()) one(`shadow_${t.name}`, t);
-      return;
     }
-    shadow.draw({
-      ...cast,
-      uShadow: SHADOW,
-      uMask: MASK,
-      uMap: PHOTO,
-      uCell: r.cell,
-      uRect: [r.cell[0] - 60, r.cell[1] - 60, r.cell[2] + 60, r.cell[3] + 60],
-      uCast: main,
-      uCastTurn: r.turnBy.x + (r.spin > Math.PI / 2 ? r.spin - Math.PI : r.spin)
-    });
-    if (live > 1e-3) shadow.draw({
-      uView,
-      uTilt: [0, 0, 0, 0],
-      uStretch: [1, 1],
-      uPose: [c[0], c[1], 1, 0],
-      uDark: 0,
-      uShadow: SHADOW,
-      uMask: MASK,
-      uMap: PHOTO,
-      uRect: [c[0] - 300, c[1] - 300, c[0] + 300, c[1] + 300],
-      uCell: r.cell,
-      uCast: [0, 0, 1, 0],
-      uCastStretch: [1, 1],
-      uLive: [0.86, 0.56, 0.66, live * (1 - this.dark * 0.6)],
-      uLiveSpin: [r.spin + r.turnBy.x, full]
-    });
   }
   paintRig(seat, uView) {
-    const r = seat.rig, { sprite, sand } = this.progs, c = r.centre, { l, full } = this.pose(r), uDark = this.dark, own = sheets[seat.name];
+    const r = seat.rig, { sprite } = this.progs, c = r.centre, { l, full } = this.pose(r), uDark = this.dark, own = sheets[seat.name];
     const uTilt = [r.tiltX.x, r.tiltY.x, r.x.x - 2 * l, r.y.x - 5 * l];
     const uStretch = this.squash(r);
     const pose = (spin) => ({ uPose: [c[0], c[1], full, spin + r.turnBy.x], uTilt, uStretch, uView, uDark, uLit: r.lamp.x, uInk: 0 });
-    const plain = { uSoft: [0, 0, 0, 0], uSheen: [0, 0, 0, 0], uBlend: [0, 0], uMix: 0, uInvB: mat(ID), uClip: EVERYWHERE, uAlpha: 1, uMap: PHOTO };
+    const plain = { uSoft: [0, 0, 0, 0], uSheen: [0, 0, 0, 0], uBlend: [0, 0], uMix: 0, uInvB: mat(ID), uClip: EVERYWHERE, uAlpha: 1 };
     const sheen = [(r.pointer[0] - c[0]) * 0.9, Math.max(0, l) * 0.55, c[0], c[1]];
     const place = (p, look, spin, alpha) => {
       const at = p.at ?? ID;
@@ -464,26 +376,12 @@ export class Workshop {
     const piece = (name, p = {}) => {
       const sp = own.sprites[name];
       if (!sp) return;
-      const look = { uTex: OWN, uMask: OWN, uChannel: ALPHA, uMap: this.map(own, sp), ...(name === "body" || own.solo?.includes(name) ? { uSheen: sheen } : null), uInk: name === "ink" ? 1 : 0, uLit: r.lamp.x + (p.lit ?? 0) };
+      const look = { uChannel: ALPHA, uMap: this.map(own, sp), ...(name === "body" || own.solo?.includes(name) ? { uSheen: sheen } : null), uInk: name === "ink" ? 1 : 0, uLit: r.lamp.x + (p.lit ?? 0) };
       place({ src: [sp[4], sp[5], sp[4] + sp[2], sp[5] + sp[3]], ...p }, look, 0, 1);
     };
     const painter = {
       piece,
-      body: (spin = 0, alpha = 1) => {
-        if (own) return piece("body", { alpha });
-        sprite.draw({ ...pose(spin), ...plain, uTex: BODY, uMask: MASK, uChannel: RED, uAlpha: alpha, uRect: r.cell, uSrc: r.cell, uInv: mat(ID), uSheen: sheen });
-      },
-      part: (p, spin = 0, alpha = 1) => place(p, { uTex: PARTS, uMask: p.mask === "c" ? MASK2 : MASK, uChannel: p.mask === "c" ? RED : p.mask === "g" ? GREEN : BLUE }, spin, alpha),
-      sand: (s, spin) => sand.draw({
-        ...pose(spin),
-        uRect: [1156, 602, 1362, 884],
-        uGravity: s.gravity,
-        uHi: s.hi,
-        uLo: s.lo,
-        uScroll: s.scroll,
-        uStream: s.stream,
-        uAlpha: s.alpha
-      })
+      body: (_, alpha = 1) => piece("body", { alpha })
     };
     r.paint(painter);
   }

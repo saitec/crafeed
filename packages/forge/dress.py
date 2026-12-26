@@ -31,7 +31,7 @@ def field(poly,W,H,K,x0=0,y0=0):
     X,Y=np.meshgrid(x0+(np.arange(W)+.5)/K,y0+(np.arange(H)+.5)/K); p=shapely.points(X.ravel(),Y.ravel()); b=poly.boundary; shapely.prepare(b); shapely.prepare(poly); d=shapely.distance(b,p); d=np.where(shapely.contains_xy(poly,X.ravel(),Y.ravel()),d,-d).reshape(H,W); return d,X,Y
 # how much of a wall's depth the light meets in the floor. The colour follows from that: thin is pale and bright, deep is saturated
 # the floor of each plastic, sampled from the originals (teal, orange, green, pink) and matched to them for the rest
-FLOORC=dict(teal=(.13,.61,.71),orange=(.96,.30,.012),caramel=(.98,.36,.018),amber=(.98,.52,.018),green=(.40,.66,.030),pink=(.86,.22,.38),red=(.90,.085,.050),violet=(.42,.24,.86),blue=(.10,.37,.88))
+FLOORC=dict(teal=(.19,.66,.74),orange=(.98,.37,.035),caramel=(.99,.44,.05),amber=(.99,.60,.05),green=(.50,.75,.085),pink=(.90,.34,.48),red=(.93,.17,.12),violet=(.54,.38,.90),blue=(.20,.50,.92))
 THIN=dict(red=.46,orange=.55,amber=.50,yellow=.45,green=.50,smoke=.26,caramel=.62,clear=.12,glass=.07,blue=.27,navy=.36,violet=.20,teal=.29,pink=.24)
 def dress(img,K,cases,cover=None,seed=0):
     """img: linear, paper = 1. cover: 1 where something solid lies on top of the plastic"""
@@ -46,12 +46,13 @@ def dress(img,K,cases,cover=None,seed=0):
             if zone.sum()>200:
                 r=np.clip(lum/max(1e-3,np.median(lum[zone])),.02,4); soft_=cv2.GaussianBlur(r,(0,0),5*K); r=r*np.clip(r/np.maximum(soft_,.05),.5,1.8)**(.9 if k>1 else .45)   # ribs and collars a bit crisper than they were filmed
                 far=((X-x0)/(x1-x0)*.45+(Y-y0)/(y1-y0)*.55); cloud=.5+.25*np.sin(X/38+1.7*np.sin(Y/53+seed))+.25*np.sin(Y/44+1.3*np.sin(X/61+2*seed))
-                own=FLOORC.get(tone) if isinstance(tone,str) else None; t0=1. if own else THIN[tone]; t=t0*(1.20-.42*far-.16*cloud)+(.55 if own else 1.1)*t0*np.exp(-np.clip(d-20*k,0,None)/(11*k)); T=np.array(own or DEEP[tone]); base=T**t[...,None]
+                # shade under the near wall, light pooling by the far one
+                own=FLOORC.get(tone) if isinstance(tone,str) else None; t0=1. if own else THIN[tone]; turn_=np.cos(th-np.pi*.25); lit,shy=np.clip(turn_,0,1),np.clip(-turn_,0,1); pool=np.clip(.5+.5*np.sin(X/31+Y/58+1.4*np.sin(Y/41+seed))*np.sin(Y/37-X/73+seed),0,1)**1.6; t=t0*(1.16-.40*far-.12*cloud-.34*pool*(.4+far))+(.22 if own else .8)*t0*np.exp(-np.clip(d-22*k,0,None)/(7*k))+t0*(.55*shy*np.exp(-np.clip(d-24*k,0,None)/(15*k))-.40*lit*np.exp(-((d-36*k)/(9*k))**2)); t=np.maximum(t,.28*t0); T=np.array(own or DEEP[tone]); base=T**t[...,None]
                 dk=np.clip(r,.03,1); f=T**(t*(1+1.5*(1/dk**.8-1)).clip(1,3.4))[...,None]*(dk**.34)[...,None]; f=f+(1-f)*(1-np.exp(-1.15*np.clip(r-1,0,None)))[...,None]   # shade is more colour, not more grey
                 m=(ss(16*k,24*k,d)*free*c['floor'])[...,None]; px=px*(1-m)+f*m
         w,_,_=wall(np.clip(d,0,None),th,k,tone); m=((1-ss(20.5*k,24.5*k,d))*(d>-1.5/K)*free)[...,None]; px=px*(1-m)+w*m
         if c.get('floor'):   # the step between wall and floor: a fine bright edge, a soft shade behind it
-            g=lambda at,w_:np.exp(-((d-at*k)/(w_*k))**2)*free; face=np.clip(np.cos(th-np.pi*.25),0,1); px=px*(1-(.16*g(29.5,2.2))[...,None]); px=px+(1-px)*((.05+.30*face)*(.55+.45*np.sin(X/29+Y/37+seed))*g(26.6,.9))[...,None]
+            g=lambda at,w_:np.exp(-((d-at*k)/(w_*k))**2)*free; face=np.clip(np.cos(th-np.pi*.25),0,1); px=px*(1-(.16*g(29.5,2.2))[...,None]); rim=np.array(FLOORC.get(tone,(.9,.9,.92)) if isinstance(tone,str) else tone)**.45; px=px+(rim-px)*((.10+.42*face)*(.6+.4*np.sin(X/29+Y/37+seed))*g(26.6,1.1))[...,None]
         out[b:q,a:p]=px
     return out
 if __name__=='__main__': measure(HERE+'/../../apps/web/site/machines/cursors/body.webp')

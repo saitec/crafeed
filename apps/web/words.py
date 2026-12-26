@@ -43,7 +43,7 @@ DO=[('megaphone','Paid ads','Meta, Google, LinkedIn, Amazon, TikTok. We plan the
 AIM=[('Get you off Ads Manager.',"You started a brand, not a relationship with a dashboard. We'd like that tab closed by lunch and forgotten by dinner."),
 ('Make more ads than any sane person would.',"Nobody can guess the winner. We've tried, with confidence, and been wrong. So we make lots, for different people, all the time."),
 ('Let the good ones pay for everything.',"Clicks are nice. Orders are nicer. We judge an ad by what it sold, and whether that person came back for more.")]
-LIFE=[('Read','We read your reviews, your numbers and what your customers actually say. The best headline is usually in a two-star review.','lens'),
+LIFE=[('Read','We read your reviews, your numbers and what your customers actually say. The best headline is usually in a two-star review.','review'),
 ('Make','Hooks, stills, reels, UGC. Lots of them, each for one kind of person. Some are weird. We like those.','clapper'),
 ('Race','Every ad gets a small budget and a fair chance. The agents watch all of them, all night, without coffee.','flag'),
 ('Feed','The ones that sell get more money and a few cousins that look suspiciously like them.','piggy'),

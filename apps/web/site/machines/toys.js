@@ -1,5 +1,5 @@
 // From saitec/merins-corner, written there in TypeScript. Meta, the speaker and the play key.
-import { Spring, apply, clamp, move, mul, rotate, scale, smooth, stretch } from "./math.js";
+import { move, mul, rotate, smooth, stretch } from "./math.js";
 import { LOOP, Rig } from "./rigs.js";
 import ROAD from "./road.js";
 export const TAU = Math.PI * 2;
@@ -71,80 +71,4 @@ class Meta extends Toy {
     }
   }
 }
-export class Speaker extends Toy {
-  sheet = "speaker";
-  on = true;
-  cone = this.add(0, 520, 11);
-  waves = [0, 1].map(() => this.add(0, 260, 13));
-  loud = this.add(1, 160, 17);
-  windup = 0.16;
-  press() {
-    super.press();
-    this.cone.target = -20;
-    this.zoom.target = 0.985;
-  }
-  release() {
-    super.release();
-    this.cone.target = 0;
-    this.cone.v = 560;
-    this.zoom.target = 1;
-    this.x.v = -160;
-    this.waves.forEach((w, i) => this.cue.after(0.05 + i * 0.09, () => {
-      w.v = 430;
-    }));
-  }
-  update() {
-    this.loud.target = this.on ? 1 : 0.2;
-  }
-  wave(i) {
-    const c = [262, 256], k = this.loud.x, s = 0.86 + 0.14 * k;
-    return { c, s, x: this.waves[i].x, a: clamp(k) };
-  }
-  casts() {
-    return [0, 1].map((i) => {
-      const w = this.wave(i);
-      return { name: `wave${i + 1}`, x: w.x, a: w.a };
-    });
-  }
-  paint(p) {
-    const d = clamp(this.cone.x, -26, 16);
-    p.body();
-    p.piece("cone", { at: move(d, 0), shadow: { x: 3, y: 5, a: 0.26 } });
-    p.piece("spring", { at: stretch([196, 256], [196 + d, 256], [126, 256]) });
-    for (const i of [0, 1]) {
-      const w = this.wave(i);
-      if (w.a > 0.01) p.piece(`wave${i + 1}`, { at: mul(move(w.x, 0), scale(w.c, w.s, w.s)), alpha: w.a });
-    }
-  }
-}
-class Play extends Toy {
-  sheet = "play";
-  key = this.add(1, 420, 14);
-  reel = this.add(0, 16, 4.4);
-  windup = 0.24;
-  press() {
-    super.press();
-    this.key.target = 0.88;
-    this.zoom.target = 0.985;
-    this.y.target = 4;
-    this.reel.target -= 0.5;
-  }
-  release() {
-    super.release();
-    this.key.target = 1;
-    this.key.v = 5.5;
-    this.zoom.target = 1;
-    this.y.target = 0;
-    this.y.v = -200;
-    this.reel.target += 0.5 + TAU * 2;
-    this.reel.v = 16;
-  }
-  paint(p) {
-    const c = [249, 256], s = this.key.x;
-    p.body();
-    p.piece("reel1", { ...turned([118, 256], this.reel.x, 3), shadow: { x: 3, y: 4, a: 0.28 } });
-    p.piece("reel2", { ...turned([394, 256], this.reel.x, 3), shadow: { x: 3, y: 4, a: 0.28 } });
-    p.piece("cap");
-    p.piece("key", { at: scale(c, s, s), shadow: { x: 4 * s, y: 7 * s, a: 0.32 } });
-  }
-}export const TOYS = { meta: () => new Meta(), speaker: () => new Speaker(), play: () => new Play() };
+export const TOYS = { meta: () => new Meta() };
