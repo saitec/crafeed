@@ -4,7 +4,7 @@ import sys, os, json, glob, cv2, numpy as np
 from scipy import ndimage as nd
 from PIL import Image
 from dress import dress, FLOORC, screws
-import shoot
+import shoot, icons
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=HERE+'/../../apps/web/site/machines'; os.makedirs(OUT,exist_ok=True); LIST=OUT+'/sheets.json'
 W=np.array([.956,.947,.965],np.float32); PAGE=np.array([250,249,251])/255
 srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,1)**(1/2.4)-.055)
@@ -51,13 +51,30 @@ def looker(t):
         q=mine(n); return screws(np.clip(srgb(dress(a/pa,K,q,mask(d+f'/s_{"p_"+n if n else "body"}.png'),len(t))*W),0,1) if q else inner(np.clip(srgb(a/pa*W),0,1),m,K) if not n or n in S['solo'] else np.clip(srgb(a/pa*W),0,1),K,[z[1:] for z in S.get('screws',[]) if (z[0]=='p:'+n if n else not z[0].startswith('p:'))])
     return look,S,b,K,mine
 def layers(t): look,S,b,K,_=looker(t); d=f'{HERE}/out/{t}'; return {n:(look(raw(d+f'/l_{"p_"+n if n else "body"}.png'),n,m),m,K) for n in ['']+list(S['boxes']) for m in [mask(d+f'/m_{"p_"+n if n else "body"}.png')]}
+CLEAR={'review':([(206,206,149),(320,320,17)],(.52,.34,1.))}   # glass with no colour of its own: circles, in units of the machine, and the colour it takes from its rim
+SOLID={'piggy':[(454,285,40,52),(346,238,34,34)]}   # parts of a case that are not floor
+LIT=('scooter','pencil')   # hardly any clear floor, and better left bright
+def night(c,m,K,t):
+    """a clear floor is clear: on a dark page the night shows behind it. Finds the pale floors of a case and gives the dark, coloured layer that is laid over them by night"""
+    hi=c.max(-1); sat=(hi-c.min(-1))/np.maximum(hi,.02); far=cv2.distanceTransform((m>.5).astype(np.uint8),cv2.DIST_L2,5)/K; f=np.clip((sat-.05)/.05,0,1)*np.clip((.62-sat)/.12,0,1)*np.clip((hi-.60)/.12,0,1)*np.clip((far-8)/6,0,1); tint=None; a,b=(cv2.cvtColor(c.astype(np.float32),cv2.COLOR_RGB2LAB)[...,i] for i in (1,2)); w=f>.6; d=np.array([a[w].mean(),b[w].mean()]) if w.any() else np.ones(2); f=f*np.clip((((a*d[0]+b*d[1])/np.maximum(np.hypot(a,b)*np.hypot(*d),1e-3))-.80)/.12,0,1)   # one colour only: a gold coin is not a pink floor
+    f=f.astype(np.float32)
+    for x,y,rx,ry in SOLID.get(t,[]): cv2.ellipse(f,(round(x*K),round(y*K)),(round(rx*K),round(ry*K)),0,0,360,0,-1)
+    if t in LIT: return None
+    if t in CLEAR:
+        rings,tint=CLEAR[t]; Y,X=np.mgrid[0:m.shape[0],0:m.shape[1]]
+        for x,y,r in rings: f=np.maximum(f,np.clip((r*K-np.hypot(X-x*K,Y-y*K))/(3*K),0,1))
+        f=f*(1-.9*np.clip((hi-.925)/.05,0,1))   # the window still shines in it
+    e=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*round(3.5*K)+1,)*2); f=cv2.morphologyEx(cv2.morphologyEx(f.astype(np.float32),cv2.MORPH_CLOSE,e),cv2.MORPH_OPEN,e); n,ids,st,_=cv2.connectedComponentsWithStats((f>.35).astype(np.uint8)); f=f*np.isin(ids,[i for i in range(1,n) if st[i,4]>3000*K*K]); f=cv2.GaussianBlur(f.astype(np.float32),(0,0),2*K)
+    if (f>.5).sum()<1200*K*K: return None
+    q=(c*(f>.6)[...,None]).sum((0,1))/(f>.6).sum(); q=np.array(tint) if tint else q-.93*q.min(); return np.broadcast_to((q/q.max()*.40).astype(np.float32),c.shape),f*.78
 def pack(t):
     look,S,b,K,mine=looker(t); d=f'{HERE}/out/{t}'; w,h=S['cell']; items={}; solo=S['solo']; bm=mask(d+'/m_body.png'); C=S.get('cases',[]); shot=f'{HERE}/photos/{t}.webp'
     if os.path.exists(shot):   # the photograph takes the place of the render, piece by piece
         film=cv2.cvtColor(cv2.imread(shot),cv2.COLOR_BGR2RGB).astype(np.float32)/255; cell=shoot.cells(t); _,wide,at=shoot.layout(cell); drawn=look; brand=f'def {t}(' in open(HERE+'/customers.py').read()
         def look(a,n,m): q=drawn(a,n,m); f=shoot.cut(film,at[n],cell[n],wide,a.shape,K,m) if n in cell else q; return shoot.hue(f,q,m,K) if brand and n in cell else f
-    body=look(b,'',bm); has=(bm>.004).any()
+    body=look(b,'',bm); has=(bm>.004).any(); dusk=night(body,bm,K,t) if os.path.exists(shot) and t in icons.ICONS else None
     if has: items['body']=crop(body,bm)
+    if dusk: items['night']=crop(*dusk)
     if os.path.exists(d+'/m_cap.png'): items['cap']=crop(body,mask(d+'/m_cap.png'))
     for n in S['boxes']: m=mask(d+f'/m_p_{n}.png'); q=look(raw(d+f'/l_p_{n}.png'),n,m); items[n]=crop(q,m)
     sh={}
