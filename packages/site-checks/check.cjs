@@ -68,7 +68,7 @@ const tests = {
 }
 // how much has to arrive before the first machine is alive and the words are in their own letters
 async function weight(phone) {
-  let n; await run(async (p, seen) => { n = await p.evaluate(() => window.first); must(n, 'measured nothing'); n = seen.filter(([u]) => n.includes(u.slice(1) || 'index.html')).reduce((a, x) => a + x[1], 0) },
+  let n; await run(async (p, seen) => { n = await (await p.waitForFunction(() => window.first, null, { timeout: 20000 })).jsonValue(); n = seen.filter(([u]) => n.includes(u.slice(1) || 'index.html')).reduce((a, x) => a + x[1], 0) },
     { phone, init: `const go=()=>{if(document.querySelector('.look [data-m=creative][data-live]')&&document.fonts.status==='loaded'){window.first=['index.html',...performance.getEntriesByType('resource').filter(e=>e.name.startsWith(location.origin)&&e.responseEnd).map(e=>e.name.replace(location.origin+'/',''))]}else setTimeout(go,30)};go()` })
   const max = phone ? BUDGET.phone : BUDGET.laptop; must(n > 100 * KB, 'measured nothing'); must(n < max, `${n >> 10} KB before the first machine runs, the most is ${max >> 10}`); return `alive after ${n >> 10} KB`
 }
