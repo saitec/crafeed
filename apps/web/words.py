@@ -39,7 +39,7 @@ DO=[('megaphone','Paid ads','Meta, Google, LinkedIn, Amazon, TikTok. We plan the
 ('parcel','Amazon',"Listings, A+ pages, sponsored ads, search. We accept full blame for the pile of boxes at your customer's door.","Your shopper is three tabs deep in your competitors. We make sure your page is the one that answers the question.",['Listings and A+ pages','Sponsored ads','Search','Product Q&amp;As','Limited-time promotions','Review management','Landing pages']),
 ('scooter','Quick commerce','Blinkit, Zepto, Instamart. So they find you between the milk and the maggi.',"Ten-minute shoppers don't browse. We fix the listing, then the ads, so you are the first thing they see and the first thing they get.",['Blinkit','Zepto','Instamart']),
 ('envelope','Email and SMS','Welcome flows, loyalty, winbacks. For people who loved you once and then went a bit quiet.',"Getting someone to buy twice costs less than finding someone new. We write the flows that make it happen, and stop before it gets annoying.",['Welcome flows','Loyalty','Winbacks']),
-('bag','Shopify','Themes, landing pages, checkout. So a good ad never dies on a slow page.',"We design and build stores that are nice to look at and quick to buy from. Then we keep testing the bits people get stuck on.",['Custom themes','Landing pages','Checkout','Testing'])]
+('shop','Shopify','Themes, landing pages, checkout. So a good ad never dies on a slow page.',"We design and build stores that are nice to look at and quick to buy from. Then we keep testing the bits people get stuck on.",['Custom themes','Landing pages','Checkout','Testing'])]
 AIM=[('Get you off Ads Manager.',"You started a brand, not a relationship with a dashboard. We'd like that tab closed by lunch and forgotten by dinner."),
 ('Make more ads than any sane person would.',"Nobody can guess the winner. We've tried, with confidence, and been wrong. So we make lots, for different people, all the time."),
 ('Let the good ones pay for everything.',"Clicks are nice. Orders are nicer. We judge an ad by what it sold, and whether that person came back for more.")]
@@ -47,7 +47,7 @@ LIFE=[('Read','We read your reviews, your numbers and what your customers actual
 ('Make','Hooks, stills, reels, UGC. Lots of them, each for one kind of person. Some are weird. We like those.','clapper'),
 ('Race','Every ad gets a small budget and a fair chance. The agents watch all of them, all night, without coffee.','flag'),
 ('Feed','The ones that sell get more money and a few cousins that look suspiciously like them.','piggy'),
-('Retire','Every ad gets tired. We retire it before your customers do, and what it taught us feeds the next one.','battery')]
+('Retire','Every ad gets tired. We retire it before your customers do, and what it taught us feeds the next one.','switch')]
 AGENTS=['Try every hook, format and audience.','Sort every ad by who it was for and why it worked.','Notice when an ad is getting tired.','Work through Diwali.','Have never once asked for biscuits.']
 HUMANS=['Have taste.','Decide what to make next, and what to kill.',"Argue about headlines, sometimes loudly.","Know your brand like it's theirs.",'Eat all the biscuits.']
 MONDAY=[("What's flying?",'These get more money.'),("What's getting tired?",'These get a rest. Thank you for your service.'),('What do we make next?',"This is the fun part. It's also why the call runs over.")]

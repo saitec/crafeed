@@ -6,7 +6,7 @@ def pl(floor,wall):
     """what the thin floor and the tall wall should look like, turned into a skin tint and a depth tint"""
     floor=[f**1.12*.94 for f in floor]; wall=[w*.62 for w in wall]; V=[min(.97,max(.02,(w/f)**(1/2.2))) for f,w in zip(floor,wall)]; return [min(.99,f/v**.42) for f,v in zip(floor,V)],V
 # measured on the original cursors (linear light): floor, wall
-PL={n:pl(*q) for n,q in dict(teal=((.14,.56,.65),(.002,.16,.32)), blue=((.17,.46,.86),(.006,.09,.50)), navy=((.08,.22,.62),(.004,.03,.25)), orange=((.97,.29,.012),(.72,.095,.002)), caramel=((.80,.35,.10),(.42,.10,.012)), amber=((.98,.62,.05),(.80,.28,.002)),
+PL={n:pl(*q) for n,q in dict(teal=((.14,.56,.65),(.002,.16,.32)), blue=((.17,.46,.86),(.006,.09,.50)), navy=((.08,.22,.62),(.004,.03,.25)), orange=((.97,.29,.012),(.72,.095,.002)), caramel=((.80,.35,.10),(.42,.10,.012)), amber=((.98,.42,.03),(.80,.28,.002)),
     pink=((.90,.24,.36),(.60,.025,.085)), red=((.92,.11,.055),(.58,.010,.006)), violet=((.45,.27,.82),(.13,.030,.46)), green=((.27,.60,.10),(.05,.24,.008)), yellow=((.99,.84,.28),(.90,.55,.05)), clear=((.74,.77,.79),(.36,.40,.43)), glass=((.80,.87,.90),(.46,.60,.68)), smoke=((.30,.32,.35),(.05,.055,.065))).items()}
 INKW=T.gloss(.03,.03,.04,rough=.3) # a black wire
 def mat(c): f,v=PL[c]; return dict(kind='clear',tint=f,rgb=v)

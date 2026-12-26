@@ -6,7 +6,7 @@ from scipy import ndimage as nd
 HERE=os.path.dirname(os.path.abspath(__file__)); FILE=HERE+'/wall.npz'
 lin=lambda a:np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4); srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,1)**(1/2.4)-.055)
 # what one full wall of each plastic lets through, and what a thin floor of it looks like. Measured on the originals, linear light
-DEEP=dict(violet=(.105,.012,.42),teal=(.002,.13,.30),blue=(.004,.07,.52),navy=(.004,.028,.27),orange=(.72,.085,.002),caramel=(.52,.15,.012),amber=(.86,.33,.002),pink=(.62,.012,.07),red=(.62,.012,.006),green=(.16,.40,.002),yellow=(.92,.55,.02),clear=(.20,.215,.225),glass=(.24,.33,.38),smoke=(.02,.022,.03))
+DEEP=dict(violet=(.105,.012,.42),teal=(.002,.13,.30),blue=(.004,.07,.52),navy=(.004,.028,.27),orange=(.72,.085,.002),caramel=(.80,.24,.012),amber=(.97,.42,.002),pink=(.62,.012,.07),red=(.80,.020,.010),green=(.16,.40,.002),yellow=(.92,.55,.02),clear=(.115,.13,.145),glass=(.17,.27,.32),smoke=(.02,.022,.03))
 N,M=720,96   # angles, depths; one depth step is .3 unit
 def split(c,T):
     """linear colour -> (t,h) so that c = h + (1-h) * T**t"""
@@ -25,12 +25,12 @@ _L=None
 def wall(d,th,k,tone,seed=0,xy=None):
     global _L
     if _L is None: z=np.load(FILE); _L=(z['t'],z['h'])
-    u=np.clip(d/k/.3,0,M-1); v=(th%(2*np.pi))/(2*np.pi)*N; t,h=(nd.map_coordinates(np.concatenate([q,q[:2]]),[v,u],order=1,mode='nearest') for q in _L); T=np.array(DEEP[tone]); return h[...,None]+(1-h[...,None])*T**t[...,None],t,h
+    u=np.clip(d/k/.3,0,M-1); v=(th%(2*np.pi))/(2*np.pi)*N; t,h=(nd.map_coordinates(np.concatenate([q,q[:2]]),[v,u],order=1,mode='nearest') for q in _L); h=h**1.12; T=np.clip(DEEP[tone] if isinstance(tone,str) else tone,.003,.97); return h[...,None]+(1-h[...,None])*T**t[...,None],t,h
 def field(poly,W,H,K,x0=0,y0=0):
     """distance in from the outline and which way the wall faces, for every pixel"""
     X,Y=np.meshgrid(x0+(np.arange(W)+.5)/K,y0+(np.arange(H)+.5)/K); p=shapely.points(X.ravel(),Y.ravel()); b=poly.boundary; shapely.prepare(b); shapely.prepare(poly); d=shapely.distance(b,p); d=np.where(shapely.contains_xy(poly,X.ravel(),Y.ravel()),d,-d).reshape(H,W); return d,X,Y
-# what a thin floor of each plastic looks like, measured on the originals (linear, paper = 1)
-FLOOR=dict(violet=(.44,.25,.80),teal=(.20,.62,.70),blue=(.15,.44,.90),navy=(.07,.20,.66),orange=(.98,.33,.012),caramel=(.88,.44,.13),amber=(1.,.62,.05),pink=(.93,.23,.36),red=(.95,.11,.05),green=(.52,.78,.05),yellow=(1.,.84,.26),clear=(.80,.82,.84),glass=(.82,.88,.91),smoke=(.28,.30,.33))
+# how much of a wall's depth the light meets in the floor. The colour follows from that: thin is pale and bright, deep is saturated
+THIN=dict(red=.52,orange=.42,amber=.42,yellow=.4,green=.36,smoke=.32,caramel=.36,clear=.13,glass=.10,blue=.23,navy=.4,violet=.23,teal=.22,pink=.24)
 def dress(img,K,cases,cover=None,seed=0):
     """img: linear, paper = 1. cover: 1 where something solid lies on top of the plastic"""
     H,W=img.shape[:2]; out=img.copy(); L=np.array([.2126,.7152,.0722])
@@ -40,9 +40,13 @@ def dress(img,K,cases,cover=None,seed=0):
         free=1-(cover[b:q,a:p] if cover is not None else 0); px=out[b:q,a:p]; ss=lambda e0,e1,v:(lambda u:u*u*(3-2*u))(np.clip((v-e0)/(e1-e0),0,1))
         if c.get('floor'):
             # the floor keeps every shade, rib and glint of the render and takes the measured colour; light gathers towards the far corner, as it does in the originals
-            zone=(d>25*k)&(free>.98); lum=(px*L).sum(-1)
+            zone=(d>25*k)&(free>.98); lum=(px*L).sum(-1).astype(np.float32)
             if zone.sum()>200:
-                T=np.array(FLOOR[tone],float); r=lum/max(1e-3,np.median(lum[zone])); g=((X-x0)/(x1-x0)*.45+(Y-y0)/(y1-y0)*.55-.5); r=r*(1+.30*g); dark=np.clip(r,.02,1)[...,None]**(.9+.5*(1-T)); f=T*dark+(1-T*dark)*(1-np.exp(-1.1*np.clip(r-1,0,None)))[...,None]; m=(ss(16*k,24*k,d)*free*c['floor'])[...,None]; px=px*(1-m)+f*m
+                r=np.clip(lum/max(1e-3,np.median(lum[zone])),.02,4); soft_=cv2.GaussianBlur(r,(0,0),5*K); r=r*np.clip(r/np.maximum(soft_,.05),.4,2.2)**.9   # ribs and collars a bit crisper than they were filmed
+                far=((X-x0)/(x1-x0)*.45+(Y-y0)/(y1-y0)*.55); cloud=.5+.25*np.sin(X/38+1.7*np.sin(Y/53+seed))+.25*np.sin(Y/44+1.3*np.sin(X/61+2*seed))
+                t0=THIN[tone]; t=t0*(1.28-.62*far-.22*cloud)+.55*t0*np.exp(-np.clip(d-20*k,0,None)/(13*k)); T=np.array(DEEP[tone]); base=T**t[...,None]
+                dk=np.clip(r,.03,1); f=T**(t*(1+1.5*(1/dk**.8-1)).clip(1,3.4))[...,None]*(dk**.34)[...,None]; f=f+(1-f)*(1-np.exp(-1.15*np.clip(r-1,0,None)))[...,None]   # shade is more colour, not more grey
+                m=(ss(16*k,24*k,d)*free*c['floor'])[...,None]; px=px*(1-m)+f*m
         w,_,_=wall(np.clip(d,0,None),th,k,tone); m=((1-ss(20.5*k,24.5*k,d))*(d>-1.5/K)*free)[...,None]; out[b:q,a:p]=px*(1-m)+w*m
     return out
 if __name__=='__main__': measure(HERE+'/../../apps/web/site/machines/cursors/body.webp')

@@ -14,7 +14,7 @@ export const ICONS = {
     return {
       press() { b.target = -11; c.target = 9; },
       release() { b.target = 0; b.v = 420; c.target = 0; c.v = -160; },
-      paint(p) { const k = clamp(b.x, -13, 17), m = [x * k, y * k], q = clamp(c.x, -4, 11); p.piece("cap", { at: move(x * q, y * q), shadow: S }); p.body(); p.piece("spring", { at: coil(at.a, at.b, O, m) }); p.piece("mouth", { at: move(...m), shadow: HIGH }); },
+      paint(p) { const k = clamp(b.x, -13, 17), m = [x * k, y * k], q = clamp(c.x, -4, 11); p.piece("push", { at: move(x * q, y * q), shadow: S }); p.body(); p.piece("spring", { at: coil(at.a, at.b, O, m) }); p.piece("mouth", { at: move(...m), shadow: HIGH }); },
     };
   }),
   // it's a click pencil: click, and the lead is out and ready
@@ -26,25 +26,22 @@ export const ICONS = {
       paint(p) { const k = clamp(l.x, -9, 16), q = clamp(c.x, -4, 17), m = [x * k, y * k]; p.piece("lead", { at: move(...m), shadow: S }); p.piece("click", { at: move(x * q, y * q), shadow: S }); p.body(); p.piece("spring", { at: coil(at.a, at.b, O, m) }); p.piece("lead", { at: move(...m), shadow: S }); p.piece("cap"); },
     };
   }),
-  // squeeze it shut, then the flaps fly open and the good bit jumps up
+  // the belt starts, the box rolls along a bit, hops, and comes back for the next one
   parcel: rig(0.28, (r, at) => {
-    const g = r.add(0, 300, 9), f = r.add(0, 190, 11), t = r.add(0, 260, 13);
+    const w = r.add(0, 26, 6), x = r.add(0, 90, 9), y = r.add(0, 260, 8);
     return {
-      press() { g.target = 13; f.target = 0; t.target = 3; },
-      release() { g.target = 0; g.v = -560; f.target = 0; f.v = 9.5; t.target = 0; t.v = -330; },
-      paint(p) {
-        const k = clamp(g.x, -34, 16), o = clamp(f.x, 0, 0.62); p.body(); at.sx.forEach((x, i) => p.piece(`s${i + 1}`, { at: coil([x, at.a], [x, at.b], down(k), O) })); p.piece("gift", { at: move(0, k), shadow: S });
-        p.piece("flapL", { at: rotate(at.hl, -o), shadow: S }); p.piece("flapR", { at: rotate(at.hr, o), shadow: S }); p.piece("tape", { at: move(0, clamp(t.x, -26, 4)), shadow: HIGH });
-      },
+      press() { w.target -= 0.4; x.target = -9; y.target = 3; },
+      release() { w.target += 0.4 + TAU; w.v = 13; x.target = 0; x.v = 330; y.target = 0; y.v = -210; },
+      paint(p) { p.body(); at.r.forEach((c, i) => p.piece(`r${i + 1}`, { ...turned(c, w.x, 3), shadow: S })); const k = clamp(x.x, -14, 34); p.piece("box", { at: mul(move(k, clamp(y.x, -14, 3)), rotate([256, at.floor], clamp(x.v, -300, 300) * 0.00012)), shadow: S }); },
     };
   }),
-  // rev it: the wheels spin up, the box hops, the headlamp comes on
+  // rev it: the wheels spin up, the box hops, and off it goes
   scooter: rig(0.3, (r, at) => {
-    const w = r.add(0, 14, 3.2), b = r.add(0, 260, 9), h = r.add(0, 60, 12);
+    const w = r.add(0, 14, 3.2), b = r.add(0, 260, 9);
     return {
       press() { w.target -= 0.5; b.target = 3; },
-      release() { w.target += 0.5 + TAU * 2; w.v = 16; b.target = 0; b.v = -210; h.target = 1; r.cue.after(1.1, () => { h.target = 0; }); },
-      paint(p) { p.body(); p.piece("crank", { ...turned(at.crank, w.x, 1), shadow: S }); p.piece("box", { at: mul(move(0, clamp(b.x, -14, 4)), rotate(at.box, clamp(b.v, -260, 260) * 0.00022)), shadow: S, lit: h.x * 0.12 }); p.piece("wa", { ...turned(at.A, w.x, 5), shadow: S }); p.piece("wb", { ...turned(at.B, w.x, 5), shadow: S }); },
+      release() { w.target += 0.5 + TAU * 2; w.v = 16; b.target = 0; b.v = -230; },
+      paint(p) { p.body(); p.piece("box", { at: mul(move(0, clamp(b.x, -14, 4)), rotate(at.box, clamp(b.v, -260, 260) * 0.00022)), shadow: S }); p.piece("wa", { ...turned(at.A, w.x, 5), shadow: S }); p.piece("wb", { ...turned(at.B, w.x, 5), shadow: S }); p.piece("cap"); },
     };
   }),
   // press the seal, the flap gives, the letter pops up to be read
@@ -53,16 +50,19 @@ export const ICONS = {
     return {
       press() { l.target = 13; f.target = 0.97; },
       release() { l.target = 0; l.v = -520; f.target = 1; f.v = -7.5; },
-      paint(p) { const k = clamp(l.x, -30, 15), s = clamp(f.x, 0.42, 1.03); p.body(); at.sx.forEach((x, i) => p.piece(`s${i + 1}`, { at: coil([x, at.a], [x, at.b], down(k), O) })); p.piece("letter", { at: move(0, k), shadow: S }); p.piece("flap", { at: scale([256, at.hinge], 1, s), shadow: { x: 5, y: 9, a: 0.24 } }); },
+      paint(p) { const k = clamp(l.x, -30, 15), s = clamp(f.x, 0.42, 1.03); p.body(); p.piece("spring", { at: coil([at.cx, at.a], [at.cx, at.b], down(k), O) }); p.piece("letter", { at: move(0, k), shadow: S }); p.piece("flap", { at: scale([256, at.hinge], 1, s), shadow: { x: 5, y: 9, a: 0.24 } }); },
     };
   }),
-  // the handle is on springs: picked up, put down, picked up. The tag swings
-  bag: rig(0.24, (r, at) => {
-    const h = r.add(0, 300, 9), t = r.add(0, 70, 3.2);
+  // pull the awning, it rolls back out; the door opens and the sign swings. Come in
+  shop: rig(0.28, (r, at) => {
+    const a = r.add(1, 170, 9), d = r.add(1, 60, 8), s = r.add(0, 80, 3.2);
     return {
-      press() { h.target = 16; t.target = 0.12; },
-      release() { h.target = 0; h.v = -430; t.target = 0; t.v = -3.6; },
-      paint(p) { const k = clamp(h.x, -24, 18); p.body(); at.sx.forEach((x, i) => p.piece(`s${i + 1}`, { at: coil([x, at.a], [x, at.b], down(k), O) })); p.piece("handle", { at: move(0, k), shadow: S }); p.piece("tag", { at: rotate(at.tag, clamp(t.x, -0.5, 0.5)), shadow: S }); },
+      press() { a.target = 0.72; s.target = 0.05; },
+      release() { a.target = 1; a.v = 4.4; d.target = 0.62; r.cue.after(0.75, () => { d.target = 1; }); s.target = 0; s.v = -2.4; },
+      paint(p) {
+        const q = rotate([at.sign[0], at.a], clamp(s.x, -0.3, 0.3)); p.body(); p.piece("door", { at: scale([at.hinge, 350], clamp(d.x, 0.55, 1.02), 1), shadow: S });
+        p.piece("s1", { at: q }); p.piece("s2", { at: q }); p.piece("sign", { at: q, shadow: S }); p.piece("awn", { at: scale([256, at.top], 1, clamp(a.x, 0.6, 1.12)), shadow: HIGH }); p.piece("cap");
+      },
     };
   }),
   // arm up, arm down, clap: and the play key jumps
@@ -71,7 +71,7 @@ export const ICONS = {
     return {
       press() { a.target = -0.2; },
       release() { a.target = 0.235; a.v = 5; r.cue.after(0.09, () => { k.v = -430; }); r.cue.after(0.5, () => { a.target = 0; }); },
-      paint(p) { const s = clamp(k.x, -20, 22); p.body(); p.piece("spring", { at: coil(at.b, at.a, [s, 0], O) }); p.piece("play", { at: move(s, 0), shadow: S }); p.piece("stick", { at: rotate(at.hinge, clamp(a.x, -0.24, 0.24)), shadow: HIGH }); },
+      paint(p) { const s = clamp(k.x, -20, 22); p.body(); p.piece("spring", { at: coil(at.b, at.a, [s, 0], O) }); p.piece("play", { at: move(s, 0), shadow: S }); p.piece("stick", { at: rotate(at.hinge, clamp(a.x, -0.24, 0.24)), shadow: HIGH }); p.piece("cap"); },
     };
   }),
   // pulled down on its spring, then up it goes: and they're off
@@ -92,13 +92,13 @@ export const ICONS = {
       paint(p) { p.piece("tail", { at: rotate(at.tail, clamp(t.x, -0.5, 0.5)), shadow: S }); p.piece("coin", { at: move(0, clamp(c.x, -18, 72)), shadow: S }); p.body(); p.piece("cap"); },
     };
   }),
-  // one bar left. It gives you one more go
-  battery: rig(0.3, (r, at) => {
-    const c = r.add(0, 230, 6), g = r.add(0.12, 40, 9);
+  // slide it: on for a second, and the spring brings it home to off
+  switch: rig(0.24, (r, at) => {
+    const k = r.add(0, 90, 11), full = at.on[0] - at.knob[0];
     return {
-      press() { c.target = 15; g.target = 0; },
-      release() { c.target = 0; c.v = -300; g.target = 1; r.cue.after(0.7, () => { g.target = 0.12; }); },
-      paint(p) { const k = clamp(c.x, -9, 18); p.body(); p.piece("spring", { at: coil([256, at.a], [256, at.b], down(k), O) }); p.piece("cell", { at: move(0, k), shadow: S, lit: Math.max(0, g.x) * 0.7 }); },
+      press() { k.target = 18; },
+      release() { k.target = full * 0.86; k.v = 700; r.cue.after(0.8, () => { k.target = 0; }); },
+      paint(p) { const x = clamp(k.x, -5, full * 0.9); p.body(); p.piece("spring", { at: coil(at.a, at.b, [x, 0], O) }); p.piece("knob", { at: move(x, 0), shadow: HIGH, lit: clamp(x / full) * 0.5 }); },
     };
   }),
 };
