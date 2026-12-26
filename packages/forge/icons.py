@@ -75,9 +75,11 @@ def scooter():     # quick commerce: ten minutes, two wheels, one box
     t.note(A=A,B=B,box=(130,226)).save()
 def envelope():    # email and SMS: the letter sits on a spring, it wants to be read
     t=T.Toy('envelope'); case(t,rr(38,104,474,418,34),'violet',wall=21,screws=((92,364),(420,364)),ribs=rib(((60,330),(150,262)),((452,330),(362,262)),((92,364),(214,364)),((298,364),(420,364)),((170,364),(170,410)),((342,364),(342,410))),bosses=((170,364,7,0),(342,364,7,0)))
-    t.add(plate(rr(112,146,400,306,13),14,32,6,[(bar((146,252),(200,252),5),6,4),(bar((146,278),(186,278),5),6,4)]),NY,'p:letter')
+    t.add(plate(rr(112,146,400,306,13),14,32,6,[(bar((322,262),(378,262),5),6,4),(bar((338,284),(378,284),5),6,4)]),NY,'p:letter')
+    t.solid(R(unary_union([rr(128,232,204,288,22),Polygon([(140,270),(166,284),(134,300)])]),3,2),T.gloss(.03,.50,.16,rough=.25),'p:letter',30,44,8)
+    for x in (149,166,183): t.solid(disc(x,260,5.6),NY,'p:letter',42,48,3)
     coil(t,(256,308),(256,372),18,'p:spring',22,3.7,6); t.add(plate(rr(230,288,282,312,8),26,36,4),NY,'p:letter'); cup(t,(256,368),(256,390),23,24)
-    f=R(Polygon([(38,104),(474,104),(474,118),(296,274),(216,274),(38,118)]),1,0).intersection(rr(46,112,466,410,27)).buffer(-12,48).buffer(12,48); case(t,f,'violet','p:flap',wall=16,H=26,up=40,floor=0); t.add(plate(disc(256,216,27),50,62,5),NY,'p:flap'); t.solid(disc(256,216,20),RED,'p:flap',56,76,10)
+    f=R(Polygon([(38,104),(474,104),(474,118),(292,240),(220,240),(38,118)]),1,0).intersection(rr(46,112,466,410,27)).buffer(-12,48).buffer(12,48); case(t,f,'violet','p:flap',wall=16,H=26,up=40,floor=0); t.add(plate(disc(256,186,26),50,62,5),NY,'p:flap'); t.solid(disc(256,186,19),RED,'p:flap',56,76,10)
     t.info['under']=dict(flap=['p:letter']); t.note(hinge=104,cx=256,a=308,b=372).save()
 def shop():        # Shopify: a shopfront. Pull the awning down and a bag pops up in the window
     t=T.Toy('shop'); case(t,rr(62,172,450,476,30),'green',wall=21,ribs=rib(((288,190),(288,462)),((288,214),(440,214)),((344,190),(344,214)),((396,190),(396,214))),bosses=((288,214,7,0),))
@@ -121,25 +123,30 @@ def piggy():       # feed: the ones that sell get more
     t.out.append(box(4,210,60,290))
     t.add(plate(aff.scale(disc(454,285,1),35,47),8,40,13),T.gloss(.84,.13,.26,rough=.16),'fix')
     for y in (270,300): t.solid(aff.scale(disc(452,y,1),7,8.5),T.BLACK,'fix',36,43,3)
-    for x in (180,264): t.add(rod((x,178),(x,272),4.6,20),ST,'fix'); coil(t,(x,180),(x,256),11,'fix',20,2.6,7)   # a sprung tray under the slot, so coins land softly
-    nylon(t,rr(160,256,284,277,9),'fix',12,32,6)
+    for x in (181,263): nylon(t,rr(x-6,170,x+6,322,6),'fix',9,34,5)   # a chute: a coin has one way to go, down
     G=dict(kind='gold')
     def coin(x,y,z,layer='fix',r=35,a=0,lean=0):
         k=lambda m: leaned(m,(x,y),lean,a+70); t.out.append(disc(x,y,r)); t.add(k(plate(disc(x,y,r),z,z+15,4.5,[(disc(x,y,r*.80),3.6,2.4)])),G,layer); t.add(k(plate(aff.rotate(rr(x-4.6,y-r*.44,x+4.6,y+r*.44,4),a,origin=(x,y)),z+6,z+16,2.6)),G,layer)
-    for x,y,z,a in ((186,374,8,-24),(290,376,8,20),(238,350,27,6)): coin(x,y,z,a=a,lean=5,r=40)
-    c=(222,130); coin(*c,26,'p:coin',48); t.solid(rr(176,142,268,160,8),T.BLACK,'fix',8,24,3); nylon(t,rr(156,148,288,176,14),'cap',22,56,12)
+    for x,y,z,a in ((186,374,8,-24),(290,376,8,20),(238,356,27,6)): coin(x,y,z,a=a,lean=5,r=40)
+    coin(222,282,14,a=8,lean=4,r=33); coin(222,212,14,a=-10,lean=4,r=33)
+    c=(222,112); lip=oval((222,150),68,19); nylon(t,lip,'p:slot',4,26,8); t.solid(oval((222,148),53,9),T.BLACK,'p:slot',22,27,2); t.out.append(lip)   # a slot you can see into, a little from above
+    coin(*c,26,'p:coin',46); nylon(t,R(lip.intersection(box(100,152,340,190)),4,0),'cap',22,56,9)
     t.note(coin=c,tail=(74,266)).save()
-def switch():      # retire: it did its job. Slide it off, thank you, next
-    t=T.Toy('switch'); O=rr(26,116,486,396,140); case(t,O,'blue',wall=21,H=46,screws=((338,176),(338,336)),r=17,ribs=rib(((338,176),(338,336)),((170,218),(420,218)),((170,294),(420,294)),((250,140),(250,218)),((250,294),(250,372))),bosses=((250,218,7,0),(250,294,7,0),(420,218,7,0),(420,294,7,0)))
-    c=(156,256); t.add(rod((150,256),(414,256),9,24),ST,'fix'); t.solid(rr(402,196,434,316,15),NY,'fix',8,42,9); coil(t,(246,256),(408,256),25,'p:spring',30,4.8,5.6)
-    t.add(plate(disc(*c,88),10,50,14,[(ring(*c,75,70),3,2),(disc(*c,62),8,7)]),NY,'p:knob'); t.solid(R(ring(*c,40,26).difference(Polygon([c,(c[0]-30,c[1]-60),(c[0]+30,c[1]-60)])),3,0),RED,'p:knob',42,54,5); t.solid(rr(c[0]-6.5,c[1]-44,c[0]+6.5,c[1]-2,6),RED,'p:knob',42,55,5)
-    t.note(knob=c,on=(358,256),a=(246,256),b=(408,256)).save()
+def battery():     # retire: every ad gets tired. One red cell left, and three empty seats behind it
+    t=T.Toy('battery'); O=rr(26,146,440,366,44); X=[60+i*71 for i in range(4)]; W=59; S=((368,190),(368,322))
+    t.add(lathe((430,256),(488,256),[(0,44),(.30,44),(.36,37),(.80,37),(.93,33),(1,26)],24),ST,'fix'); t.out.append(rr(430,212,488,300,14))   # the nub: turned steel, with a shoulder
+    case(t,O,'blue',wall=21,H=46,screws=S,r=15,ribs=rib(*[((x-6,182),(x-6,330)) for x in X[1:]],r=4.5,h=20))
+    for x in X[1:]: nylon(t,rr(x,190,x+W,322,15).difference(rr(x+7,197,x+W-7,315,9)),'fix',8,20,3)   # an empty seat
+    nylon(t,rr(392,222,407,290,7),'fix',8,40,6); nylon(t,rr(338,230,350,282,6),'p:pad',10,38,5); coil(t,(350,256),(392,256),21,'p:spring',24,4.2,3.4)   # the contact, on its spring
+    c=rr(X[0],186,X[0]+W,326,17); t.out.append(c); t.add(plate(c,10,50,14),T.gloss(.80,.018,.02,rough=.22),'p:cell'); nylon(t,rr(X[0]+20,240,X[0]+W-20,272,8),'p:cell',46,54,4)
+    t.note(cell=(X[0]+W/2,256),step=71,a=(350,256),b=(392,256)).save()
+
 def review():      # read: a glass over what somebody said. The best headline is usually in a two-star review
     t=T.Toy('review'); g,p=turned_((206,206),-45); c=(206,206)
     case(t,soften(unary_union([disc(*c,180),g(rr(166,340,246,592,40))]),3,16),'violet',wall=21,r=16,screws=(p(206,552),),pale=(.80,.72,.95),ribs=rib(*[(T.around(c,70,a),T.around(c,152,a)) for a in [-math.pi/2+math.pi/5+i*2*math.pi/5 for i in range(5)]],r=4),bosses=((*c,74,0),))
     for i in range(4): cup(t,T.around(c,139,i*math.pi/2+.785),T.around(c,158,i*math.pi/2+.785),15,22)
-    b=R(unary_union([rr(112,130,300,258,34),Polygon([(150,240),(208,250),(152,302)])]),9,4); grow=lambda g: aff.translate(aff.scale(g,1.2,1.2,origin=(206,206)),0,-9); t.solid(grow(b),T.gloss(.96,.47,.012,rough=.36),'p:star',14,42,14)   # the review: a bubble with a star on it
-    q=[T.around((206,197),(52 if i%2==0 else 24),-math.pi/2+i*math.pi/5) for i in range(10)]; t.solid(grow(R(Polygon(q),6,3)),NY,'p:star',38,54,7)
+    b=R(unary_union([rr(112,130,300,258,34),Polygon([(150,240),(208,250),(152,302)])]),9,4); grow=lambda g: aff.translate(aff.scale(g,1.02,1.02,origin=(206,206)),0,-2); t.solid(grow(b),T.gloss(.96,.47,.012,rough=.36),'p:star',14,42,14)   # the review: a bubble with a star on it
+    q=[T.around((206,197),(56 if i%2==0 else 26),-math.pi/2+i*math.pi/5) for i in range(10)]; t.solid(grow(R(Polygon(q),6,3)),NY,'p:star',38,54,7)
     a,b=p(206,424),p(206,512); t.add(rod(p(206,404),p(206,530),7,24),ST,'fix'); coil(t,a,b,19,'p:spring',26,3.6,6); cup(t,p(206,398),a,25,27,'p:slug'); cup(t,b,p(206,528),23,26)
     d=math.radians(45); t.note(c=c,a=a,b=b,dir=(math.cos(d),math.sin(d))).save()
-ICONS=('megaphone','pencil','parcel','scooter','envelope','shop','clapper','flag','piggy','switch','review')
+ICONS=('megaphone','pencil','parcel','scooter','envelope','shop','clapper','flag','piggy','battery','review')

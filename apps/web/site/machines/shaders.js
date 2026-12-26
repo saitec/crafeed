@@ -42,7 +42,7 @@ vec3 night(vec3 c) {
   c = mix(c, pow(clamp(l + (c - l) * 1.12, 0.0, 1.0), vec3(1.35)) * 0.96, uDark);
   // a lamp sits under every piece of plastic: it comes up under your pointer and flares when you press. Metal and white parts stay as they are.
   float gel = smoothstep(0.22, 0.6, sat), lum = dot(c, vec3(0.3, 0.6, 0.1));
-  c = mix(c, c * mix(1.0, 0.86, uDark), gel);
+  c = mix(c, c * mix(1.0, 0.86 + 0.34 * smoothstep(0.08, 0.35, c.g - c.b) * smoothstep(0.0, 0.2, c.r - c.g), uDark), gel);   // gold and orange would go brown, so they keep their light
   c += gel * uLit * (c * mix(0.10, 0.36, uDark) + c * c * mix(0.08, 0.30, uDark) + lum * mix(0.0, 0.05, uDark)) * (1.0 - 0.45 * uDark * smoothstep(0.45, 0.95, max(c.r, max(c.g, c.b))));
   return c;
 }`
