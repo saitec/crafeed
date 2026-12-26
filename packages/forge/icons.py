@@ -79,20 +79,22 @@ def envelope():    # email and SMS: the letter sits on a spring, it wants to be 
     t.solid(R(unary_union([rr(128,232,204,288,22),Polygon([(140,270),(166,284),(134,300)])]),3,2),T.gloss(.03,.50,.16,rough=.25),'p:letter',30,44,8)
     for x in (149,166,183): t.solid(disc(x,260,5.6),NY,'p:letter',42,48,3)
     coil(t,(256,308),(256,372),18,'p:spring',22,3.7,6); t.add(plate(rr(230,288,282,312,8),26,36,4),NY,'p:letter'); cup(t,(256,368),(256,390),23,24)
-    f=R(Polygon([(38,104),(474,104),(474,118),(292,240),(220,240),(38,118)]),1,0).intersection(rr(46,112,466,410,27)).buffer(-12,48).buffer(12,48); case(t,f,'violet','p:flap',wall=16,H=26,up=40,floor=0); t.add(plate(disc(256,186,26),50,62,5),NY,'p:flap'); t.solid(disc(256,186,19),RED,'p:flap',56,76,10)
+    f=R(Polygon([(38,104),(474,104),(474,118),(292,240),(220,240),(38,118)]),1,0).intersection(rr(46,112,466,410,27)).buffer(-12,48).buffer(12,48); case(t,f,'violet','p:flap',wall=16,H=26,up=40,floor=0); t.add(plate(disc(256,213,25),50,62,5),NY,'p:flap'); t.solid(disc(256,213,18.5),RED,'p:flap',56,76,10)
     t.info['under']=dict(flap=['p:letter']); t.note(hinge=104,cx=256,a=308,b=372).save()
 def shop():        # Shopify: a shopfront. Pull the awning down and a bag pops up in the window
     t=T.Toy('shop'); case(t,rr(62,172,450,476,30),'green',wall=21,ribs=rib(((288,190),(288,462)),((288,214),(440,214)),((344,190),(344,214)),((396,190),(396,214))),bosses=((288,214,7,0),))
-    f=rr(298,222,408,454,13); t.add(plate(f.difference(rr(312,236,394,372,8)).difference(rr(312,386,394,440,8)),14,40,6),NY,'p:door'); t.solid(rr(304,228,402,448,9),T.gloss(.80,.93,.70,rough=.4),'p:door',16,22,2); t.solid(disc(312,379,9),ST,'p:door',36,50,5)   # a frosted pane, all the way down
+    f=rr(298,222,408,454,13); t.add(plate(f.difference(rr(312,236,394,372,8)).difference(rr(312,386,394,440,8)),14,40,6),NY,'p:door'); t.solid(rr(304,228,402,448,9),T.clear([.30,.62,.20]),'p:door',16,24,3); t.add(tube([(336,272,26),(353,250,28),(370,272,26)],2.2),ST,'p:door'); t.solid(rr(327,270,379,304,8),RED,'p:door',26,38,6); t.add(tube([(353+11*math.cos(a),283+7*math.sin(a),39) for a in np.linspace(.15,math.pi-.15,20)],2.3),NY,'p:door'); t.solid(disc(312,379,9),ST,'p:door',36,50,5)   # a frosted pane, all the way down
     t.add(plate(rr(92,226,276,440,16).difference(rr(103,237,265,421,9)),14,34,6),NY,'fix')
     coil(t,(184,374),(184,410),25,'p:spring',20,4.4,3); nylon(t,rr(142,404,226,424,7),'fix',12,32,5)   # the bag's spring stands on a shelf
     t.add(tube([(184+27*math.cos(a),290-40*math.sin(a),20) for a in np.linspace(.0,math.pi,30)],4.6),ST,'p:pop'); t.solid(R(Polygon([(134,286),(234,286),(242,376),(126,376)]),8,0),RED,'p:pop',10,36,15); t.solid(R(Polygon([(147,298),(221,298),(222,305),(146,305)]),3,0),T.gloss(.40,.005,.006,rough=.3),'p:pop',34,37,1)
-    W=(42,470); n=7; w=(W[1]-W[0])/n; t.solid(R(unary_union([rr(W[0]+3,60,W[1]-3,160,4)]+[aff.scale(disc(W[0]+(i+.5)*w,160,1),w/2-3,25) for i in range(n)]),2,0),NY,'p:awn',30,38,3)
+    t.solid(rr(306,232,400,446,9),T.gloss(.05,.12,.012,rough=.5),'fix',7,11,1)   # it is dark in there until the door shuts
+    U,V=(72,440),(34,478); n=7; X=lambda i,y: (lambda f: (U[0]+(U[1]-U[0])*i/n)*(1-f)+(V[0]+(V[1]-V[0])*i/n)*f)((y-66)/94); w=(V[1]-V[0])/n   # the awning leans out: narrow at the wall, wide over the street
     for i in range(n):
-        x=W[0]+i*w; q=R(unary_union([box(x+.8,66,x+w-.8,160),aff.scale(disc(x+w/2,160,1),w/2-.8,29)]),4,0)
-        if i%2: t.add(plate(q,51,66,8),NY,'p:awn')
-        else: t.out.append(q); t.add(plate(q,50,70,9),T.clear([.27,.50,.02]),'p:awn')
-    t.solid(rr(32,50,480,82,16),NY,'cap',36,80,14); t.screws((64,66),(448,66),r=11,z=78,layer='cap')
+        q=lambda e: R(unary_union([Polygon([(X(i,66)+e,66),(X(i+1,66)-e,66),(X(i+1,160)-e,160),(X(i,160)+e,160)]),aff.scale(disc((X(i,160)+X(i+1,160))/2,160,1),w/2-e,27)]),4,0)
+        t.solid(q(3),NY,'p:awn',30,38,3); t.out.append(q(.8))
+        if i%2: t.add(plate(q(.8),51,66,8),NY,'p:awn')
+        else: t.add(plate(q(.8),50,70,9),T.clear([.27,.50,.02]),'p:awn')
+    t.solid(rr(54,50,458,82,16),NY,'cap',36,80,14); t.screws((84,66),(428,66),r=11,z=78,layer='cap')
     t.note(top=74,hinge=404,cx=184,a=374,b=412).save()
 def clapper():     # make: and, action
     t=T.Toy('clapper').solo('stick'); case(t,rr(50,212,462,470,30),'teal',wall=21,screws=((110,410),(402,410)),ribs=rib(((66,268),(446,268)),((110,410),(402,410)),((196,410),(196,460)),((316,410),(316,460)),((400,268),(400,330)),((190,268),(190,238)),((322,268),(322,238)),r=3.6,h=17),bosses=((196,410,7,0),(316,410,7,0),(400,268,7,0)))
@@ -117,36 +119,48 @@ def flag():        # race: everyone gets a fair start
     coil(t,(100,308),(100,434),22,'p:spring',30,3.8,8); t.note(pole=100,mid=(290,200),a=308,b=434).save()
 def piggy():       # feed: the ones that sell get more
     t=T.Toy('piggy').solo('coin'); b=aff.scale(disc(248,290,1),174,138); snout=rr(368,220,490,350,60); legs=[rr(x-40,340,x+40,474,34) for x in (164,316)]; ear=R(Polygon([(276,184),(332,104),(392,122),(410,214),(330,240)]),38,0)
-    case(t,soften(unary_union([b,snout,ear]+legs),24,40),'pink',wall=21,screws=((122,268),),r=17,ribs=rib(((164,410),(164,452)),((316,410),(316,452)),((222,312),(222,190)),((346,238),(300,172)),((346,238),(420,224)),((346,238),(330,300)),((122,268),(222,312))),bosses=((222,312,7,0),(346,238,30,0)))
+    case(t,soften(unary_union([b,snout,ear]+legs),24,40),'pink',wall=21,screws=((122,268),),r=17,ribs=rib(((164,410),(164,452)),((316,410),(316,452)),((346,238),(300,172)),((346,238),(420,224)),((346,238),(330,300)),((122,268),(222,312))),bosses=((222,312,7,0),(346,238,30,0)))
     t.add(tube([(80-50*s_-17*math.sin(s_*3*math.pi)*(1-.35*s_),264-10*s_-19*(1-math.cos(s_*3*math.pi))*(1-.3*s_),20+22*s_) for s_ in np.linspace(0,1,110)],5.6),dict(kind='steel',rgb=[.36,.35,.33],rough=.24),'p:tail'); cup(t,(64,263),(86,272),21,25,'cap')
     t.add(plate(disc(346,238,19),10,24,4),NY,'fix'); t.solid(disc(348,239,12.5),T.BLACK,'fix',20,44,9)
     t.out.append(box(4,210,60,290))
     t.add(plate(aff.scale(disc(454,285,1),35,47),8,40,13),T.gloss(.84,.13,.26,rough=.16),'fix')
     for y in (270,300): t.solid(aff.scale(disc(452,y,1),7,8.5),T.BLACK,'fix',36,43,3)
-    for x in (181,263): nylon(t,rr(x-6,170,x+6,322,6),'fix',9,34,5)   # a chute: a coin has one way to go, down
+    for x in (181,263): nylon(t,rr(x-6,204,x+6,326,6),'fix',9,34,5)   # a chute: a coin has one way to go, down
     G=dict(kind='gold')
     def coin(x,y,z,layer='fix',r=35,a=0,lean=0):
         k=lambda m: leaned(m,(x,y),lean,a+70); t.out.append(disc(x,y,r)); t.add(k(plate(disc(x,y,r),z,z+15,4.5,[(disc(x,y,r*.80),3.6,2.4)])),G,layer); t.add(k(plate(aff.rotate(rr(x-4.6,y-r*.44,x+4.6,y+r*.44,4),a,origin=(x,y)),z+6,z+16,2.6)),G,layer)
     for x,y,z,a in ((186,374,8,-24),(290,376,8,20),(238,356,27,6)): coin(x,y,z,a=a,lean=5,r=40)
-    coin(222,282,14,a=8,lean=4,r=33); coin(222,212,14,a=-10,lean=4,r=33)
-    c=(222,112); lip=oval((222,150),68,19); nylon(t,lip,'p:slot',4,26,8); t.solid(oval((222,148),53,9),T.BLACK,'p:slot',22,27,2); t.out.append(lip)   # a slot you can see into, a little from above
-    coin(*c,26,'p:coin',46); nylon(t,R(lip.intersection(box(100,152,340,190)),4,0),'cap',22,56,9)
+    coin(222,276,14,a=8,lean=4,r=33)
+    c=(222,147); lip=oval((222,182),62,17); nylon(t,lip,'p:slot',34,52,7); t.solid(oval((222,180),47,8),T.BLACK,'p:slot',48,53,2); t.out.append(lip)   # a slot you can see into, a little from above
+    coin(*c,40,'p:coin',46); nylon(t,R(lip.intersection(box(100,184,340,220)),4,0),'cap',50,64,6)
     t.note(coin=c,tail=(74,266)).save()
-def battery():     # retire: every ad gets tired. One red cell left, and three empty seats behind it
-    t=T.Toy('battery'); O=rr(26,146,440,366,44); X=[60+i*71 for i in range(4)]; W=59; S=((368,190),(368,322))
-    t.add(lathe((430,256),(488,256),[(0,44),(.30,44),(.36,37),(.80,37),(.93,33),(1,26)],24),ST,'fix'); t.out.append(rr(430,212,488,300,14))   # the nub: turned steel, with a shoulder
-    case(t,O,'blue',wall=21,H=46,screws=S,r=15,ribs=rib(*[((x-6,182),(x-6,330)) for x in X[1:]],r=4.5,h=20))
-    for x in X[1:]: nylon(t,rr(x,190,x+W,322,15).difference(rr(x+7,197,x+W-7,315,9)),'fix',8,20,3)   # an empty seat
-    nylon(t,rr(392,222,407,290,7),'fix',8,40,6); nylon(t,rr(338,230,350,282,6),'p:pad',10,38,5); coil(t,(350,256),(392,256),21,'p:spring',24,4.2,3.4)   # the contact, on its spring
-    c=rr(X[0],186,X[0]+W,326,17); t.out.append(c); t.add(plate(c,10,50,14),T.gloss(.80,.018,.02,rough=.22),'p:cell'); nylon(t,rr(X[0]+20,240,X[0]+W-20,272,8),'p:cell',46,54,4)
-    t.note(cell=(X[0]+W/2,256),step=71,a=(350,256),b=(392,256)).save()
-
+def lounger():     # retire: an old ad, on a deck chair, under a parasol. It earned it
+    t=T.Toy('lounger').solo('shade'); g,p=turned_((296,110),-12)
+    case(t,rr(30,430,482,484,25),'amber',wall=14,H=34,ribs=rib(*[((x,440),(x,474)) for x in (90,150,362,422)],h=14))   # the beach
+    t.add(rod(p(286,150),p(286,452),8.5,20),ST,'fix'); cup(t,p(286,424),p(286,456),19,27)
+    dome=R(Polygon([(286+206*math.cos(a),172-124*math.sin(a)) for a in np.linspace(0,math.pi,80)]),0,0); dome=unary_union([dome]+[aff.scale(disc(286-206+(i+.5)*82.4,170,1),40,18) for i in range(5)])
+    D=g(R(dome,5,0)); t.solid(D.buffer(-5),NY,'p:shade',36,41,3)
+    for i in range(5):   # five panels, sewn at the top
+        e=lambda k,a: 286+206*(k/2.5-1)*math.sin(a)
+        q=Polygon([(e(i,a),172-124*math.cos(a)) for a in np.linspace(0,math.pi/2,40)]+[(e(i+1,a),172-124*math.cos(a)) for a in np.linspace(math.pi/2,0,40)]).buffer(0)
+        q=g(R(unary_union([q.buffer(-1.1),aff.scale(disc(286-206+(i+.5)*82.4,171,1),39,18)]),4,0)); t.out.append(q)
+        if i%2: t.add(plate(q,46,66,11),NY,'p:shade')
+        else: t.add(plate(q,46,70,13),T.clear([.02,.30,.80]),'p:shade')
+    top=R(D.intersection(g(box(80,20,500,63))),4,0); t.add(plate(top,60,80,9),NY,'p:shade')   # the cap that holds the panels
+    x,y=p(286,42); t.add(ball(x,y,66,14),RED,'p:shade')
+    # the chair, from the side: two crossed legs and one long bent seat
+    t.add(rod((70,436),(172,378),7,16),ST,'fix'); t.add(rod((226,436),(150,384),7,24),ST,'fix')
+    seat=LineString(smooth([(44,236),(112,366),(140,384),(252,368),(286,384)],14)[:,:2]).buffer(9.5); t.out.append(seat); t.add(plate(seat,12,46,9),T.clear([.02,.30,.80]),'fix')
+    k_,_=turned_((152,284),-27.6); k=lambda g: aff.translate(k_(g),-11,5); c=rr(92,200,212,366,17); t.solid(k(c),NY,'p:ad',30,54,8)   # the ad, feet up
+    t.solid(k(rr(104,212,200,310,11)),RED,'p:ad',52,64,8); t.solid(k(R(Polygon([(136,238),(136,286),(178,262)]),5,0)),NY,'p:ad',62,70,4)
+    for y,x1 in ((323,198),(340,166)): t.solid(k(rr(106,y,x1,y+9,4.5)),T.gloss(.35,.36,.40),'p:ad',53,57,1.5)
+    t.out.append(k(c)); t.note(top=(x,y),pole=p(286,300),foot=(132,376)).save()
 def review():      # read: a glass over what somebody said. The best headline is usually in a two-star review
     t=T.Toy('review'); g,p=turned_((206,206),-45); c=(206,206)
-    case(t,soften(unary_union([disc(*c,180),g(rr(166,340,246,592,40))]),3,16),'violet',wall=21,r=16,screws=(p(206,552),),pale=(.80,.72,.95),ribs=rib(*[(T.around(c,70,a),T.around(c,152,a)) for a in [-math.pi/2+math.pi/5+i*2*math.pi/5 for i in range(5)]],r=4),bosses=((*c,74,0),))
+    case(t,soften(unary_union([disc(*c,180),g(rr(166,340,246,592,40))]),3,16),'violet',wall=21,r=16,screws=(p(206,552),),pale=(.80,.72,.95))
     for i in range(4): cup(t,T.around(c,139,i*math.pi/2+.785),T.around(c,158,i*math.pi/2+.785),15,22)
-    b=R(unary_union([rr(112,130,300,258,34),Polygon([(150,240),(208,250),(152,302)])]),9,4); grow=lambda g: aff.translate(aff.scale(g,1.02,1.02,origin=(206,206)),0,-2); t.solid(grow(b),T.gloss(.96,.47,.012,rough=.36),'p:star',14,42,14)   # the review: a bubble with a star on it
+    b=R(unary_union([rr(112,130,300,258,34),Polygon([(150,240),(208,250),(152,302)])]),9,4); grow=lambda g: aff.translate(aff.scale(g,1.1,1.1,origin=(206,206)),0,-2); t.solid(grow(b),T.gloss(.96,.47,.012,rough=.36),'p:star',14,42,14)   # the review: a bubble with a star on it
     q=[T.around((206,197),(56 if i%2==0 else 26),-math.pi/2+i*math.pi/5) for i in range(10)]; t.solid(grow(R(Polygon(q),6,3)),NY,'p:star',38,54,7)
     a,b=p(206,424),p(206,512); t.add(rod(p(206,404),p(206,530),7,24),ST,'fix'); coil(t,a,b,19,'p:spring',26,3.6,6); cup(t,p(206,398),a,25,27,'p:slug'); cup(t,b,p(206,528),23,26)
     d=math.radians(45); t.note(c=c,a=a,b=b,dir=(math.cos(d),math.sin(d))).save()
-ICONS=('megaphone','pencil','parcel','scooter','envelope','shop','clapper','flag','piggy','battery','review')
+ICONS=('megaphone','pencil','parcel','scooter','envelope','shop','clapper','flag','piggy','lounger','review')
