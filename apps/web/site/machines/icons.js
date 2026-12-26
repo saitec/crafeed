@@ -90,6 +90,7 @@ export const ICONS = {
   piggy: rig(0.26, (r, at) => {
     const c = r.add(0, 240, 14), t = r.add(0, 260, 4);
     return {
+      casts: () => [{ name: "coin", y: clamp(c.x, -18, 72), a: 1 - clamp(c.x / 50) }],
       press() { c.target = -14; },
       release() { c.target = 66; c.v = 420; t.v = 9; r.cue.after(0.75, () => { c.target = 0; }); },
       paint(p) { p.piece("tail", { at: rotate(at.tail, clamp(t.x, -0.5, 0.5)), shadow: S }); p.piece("coin", { at: move(0, clamp(c.x, -18, 72)), shadow: S }); p.body(); p.piece("cap"); },

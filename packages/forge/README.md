@@ -4,17 +4,20 @@ Where every see-through machine on the site is made. You describe a part in Pyth
 
 ```
 toys.py        the kit: shells, solids, screws, springs, wires, letters
+kit.py         one look for everything: the plastics, white nylon, steel, gears that mesh
+icons.py       the small ones beside words: megaphone, pencil, parcel, scooter, piggy bank and friends
 customers.py   every customer's logo and what's inside it
 crafeed.py     our own: the coin, the three layers, the computer, the ball machine, chai
 trace.py       turns a logo file into clean outlines
 drawn.py       the ones that had to be redrawn by hand
 render.py      films one machine with Blender Cycles
-pack.py        cuts the film into a sheet, a small sheet and a still
+dress.py       paints the plastic walls, the ribs in the floor and the screws, so they match everywhere
+pack.py        dresses the film and cuts it into a sheet, a small sheet and a still
 full.sh        all of the above for the names you give it
 logos/         the customers' logo files
 ```
 
-How each one moves lives with the site: `apps/web/site/machines/customers.js` and `crafeed.js`. The places those files use (`at.…`) are written down by the forge, so never type a coordinate over there.
+How each one moves lives with the site: `customers.js`, `crafeed.js` and `icons.js` in `apps/web/site/machines`. The places those files use (`at.…`) are written down by the forge, so never type a coordinate over there.
 
 ## Make or change one
 
@@ -41,6 +44,17 @@ bash full.sh petsy
 ```
 
 Without a graphics card that takes two or three minutes for a logo and a quarter of an hour for a big one. `out/` is scratch and stays out of git.
+
+## When something looks off
+
+Put it beside the ones that look right, at the same size, before you change anything. These are the usual reasons:
+
+- **The floor is muddy or dark.** Each plastic has its floor colour in `FLOORC` in `dress.py`. Change it there and everything in that colour follows.
+- **It looks empty.** Real mouldings have ribs and posts. Add `ribs` and `bosses` to its `case(...)`. They are drawn after filming, so they stay sharp.
+- **It feels like a sticker.** Too much of it is solid. Let more plastic show and give the solid part something to hang on: a rod, a spring, a post.
+- **A part leaves its light behind when it moves.** Give it its own shadow with `.solo('name')`, and tell its reaction with `casts`.
+
+Changed only the dressing? `python3 pack.py name` is enough. No need to film again.
 
 ## A new customer
 

@@ -3,7 +3,7 @@
 | What | Where | Whose |
 |---|---|---|
 | Button sounds | `apps/web/site/snd` | Josh W. Comeau, [button-sounds](https://github.com/joshwcomeau/button-sounds), MIT. Licence beside the files. |
-| The machine painter, the moulding code, the first machines (cursors, envelope, bulb, speaker) | `apps/web/site/machines`, `packages/forge` | merins-corner, same owner. |
+| The machine painter, the moulding code, the look of the plastic, and the Meta logo machine | `apps/web/site/machines`, `packages/forge` | merins-corner, same owner. |
 | Gabarito | `apps/web/site/fonts` | Its designers, SIL Open Font License. Licence beside the file. |
 | Customer logos | `packages/forge/logos`, and rebuilt in plastic in `apps/web/site/machines` | Each brand. Shown because Crafeed works with them. |
 | Ads and product pictures | `apps/web/site/img/ad_*`, `w_*` | Crafeed and its customers. |

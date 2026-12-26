@@ -16,7 +16,7 @@ The Crafeed website: one static page full of see-through plastic machines, paint
 - `apps/web/words.py`: every word, number, quote and customer. `reading/`: blog posts, privacy, terms.
 - `apps/web/build.py`: the markup. `M('petsy')` is a machine, `coin('petsy')` is a customer's logo in its coin. The page is one f-string, so literal braces are doubled (`{{ }}`).
 - `apps/web/site/app.js`: pages (`.view` elements switched by the address hash), the ad you look inside, every choice and switch. `machine.js`: ties each `.m` element to the painter.
-- `apps/web/site/machines/`: `workshop.js` is the one shared WebGL canvas, `customers.js` and `crafeed.js` say how each machine moves, `sheets.json` is written by `packages/forge/pack.py`. Do not edit that one.
+- `apps/web/site/machines/`: `workshop.js` is the one shared WebGL canvas, `customers.js`, `crafeed.js` and `icons.js` say how each machine moves, `sheets.json` is written by `packages/forge/pack.py`. Do not edit that one.
 - `packages/forge`: where the machines are moulded and filmed. Read its README before making one.
 - `docs/map.md`: every page and every state.
 - `apps/web/dist`: generated. Do not edit or commit.

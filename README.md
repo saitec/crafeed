@@ -74,7 +74,7 @@ There's no framework. The build is one Python file that writes one HTML page. Th
 | A product picture | `apps/web/site/img/b_brand.webp`, then `SHELF` in `words.py` |
 | An ad on the wall | the file in `apps/web/site/img`, then `ADS` in `words.py` |
 | Colours, spacing, type | the top of `apps/web/site/site.css` |
-| How a machine moves | `customers.js` or `crafeed.js` in `apps/web/site/machines` |
+| How a machine moves | `customers.js`, `crafeed.js` or `icons.js` in `apps/web/site/machines` |
 
 ![Every customer in a coin with a ball race round it](docs/screenshots/laptop-home-customers.jpg)
 

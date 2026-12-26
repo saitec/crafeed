@@ -10,11 +10,11 @@ PL={n:pl(*q) for n,q in dict(teal=((.14,.56,.65),(.002,.16,.32)), blue=((.17,.46
     pink=((.90,.24,.36),(.60,.025,.085)), red=((.92,.11,.055),(.58,.010,.006)), violet=((.45,.27,.82),(.13,.030,.46)), green=((.27,.60,.10),(.05,.24,.008)), yellow=((.99,.84,.28),(.90,.55,.05)), clear=((.74,.77,.79),(.36,.40,.43)), glass=((.80,.87,.90),(.46,.60,.68)), smoke=((.30,.32,.35),(.05,.055,.065))).items()}
 INKW=T.gloss(.03,.03,.04,rough=.3) # a black wire
 def mat(c): f,v=PL[c]; return dict(kind='clear',tint=f,rgb=v)
-def case(t,poly,c,layer='shell',wall=21,H=44,up=0,screws=(),r=17.5,ribs=(),bosses=(),vox=None,floor=1,**_):
-    """a tray in one plastic. screws sit in their own collars, clear of the wall. floor: how much its floor takes the measured colour. ribs and bosses are drawn later, by dress.py, so their edges stay sharp"""
+def case(t,poly,c,layer='shell',wall=21,H=44,up=0,screws=(),r=17.5,ribs=(),bosses=(),vox=None,floor=1,pale=None,**_):
+    """a tray in one plastic. screws sit in their own collars, clear of the wall. floor: how much its floor takes the measured colour. ribs and bosses are drawn later, by dress.py, so their edges stay sharp. pale: a floor colour of its own"""
     for g in getattr(poly,'geoms',[poly]):
         t.out.append(g); t.add(tray(g,k=wall/21,H=H,floor=7,vox=vox),mat(c),layer,up)
-        t.info.setdefault('cases',[]).append(dict(layer=layer,tone=c,k=round(wall/21,3),floor=min(1,floor),ribs=[[*map(float,a),*map(float,b),float(w)] for a,b,w,_ in ribs],bosses=[[float(q) for q in b[:3]] for b in bosses],poly=[[[round(x,2),round(y,2)] for x,y in q.coords] for q in (g.exterior,*g.interiors)]))
+        t.info.setdefault('cases',[]).append(dict(layer=layer,tone=c,k=round(wall/21,3),floor=min(1,floor),pale=pale,ribs=[[*map(float,a),*map(float,b),float(w)] for a,b,w,_ in ribs],bosses=[[float(q) for q in b[:3]] for b in bosses],poly=[[[round(x,2),round(y,2)] for x,y in q.coords] for q in (g.exterior,*g.interiors)]))
     if screws: t.screws(*screws,r=r,z=12+up,layer='fix' if layer=='shell' else layer)
 def lump(t,poly,c,layer,z0,z1,top=7,**k):
     for g in getattr(poly,'geoms',[poly]): t.out.append(g); t.add(plate(g,z0,z1,top,vox=.5,**k),mat(c),layer)
