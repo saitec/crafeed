@@ -1,4 +1,6 @@
 """The customers. Each logo is the case; what moves inside is what the company sells."""
+from shapely.ops import nearest_points
+from shapely.geometry import LineString
 import toys as T, math, numpy as np
 from shape import *
 from shapely.geometry import Polygon
@@ -123,7 +125,8 @@ def dekorcompany(): # furniture: two drawers slide out from the middle
     for i,x in ((1,.86),(2,.86),(12,.07),(13,.07)): b=G[i].bounds
     for y in (G[1].centroid.y,G[2].centroid.y): 
         t.add(rod((150,y),(362,y),2.6,13),T.STEEL,'p:bars')
-    t.words([T.S_(G[i],.5,.4) for i in (0,3,4,5,6,7,8,11,14,15,16)],12); t.solo('left','right').save()
+    I=[0,3,4,5,6,7,8,11,14,15,16]; q=min(I,key=lambda i:G[i].area); k=min((i for i in I if i!=q),key=lambda i:G[i].distance(G[q])) # the thin line that holds the K's serif on
+    G[k]=unary_union([G[k],G[q],LineString([p.coords[0] for p in nearest_points(G[k],G[q])]).buffer(.5)]); t.words([T.S_(G[i],.12,.2) for i in I if i!=q],12); t.solo('left','right').save()
 def mean(b,k): return (b[k]+b[k+2])/2
 def gudhgrams():   # jaggery: the ribbon on the G waves
     t=T.Toy('gudhgrams',1024,440); G=[T.S_(g,1.2,1.1) for g in T.logo('gudhgrams',w=930,c=(512,216))]; a=T.SMOKE
