@@ -1,8 +1,8 @@
 # Crafeed
 
-The Crafeed website. You land in a field of daisies, go underground, come back up through the brands, and end at night by the water. Every flower on it was made here, in code.
+The Crafeed website. Every ad has layers, so everything here is see-through: an ad you can look inside with a magnifying glass, a computer with a disk in it, a machine full of balls, and every customer's logo rebuilt in clear plastic. Press things. They all do something.
 
-![The home page, with daisies in the sun](docs/screenshots/laptop-home-daisies.jpg)
+![The home page, with an ad you can look inside](docs/screenshots/laptop-home-top.jpg)
 
 **It's live at [saitec.github.io/crafeed](https://saitec.github.io/crafeed/).** Change a line, push it, and it's live a few minutes later. That's the whole idea of this repo. The rest of this page is how to keep it that way.
 
@@ -12,6 +12,7 @@ The Crafeed website. You land in a field of daisies, go underground, come back u
 | [CONTRIBUTING.md](CONTRIBUTING.md) | a person about to change something |
 | [AGENTS.md](AGENTS.md) | an AI agent about to change something |
 | [docs/tour.md](docs/tour.md) | here for the pictures |
+| [docs/map.md](docs/map.md) | looking for a page, or wondering what happens when you press something |
 | [docs/quality-bar.md](docs/quality-bar.md) | wondering if something is good enough |
 
 ## Start here
@@ -42,39 +43,40 @@ npm run check
 
 ```
 apps/web/                     the website
-  build.py                    every word and every number on the site
-  site/                       the moving parts: styles, scenes, pictures, sounds
-  loader.js                   the opening, with the logo
+  words.py                    every word, number and quote on the site
+  reading/                    the blog posts, privacy, terms
+  build.py                    turns those into one page
+  site/                       styles, pictures, sounds, and the code that runs
+    machines/                 every machine: how it's painted, how it moves
   dist/                       what gets published (made by the build, never edited)
 packages/
+  forge/                      where the machines are moulded, lit and filmed
   site-checks/                opens the site like a visitor would and complains
-  flower-renderer/            grows and films every flower
-  scene-archive/              how the other scenes were made, kept for reference
 skills/go-live/               the recipe for doing all this to another repo
-docs/                         screenshots, the tour, the quality bar
+docs/                         screenshots, the tour, the map, the quality bar
 .github/workflows/site.yml    checks every push, then puts main live
 ```
 
-It's one repo because these things change together. New flowers mean new pictures, a new map of where they stand, and a new check on how heavy they are. Keeping them in one place means one pull request tells the whole story.
+It's one repo because these things change together. A new customer means a new logo to mould, a new way for it to move, and a check that it works when you press it. Keeping them in one place means one pull request tells the whole story.
 
-There's no framework. The build is one Python file that writes one HTML page. The scenes are plain JavaScript files that the browser loads as they are. You can open any of them and read what will really run.
+There's no framework. The build is one Python file that writes one HTML page. The machines are plain JavaScript files that the browser loads as they are. You can open any of them and read what will really run.
 
 ## The things you'll actually want to change
 
 | I want to change | Go to |
 |---|---|
-| A headline, a sentence, a question and answer | `apps/web/build.py` |
-| A number, like the average ROAS | `apps/web/build.py`, near the top |
-| A case study | `CASES` in `apps/web/build.py` |
-| A founder's quote | `Q` and `FULL` in `apps/web/build.py` |
-| A customer logo | the file in `apps/web/site/img/logos`, then `WALL` in `build.py` |
-| An ad on the wall | the file in `apps/web/site/img`, then `ADS` in `build.py` |
-| Colours, spacing, type | `apps/web/site/site.css` |
-| How a scene moves or is lit | `apps/web/site/sets.js`, `flowers.js`, `dig.js` or `cards.js` |
+| A headline, a sentence, a question and answer | `apps/web/words.py`, and `build.py` for section headings |
+| A number, like the average ROAS | search for it in `apps/web` |
+| A case study | `CASES` in `apps/web/words.py` |
+| A founder's quote | `QUOTES` in `apps/web/words.py` |
+| A blog post | `apps/web/reading` |
+| A customer | [the forge](packages/forge/README.md) has the steps |
+| A product picture | `apps/web/site/img/b_brand.webp`, then `SHELF` in `words.py` |
+| An ad on the wall | the file in `apps/web/site/img`, then `ADS` in `words.py` |
+| Colours, spacing, type | the top of `apps/web/site/site.css` |
+| How a machine moves | `customers.js` or `crafeed.js` in `apps/web/site/machines` |
 
-Numbers and quotes live in one place each. If you find yourself typing the same number twice, something's off.
-
-![The numbers, at sunset](docs/screenshots/laptop-home-numbers.jpg)
+![Every customer in a coin with a ball race round it](docs/screenshots/laptop-home-customers.jpg)
 
 ## How it goes live
 
@@ -92,7 +94,7 @@ you push  →  GitHub builds it  →  a real browser checks it  →  main goes l
 
 GitHub Pages serves whatever is on the `gh-pages` branch. The robot writes that branch, so leave it alone. If the address ever goes blank, open **Settings**, then **Pages**, and check that it says **Deploy from a branch**, `gh-pages`, `/ (root)`.
 
-To use your own domain, type it in on that same screen and follow what GitHub says about DNS. Then change the address in `apps/web/build.py` and `packages/site-checks/verify.cjs`.
+To use your own domain, type it in on that same screen and follow what GitHub says about DNS. Then change the address in `apps/web/words.py`, `apps/web/site/404.html` and `packages/site-checks/verify.cjs`.
 
 ### Undo
 
@@ -110,13 +112,15 @@ The checks open the site in a real browser on a phone-sized and a laptop-sized s
 |---|---|
 | `files` | the page names a file that isn't there, or a picture is over 600 KB |
 | `words` | an em dash or a word we don't use sneaks in |
-| `weightPhone`, `weightLaptop` | too much has to load before the page opens |
-| `petals` | the loose petals stop flying, stop landing on the water, or don't survive losing the graphics card |
+| `weightPhone`, `weightLaptop` | too much has to load before the first machine runs |
+| `machines` | a machine is missing, comes up empty, or never settles after a press |
+| `layers` | the ad stops opening layer by layer |
+| `dark` | the site forgets you like it dark |
 | `pagesPhone`, `pagesLaptop` | anything scrolls sideways, text is tiny, a button is too small, or a link goes nowhere |
 | `form` | the form stops writing the right email |
-| `noWebGL` | a browser without 3D sees an empty hero |
+| `noWebGL` | a browser without 3D sees empty boxes |
 | `lessMotion` | things move for someone who asked for less motion |
-| `brokenShader` | one broken scene takes the page down with it |
+| `lostCard` | losing the graphics card leaves holes in the page |
 | `scroll` | something blanks, pops in or shifts while a thumb flicks down the page |
 
 You can run only what you need:
@@ -129,17 +133,17 @@ npm run check && echo "safe to push"
 node packages/site-checks/check.cjs scroll weight
 ```
 
-**Weight is the one to watch.** The page opens after about 330 KB on a phone and 780 KB on a laptop. The limits are 700 KB and 1,100 KB. Everything else, about 3 MB on a phone, comes in quietly while you read the first screen. One careless picture can undo that, so when the weight check fails, make the picture smaller. Don't raise the limit.
+**Weight is the one to watch.** The first machine runs after about @PHONE KB on a phone and @LAPTOP KB on a laptop. The limits are 700 KB and 1,100 KB. The rest arrives as you scroll near it. One careless picture can undo that, so when the weight check fails, make the picture smaller. Don't raise the limit.
 
-**What the checks can't tell you.** They run on a machine without a graphics card. They'll catch a broken page, never a choppy one. After any change to a scene, scroll the page on a real phone, ideally an old one. Nobody can hear the button sounds from here either.
+**What the checks can't tell you.** They run on a machine without a graphics card. They'll catch a broken page, never a choppy one. After any change to a machine, scroll the page on a real phone, ideally an old one. Nobody can hear the button sounds from here either.
 
-![A brand card on a phone](docs/screenshots/phone-home-card-two.jpg)
+![The same page in the dark](docs/screenshots/laptop-dark-top.jpg)
 
 ## How agents read this repo
 
 Agents like Claude Code open `AGENTS.md` first (`CLAUDE.md` just points to it). It tells them where things are, what they must never do, and how to prove a change works. A few habits get much better work out of them:
 
-- **Say what you want to see, not which file to edit.** "Make the ray of light underground softer" is enough.
+- **Say what you want to see, not which file to edit.** "Make the balls in the coins roll slower" is enough.
 - **Ask for a screenshot.** `npm run shots` takes every picture in this repo again. An agent that hasn't looked at the page is guessing.
 - **Let the checks argue for you.** An agent that says "done" with a failing check isn't done.
 - **When you correct it twice, write it down.** Put the rule in `AGENTS.md`, in one line. That's how it learns for good.
@@ -150,7 +154,7 @@ Agents like Claude Code open `AGENTS.md` first (`CLAUDE.md` just points to it). 
 - **`main` is the live site.** Treat a merge like pressing publish, because it is.
 - **Small pull requests.** One idea each. They're easy to read and easy to undo.
 - **Look at it.** Open the page on your phone before you merge. The pictures are the product.
-- **The words matter as much as the flowers.** Short, casual, true. If you wouldn't say it over chai, don't put it on the site.
+- **The words matter as much as the plastic.** Short, casual, true. If you wouldn't say it over chai, don't put it on the site.
 
 ## Keep these in mind
 
@@ -159,7 +163,7 @@ Agents like Claude Code open `AGENTS.md` first (`CLAUDE.md` just points to it). 
 3. **No secrets in here, ever.** The site doesn't need any. If you add something that does, use GitHub's repository secrets.
 4. **Pictures are WebP.** They stay under 600 KB each.
 5. **Don't edit `dist/`.** It's thrown away on every build.
-6. **Don't edit the map files by hand.** `fieldset.js`, `places.js` and `digset.js` say where every flower stands. The scripts that make the pictures write them.
+6. **Don't edit `sheets.json` by hand.** It says where every small part sits. The forge writes it.
 7. **The site must work without the magic.** No 3D, no motion, no sound: it should still read well and still be able to take an email.
 
 ## A little care, now and then
@@ -180,7 +184,7 @@ Run the checks after, and look for newer versions of the `actions/…` lines in 
 npm run shots
 ```
 
-**When you want new flowers.** See [packages/flower-renderer](packages/flower-renderer/README.md). Bring patience. Without a graphics card it films for a good hour.
+**When you win a new customer.** See [packages/forge](packages/forge/README.md).
 
 ## Do this to your other repos
 
@@ -189,6 +193,6 @@ The way this repo is set up is a skill you can reuse. It lives in [skills/go-liv
 ## Still not perfect
 
 - Nobody has measured how smooth it is on real phones.
-- Some brands only gave us one picture, so their cards have no smaller ads beside them.
-- The ads and portraits are small files from the old site. They go a bit soft on very large screens.
-- Underground, the chai and the moon can't be rendered again from this repo alone. [The archive](packages/scene-archive/README.md) says what's missing.
+- Several logos were rebuilt from small files from the old site. If a brand has a better file, put it in `packages/forge/logos` and mould it again.
+- The ads and portraits are small files from the old site too. They go a bit soft on very large screens.
+- "We promise outcomes" is a promise. Make sure the contracts say the same.

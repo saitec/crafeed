@@ -1,6 +1,6 @@
 node_modules/
 apps/web/dist/
-packages/flower-renderer/out/
+packages/forge/out/
 .shots/
 __pycache__/
 .env*

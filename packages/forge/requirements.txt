@@ -1,0 +1,7 @@
+bpy
+numpy
+scipy
+shapely
+scikit-image
+opencv-python-headless
+pillow

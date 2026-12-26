@@ -1,0 +1,62 @@
+"""python3 pack.py beco petsy ... : renders -> one sheet per machine (site/machines/<name>.webp, a half-size .s.webp, a still) and sheets.json.
+After merins-corner's pack.py, for cells of any shape."""
+import sys, os, json, glob, cv2, numpy as np
+from scipy import ndimage as nd
+from PIL import Image
+HERE=os.path.dirname(os.path.abspath(__file__)); OUT=HERE+'/../../apps/web/site/machines'; os.makedirs(OUT,exist_ok=True); LIST=OUT+'/sheets.json'
+W=np.array([.956,.947,.965],np.float32); PAGE=np.array([250,249,251])/255
+srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,1)**(1/2.4)-.055)
+raw=lambda p:cv2.imread(p,-1)[...,:3][...,::-1].astype(np.float32)/65535
+mask=lambda p:cv2.imread(p,-1)[...,3].astype(np.float32)/65535
+def paper_of(a): n=max(8,min(a.shape[:2])//40); return np.median(np.concatenate([a[:n,:n].reshape(-1,3),a[-n:,:n].reshape(-1,3),a[:n,-n:].reshape(-1,3),a[-n:,-n:].reshape(-1,3)]),0)
+def bleed(rgb,m):
+    """carry the plastic's own colour out past its edge, so no paper white rides along in dark mode"""
+    good=nd.binary_erosion(m>.985); good=good if good.any() else m>.5; i=nd.distance_transform_edt(~good,return_distances=False,return_indices=True); out=rgb[i[0],i[1]]; b=cv2.GaussianBlur(out,(0,0),1.2); return np.where(good[...,None],rgb,np.where((m>.02)[...,None],out,b))
+def crop(rgb,m,pad=6):
+    ys,xs=np.where(m>.004); x0,y0,x1,y1=max(0,xs.min()-pad),max(0,ys.min()-pad),min(m.shape[1],xs.max()+1+pad),min(m.shape[0],ys.max()+1+pad); x0-=x0%2; y0-=y0%2; x1+=x1%2; y1+=y1%2; r=rgb[y0:y1,x0:x1]; q=m[y0:y1,x0:x1]; return np.dstack([bleed(r,q),q]),(x0,y0)
+def shelves(items,w):
+    x=y=h=0; pos={}
+    for k in sorted(items,key=lambda k:-items[k][0].shape[0]):
+        H,a=items[k][0].shape[:2]
+        if x+a>w: x=0; y+=h+8; h=0
+        pos[k]=(x,y); x+=a+8; h=max(h,H)
+    return pos,y+h
+def ground(m,W_,H_,x0,y0,x1,y1):
+    """a little plain shade under the coloured light: one tight, one long"""
+    w,h=x1-x0,y1-y0; c=np.zeros((h,w),np.float32); q=cv2.resize(m.astype(np.float32),(W_,H_),interpolation=cv2.INTER_AREA); a,b,cc,d=max(0,x0),max(0,y0),min(W_,x1),min(H_,y1); c[b-y0:d-y0,a-x0:cc-x0]=q[b:d,a:cc]; o=np.ones_like(c)
+    for dx,dy,sg,k in ((6,8,5,.13),(18,23,13,.20)): o*=1-k*cv2.GaussianBlur(cv2.warpAffine(c,np.float32([[1,0,dx],[0,1,dy]]),(w,h)),(0,0),sg)
+    return cv2.resize(o,(w//2,h//2),interpolation=cv2.INTER_AREA)[...,None]**np.array([1.04,1.02,.92],np.float32)
+def inner(c,m,K):
+    """the top left wall shades the floor of the case"""
+    w=cv2.warpAffine(m.astype(np.float32),np.float32([[1,0,11*K],[0,1,14*K]]),m.shape[::-1]); w=cv2.GaussianBlur(w,(0,0),8*K); e=np.clip((cv2.distanceTransform((m>.5).astype(np.uint8),cv2.DIST_L2,5)/K-9)/9,0,1); return c*(1-.30*(1-w)*e)[...,None]**np.array([.8,1.15,1.05],np.float32)
+def save(a,p,q,aq): Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8),'RGBA').save(p,quality=q,method=6,exact=True,alpha_quality=aq)
+def pack(t):
+    d=f'{HERE}/out/{t}'; S=json.load(open(d+'/scene.json')); w,h=S['cell']; b=raw(d+'/l_body.png'); pa=paper_of(b); K=b.shape[1]/w; f=lambda a:np.clip(srgb(a/pa*W),0,1); items={}; solo=S['solo']; bm=mask(d+'/m_body.png'); body=inner(f(b),bm,K); has=(bm>.004).any()
+    if has: items['body']=crop(body,bm)
+    if os.path.exists(d+'/m_cap.png'): items['cap']=crop(body,mask(d+'/m_cap.png'))
+    for n in S['boxes']: q,m=f(raw(d+f'/l_p_{n}.png')),mask(d+f'/m_p_{n}.png'); q=inner(q,m,K) if n in solo else q; items[n]=crop(q,m)
+    sh={}
+    for n in ['']+solo:
+        x0,y0,x1,y1=S['cast'][n] if n else (-64,-64,w+64,h+64); s=raw(d+f'/l_shadow{"_"+n if n else ""}.png'); s=cv2.GaussianBlur(srgb(np.clip(s/paper_of(s),0,1)),(0,0),.7); M=[mask(d+f'/m_p_{n}.png')] if n else [bm]+[mask(d+f'/m_p_{k}.png') for k in S['boxes'] if k not in solo+S.get('quiet',[])]
+        s=np.clip(s*ground(np.maximum.reduce(M),w,h,x0,y0,x1,y1),0,1); sh[n]=(s,(x0,y0)); items['shadow'+('_'+n if n else '')]=(np.dstack([s,np.ones(s.shape[:2],np.float32)]),(x0*K,y0*K))
+    least=max(a.shape[1] for a,_ in items.values()); (pos,H),WW=min(((shelves(items,x),x) for x in range(-(-least//64)*64,2049,64)),key=lambda q:(q[0][1]*q[1],q[1])); H+=H%2; A=np.zeros((H,WW,4),np.float32)
+    for k,(a,_) in items.items(): x,y=pos[k]; A[y:y+a.shape[0],x:x+a.shape[1]]=a
+    e=A.sum(-1)==0
+    if e.any(): i=nd.distance_transform_edt(e,return_distances=False,return_indices=True); A[...,:3]=A[...,:3][i[0],i[1]]
+    save(A,f'{OUT}/{t}.webp',88,94); save(cv2.resize(A,(WW//2,H//2),interpolation=cv2.INTER_AREA),f'{OUT}/{t}.s.webp',86,92)
+    man=dict(cell=[w,h],size=[round(WW/K,2),round(H/K,2)],sprites={k:[round(float(v),2) for v in (pos[k][0]/K,pos[k][1]/K,items[k][0].shape[1]/K,items[k][0].shape[0]/K,items[k][1][0]/K,items[k][1][1]/K)] for k in items},bounds=S['bounds'],solo=solo,at=S['at'],k=round(K,3))
+    # the still: the machine at rest with its own coloured shadow, for first paint and for browsers without WebGL 2
+    rgb,al=body.copy(),bm.copy()
+    for n in S['boxes']: 
+        q,m=f(raw(d+f'/l_p_{n}.png')),mask(d+f'/m_p_{n}.png')[...,None]; m=m*S.get('faint',{}).get(n,1); rgb=rgb*(1-m)+q*m; al=np.maximum(al,m[...,0])
+    if 'cap' in items: m=mask(d+'/m_cap.png')[...,None]; rgb=rgb*(1-m)+body*m; al=np.maximum(al,m[...,0])
+    sw,shh=(w+128)//2,(h+128)//2; s=np.ones((shh,sw,3),np.float32)
+    for q,(x0,y0) in sh.values(): 
+        x,y=(x0+64)//2,(y0+64)//2; a0,b0=max(0,x),max(0,y); a1,b1=min(sw,x+q.shape[1]),min(shh,y+q.shape[0]); s[b0:b1,a0:a1]*=q[b0-y:b1-y,a0-x:a1-x]
+    yy,xx=np.mgrid[0:shh,0:sw]*2.; fd=np.clip(np.minimum.reduce([xx,yy,w+127-xx,h+127-yy])/54,0,1); s=np.clip(s*1.02,0,1)**((fd*fd*(3-2*fd))[...,None]); k=min(1,(480 if w==h else 760)/(w+128)); N=(round((w+128)*k),round((h+128)*k))
+    s=cv2.resize(s,N,interpolation=cv2.INTER_CUBIC); mn=s.min(-1,keepdims=True); sa=np.clip(1-mn,0,1); sp=(s-mn)*PAGE; can=np.zeros((h+128,w+128,4),np.float32); can[64:64+h,64:64+w]=cv2.resize(np.dstack([rgb*al[...,None],al]).astype(np.float32),(w,h),interpolation=cv2.INTER_AREA); can=cv2.resize(can,N,interpolation=cv2.INTER_AREA)
+    P=can[...,:3]+sp*(1-can[...,3:]); a=can[...,3:]+sa*(1-can[...,3:]); save(np.dstack([P/np.maximum(a,1e-4),a]),f'{OUT}/{t}.still.webp',82,85); print(t,WW,H,[os.path.getsize(f'{OUT}/{t}{x}.webp')//1024 for x in ('','.s','.still')],'KB',flush=True); return man
+if __name__=='__main__':
+    man=json.load(open(LIST)) if os.path.exists(LIST) else {}
+    for t in sys.argv[1:]: man[t]=pack(t)
+    json.dump(dict(sorted(man.items())),open(LIST,'w'),separators=(',',':'))
