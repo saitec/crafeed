@@ -1,4 +1,4 @@
-"""Crafeed's own machines: the three layers under an ad, the computer, the sorter, chai, the timer, the flame, the loupe and the mark."""
+"""Crafeed's own machines: the three layers under an ad, the computer, the sorter, chai, the calendar, the flame, the loupe and the mark."""
 import toys as T, math, re, numpy as np
 from shape import *
 from shapely.geometry import Polygon
@@ -183,17 +183,18 @@ def chai():        # cutting chai in a glass you can see through
     for i,(x,y,rad) in enumerate(((206,300,5),(292,352,4),(258,250,6))): t.add(ball(x,y,20,rad,24),T.gloss(.96,.78,.5),f'p:bub{i+1}'); B.append((x,y))
     for i,x in enumerate((206,256,306)): s=[(x+math.sin(q/9)*(4+q*.09),80-q) for q in range(0,68)]; t.glass(unary_union([disc(a,b,1.4+5.2*math.sin(math.pi*(q+3)/74)**.8) for q,(a,b) in enumerate(s)]),[.80,.88,.93],f'p:steam{i+1}',2,14,5)
     t.info['quiet']=['steam1','steam2','steam3']; t.note(c=(256,300),top=(256,177),bub=B).save()
-def timer():       # thirty minutes, every Monday
-    t=T.Toy('timer'); c=(256,268); R=206; W=T.gloss(.93,.93,.95)
-    t.solid(rr(232,28,280,66,8),T.STEEL,'fix',6,26,3); t.add(plate(rr(224,16,288,44,9),8,32,5,[(rr(233+i*9.4,20,236+i*9.4,40,1.4),1.6,1) for i in range(6)]),RED,'p:crown')
-    case(t,disc(*c,R),'violet',wall=22,H=46,ledge=7,ledge_h=22)
-    P=Polygon([c]+[T.around(c,R-38,a) for a in np.linspace(-math.pi/2,math.pi/2,80)]); t.solid(P.buffer(-1),NY,'fix',6,14,1.6)
-    for i in range(60):
-        a=i*math.pi/30-math.pi/2; big=i%5==0; t.solid(LineString([T.around(c,R-41,a),T.around(c,R-(60 if big else 50),a)]).buffer(2.6 if big else 1.1),T.gloss(.03,.03,.04) if i<=30 else NY,'fix',9,15.6 if i<=30 else 14,.8,vox=.4)
-    m=7.2; n=(9,18,12); q1=c; q2,f2=meshed(c,9,m,18,158); q3,f3=meshed(q2,18,m,12,62,f2); g=(q1,q2,q3); r=[m*k/2 for k in n]
-    for i,(q,f) in enumerate(((q1,0),(q2,f2),(q3,f3))): wheel(t,q,r[i],n[i],f'p:g{i+1}',z0=12,z1=30,m=m,phase=f)
-    h=soften(Polygon([(c[0]-7,c[1]+26),(c[0]+7,c[1]+26),(c[0]+4,c[1]-150),(c[0],c[1]-158),(c[0]-4,c[1]-150)]),2,0); t.solid(h,RED,'p:hand',39,46,2.6); t.solid(disc(*c,17),RED,'p:hand',39,49,3); t.add(plate(disc(*c,9),48,54,3),T.spun(*c),'cap')
-    t.note(c=c,g=g,r=r,n=n).save()
+def calendar():    # Monday, every week. Turn the page and it's Monday again
+    from lettering import words
+    t=T.Toy('calendar').solo('page'); case(t,rr(44,82,468,478,46),'violet',wall=22,H=46,screws=((96,426),(416,426)))
+    L=words('MON',100,(0,0),760); L=unary_union(L); x0,y0,x1,y1=L.bounds; k=238/(x1-x0)
+    def page(y,z,layer):
+        t.solid(rr(88,y,424,y+206,24).difference(unary_union([disc(x,y+32,15) for x in (164,348)])),NY,layer,z,z+9,3)
+        t.solid(aff.translate(aff.scale(aff.translate(L,-(x0+x1)/2,-(y0+y1)/2),k,k,origin=(0,0)),256,y+124),RED,layer,z+8,z+17,3.5,vox=.4)
+    page(118,10,'fix'); page(112,26,'p:page')
+    for x in (164,348): t.add(tube([(x,146-46*(1-math.cos(a))-4,20+34*math.sin(a)) for a in np.linspace(-.35,math.pi+.35,40)],8.5),ST,'cap')   # the two rings
+    m=7.6; n=(14,9); q1=(213,391); q2,f2=meshed(q1,14,m,9,0); r=[m*k_/2 for k_ in n]
+    for i,(q,f) in enumerate(((q1,0),(q2,f2))): wheel(t,q,r[i],n[i],f'p:g{i+1}',z0=10,z1=28,m=m,phase=f)
+    t.note(hinge=(256,140),g=(q1,q2),r=r,n=n).save()
 def flame():       # roast my ads
     t=T.Toy('flame'); W=T.gloss(.93,.93,.95)
     out=Polygon(smooth([(256,34),(300,110),(364,168),(404,262),(384,362),(312,416),(256,424),(196,414),(130,364),(112,270),(150,190),(176,216),(190,226),(196,170),(212,104),(250,40)],30)[:,:2]).buffer(0); out=T.S_(out,7,5)
@@ -233,7 +234,7 @@ def coin():        # every customer lives in one of these: white resin, a steel 
     t.solid(disc(*c,183),W,'fix',5,14,3); t.solid(ring(*c,183,171),W,'fix',11,31,5.6)
     b=(256,57.5); t.solid(disc(*b,11.4),T.STEEL,'p:ball',8,31,11.3); t.solid(disc(256,57.5,11.4),dict(kind='clear',rgb=[.98,.22,.01]),'p:gem',8,31,11.3)
     t.info['quiet']=['ball','gem']; t.note(c=c,r=198.5,floor=171,ball=b).save()
-OURS=("coin",'creative','strategy','sales','mac','loupe','mark','chai','timer','flame','sorter')
+OURS=("coin",'creative','strategy','sales','mac','loupe','mark','chai','calendar','flame','sorter')
 def rail():        # what the layers slide along: one steel rod, screwed to the page at both ends
     t=T.Toy('rail',1400,120); t.add(rod((52,60),(1348,60),8,17),T.STEEL,'fix')
     for x,s in ((70,1),(1330,-1)): t.out.append(rr(x-42,18,x+42,102,26)); nylon(t,rr(x-42,18,x+42,102,26),'fix',4,30,9); t.screws((x-s*12,60),r=16,z=29); cup(t,(x+s*34,60),(x+s*56,60),17,18,'fix')

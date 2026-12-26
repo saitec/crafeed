@@ -4,7 +4,7 @@ import json,html,os,shutil,re,struct,sys
 os.chdir(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,'.'); sys.dont_write_bytecode=True
 from words import *
 E=html.escape; SHEETS=json.load(open('site/machines/sheets.json'))
-BIG={n:round((SHEETS[n]['cell'][0]+128)*1.5) for n in 'advert creative strategy sales mac sorter timer chai flame mark'.split()}
+BIG={n:round((SHEETS[n]['cell'][0]+128)*1.5) for n in 'advert creative strategy sales mac sorter calendar chai flame mark'.split()}
 def M(n,label='',cls='',style='',attrs='',small=False,eager=False,wide=''):
     """a machine: a picture for the day and one for the night. The live canvas is added when somebody touches it (machine.js). With a label it is a button, without one it is part of the button round it. small: beside words"""
     s=SHEETS[n]; x0,y0,x1,y1=s['bounds']; W,H=s['cell'][0]+128,s['cell'][1]+128; w,h=x1-x0,y1-y0; tag='button' if label else 'span'; a=f'type="button" aria-label="{E(label)}"' if label else 'aria-hidden="true"'; i='.i' if small else ''
@@ -64,7 +64,7 @@ ways=B_(f"""<section class="way wrap" id="ways"><div class="words"><h2>{W['leak'
     <div class="pair">{bet('ad_w3','Dramatic Coffee','Lowest cost per sale of the fortnight, ₹272.','feed',"Same call we made. *It sells, so it gets more money.* The other one gets a new hook.")}{bet('ad_g7','Tiramisu Glass','Convert score of 61, the weakest of the four.','fix',"Brave. We gave it to Dramatic Coffee. *This one doesn't get money, it gets a new hook.*")}</div>
     <p class="call" aria-live="polite">Go on. It's not your money.</p></div>
   {proof('countrybean','More jars out the door.')}</section>
-<section class="way flip wrap" id="monday">{M('timer','A clear kitchen timer. Press to wind it','toy')}<div class="words"><h2>{W['monday'][0]}</h2><p>{W['monday'][1]}</p><dl>{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a,b in MONDAY)}</dl></div></section>
+<section class="way flip wrap" id="monday">{M('calendar','A desk calendar in clear plastic. Press to turn the page','toy')}<div class="words"><h2>{W['monday'][0]}</h2><p>{W['monday'][1]}</p><dl>{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a,b in MONDAY)}</dl></div></section>
 <section class="way wrap" id="second"><div class="words"><h2>{W['second'][0]}</h2><p>{W['second'][1]}</p>{proof('myavni',W['second'][3])}</div>{reel(['b_myavni','a1'],'My Avni')}</section>""")
 low=lambda n:n if n in ('Amazon','Shopify') else n[0].lower()+n[1:]
 def tool(i): k,n,s,l,p=DO[i]; return f'<button class="tool" type="button" aria-pressed="{"true" if i==0 else "false"}">{M(k,small=True)}<span>{low(n)}</span></button>'

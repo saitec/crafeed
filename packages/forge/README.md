@@ -68,7 +68,7 @@ Save what comes back as `photos/petsy.webp` and run `python3 pack.py petsy`. The
 - **Changed the geometry?** Take the photograph again. The old one no longer fits.
 - **One detail wrong?** Send the photograph back alone and ask for that one change, with everything else left as it is.
 - **A straight cut across a rim, dark on one side and light on the other?** Add the spot to `SEAMS` in `mend.py` and run `python3 mend.py petsy` once. It spreads the jump out and keeps the shine.
-- **Clear floors at night.** `pack.py` finds the pale floors of the icons and adds a dark layer called `night`. The page only draws it in the dark, so clear plastic shows the night behind it.
+- **Clear glass at night.** Coloured plastic glows in the dark. Glass with no colour of its own (the magnifier) should show the night behind it: add its circle to `CLEAR` in `pack.py`, which makes a dark layer called `night` that the page only draws in the dark.
 
 ## When something looks off
 

@@ -118,12 +118,12 @@ export const CUSTOMERS = {
   }),
   // stretchy: the two halves slide past each other and give
   necesera: rig(0.36, (r) => {
-    const s = r.add(0, 170, 8), k = () => clamp(s.x, -30, 30);
+    const s = r.add(0, 170, 8), k = () => clamp(s.x, -16, 16);
     return {
-      press() { s.target = 20; },
-      release() { s.target = 0; s.v = -520; r.stretch.v = 0.7; },
+      press() { s.target = 11; },
+      release() { s.target = 0; s.v = -300; r.stretch.v = 0.7; },
       casts: () => [{ name: "a", y: k() }, { name: "b", y: -k() }],
-      paint(p) { p.piece("ink"); p.piece("a", { at: move(0, k()) }); p.piece("b", { at: move(0, -k()) }); },
+      paint(p) { p.body(); p.piece("a", { at: move(0, k()) }); p.piece("b", { at: move(0, -k()) }); },
     };
   }),
   // the plant folds, then opens in the light
@@ -152,7 +152,7 @@ export const CUSTOMERS = {
       press() { f.target = -0.1; e.target = 6; },
       release() { f.target = 0; f.v = 5; e.target = 0; e.v = -300; },
       casts: () => [{ name: "left", turn: -f.x, c: at.L }, { name: "right", turn: f.x, c: at.R }],
-      paint(p) { p.piece("ink"); p.piece("left", { at: rotate(at.L, -f.x) }); p.piece("right", { at: rotate(at.R, f.x) }); p.piece("eyes", { at: move(0, clamp(e.x, -16, 8)), shadow: S }); p.piece("nose", { at: move(0, clamp(e.x * 0.6, -10, 6)), shadow: S }); },
+      paint(p) { p.body(); p.piece("left", { at: rotate(at.L, -f.x) }); p.piece("right", { at: rotate(at.R, f.x) }); p.piece("eyes", { at: move(0, clamp(e.x, -16, 8)), shadow: S }); p.piece("nose", { at: move(0, clamp(e.x * 0.6, -10, 6)), shadow: S }); },
     };
   }),
   // a wave runs down the keyboard
@@ -165,14 +165,14 @@ export const CUSTOMERS = {
       paint(p) { p.body(); k.forEach((s, i) => { const d = clamp(s.x, -0.35, 1); p.piece(`k${i + 1}`, { at: mul(move(d * 5, d * 5), scale(c[i], 1 - d * 0.03, 1 - d * 0.03)), shadow: { x: 5 - d * 4, y: 6 - d * 5, a: 0.34 } }); }); },
     };
   }),
-  // two pairs of drawers
+  // the lower word is a drawer
   dekorcompany: rig(0.36, (r) => {
-    const d = r.add(0, 190, 9), k = () => clamp(d.x, -9, 34);
+    const d = r.add(0, 120, 9), k = () => clamp(d.x, -8, 60);
     return {
       press() { d.target = -7; },
-      release() { d.target = 20; d.v = 640; r.cue.after(0.7, () => { if (!r.held) d.target = 0; }); },
-      casts: () => [{ name: "left", x: -k() }, { name: "right", x: k() }],
-      paint(p) { p.piece("bars", { shadow: S }); p.piece("left", { at: move(-k(), 0) }); p.piece("right", { at: move(k(), 0) }); p.body(); p.piece("ink"); },
+      release() { d.target = 44; d.v = 380; r.cue.after(0.8, () => { if (!r.held) d.target = 0; }); },
+      casts: () => [{ name: "drawer", x: k() }],
+      paint(p) { p.body(); p.piece("drawer", { at: move(k(), 0) }); },
     };
   }),
   // the ribbon on the G waves
@@ -203,24 +203,24 @@ export const CUSTOMERS = {
       paint(p) { p.body(); p.piece("ink"); const s = k.x; p.piece("key", { at: scale(at.c, s, s), shadow: { x: 9 * s - 4, y: 12 * s - 6, a: 0.36 } }); },
     };
   }),
-  // a balance that finds its level again
+  // the W is a balance that finds its level again
   wellversed: rig(0.34, (r, at) => {
-    const t = r.add(0, 150, 4.6), legs = at.legs;
+    const t = r.add(0, 150, 4.6);
     return {
-      press() { const left = r.pointer && r.pointer[0] < 256; t.target = left ? -0.16 : 0.16; },
+      press() { t.target = r.pointer && r.pointer[0] < at.c[0] ? -0.15 : 0.15; },
       release() { const a = Math.sign(t.target) || 1; t.target = 0; t.v = -3.6 * a; },
-      paint(p) { p.body(); p.piece("ink"); const a = clamp(t.x, -0.3, 0.3); legs.forEach(([x, y0, y1], i) => p.piece(i ? "sb" : "sa", { at: stretch([x, y0], [x, y0 + (x - at.c[0]) * Math.sin(a)], [x, y1]) })); p.piece("cap"); p.piece("w", { at: rotate(at.c, a), shadow: { x: 6, y: 9, a: 0.32 } }); },
+      casts: () => [{ name: "w", turn: clamp(t.x, -0.3, 0.3), c: at.c }],
+      paint(p) { p.body(); p.piece("ink"); p.piece("w", { at: rotate(at.c, clamp(t.x, -0.3, 0.3)) }); },
     };
   }),
-  // a heartbeat runs along the wire and the letters feel it
-  knya: rig(0.2, (r, at, sheet) => {
-    const k = row(r, 4, 260, 9), go = r.add(0, 3.6, 3.8), P = at.path, len = P.slice(1).map((q, i) => Math.hypot(q[0] - P[i][0], q[1] - P[i][1])), all = len.reduce((a, b) => a + b, 0), x = [0, 1, 2, 3].map((i) => { const s = sheet.sprites[`k${i + 1}`]; return s[4] + s[2] / 2; }); let was = 0;
-    const on = (u) => { let d = clamp(u) * all, i = 0; while (i < len.length - 1 && d > len[i]) d -= len[i++]; const t = d / len[i]; return [P[i][0] + (P[i + 1][0] - P[i][0]) * t, P[i][1] + (P[i + 1][1] - P[i][1]) * t]; };
+  // the four petals open and close
+  knya: rig(0.34, (r) => {
+    const o = r.add(0, 200, 8), d = { a: [-1, -1], b: [1, -1], c: [-1, 1], d: [1, 1] }, k = () => clamp(o.x, -4, 18);
     return {
-      press() { for (const s of k) s.target = 5; },
-      release() { for (const s of k) s.target = 0; go.target = go.target > 0.5 ? 0 : 1; go.v = go.target ? 2.2 : -2.2; },
-      update() { const q = on(go.x)[0]; x.forEach((c, i) => { if ((was - c) * (q - c) < 0) k[i].v = -330; }); was = q; },
-      paint(p) { p.body(); k.forEach((s, i) => { const y = clamp(s.x, -26, 7); p.piece(`k${i + 1}`, { at: move(0, y), shadow: { x: 3 - y * 0.1, y: 5 - y * 0.4, a: 0.26 }, lit: clamp(-y / 26) * 0.7 }); }); const q = on(go.x); p.piece("pulse", { at: move(q[0] - P[0][0], q[1] - P[0][1]), shadow: S, lit: 0.5 }); },
+      press() { o.target = -3; },
+      release() { o.target = 0; o.v = 330; },
+      casts: () => Object.entries(d).map(([name, [x, y]]) => ({ name, x: x * k(), y: y * k() })),
+      paint(p) { p.body(); for (const n in d) p.piece(n, { at: move(d[n][0] * k(), d[n][1] * k()) }); },
     };
   }),
   // it paws the ground and charges
@@ -232,15 +232,15 @@ export const CUSTOMERS = {
       paint(p) { p.body(); p.piece("ink"); p.piece("rhino", { at: mul(move(clamp(g.x, -24, 20), 0), rotate(at.foot, -t.x)), shadow: { x: 5, y: 8, a: 0.34 } }); },
     };
   }),
-  // the o falls, bounces, and is put back
+  // the shield falls like Newton's apple, bounces, and is put back
   newtonschool: rig(0.3, (r, at) => {
-    const y = r.add(0, 0, 0); let up = r.add(0, 120, 12), falling = false;
+    const y = r.add(0, 0, 0), up = r.add(0, 120, 12); let falling = false;
     return {
-      press() { falling = false; up.target = -26; },
-      release() { falling = true; up.target = up.x; up.v = 0; y.x = up.x; y.v = -120; r.cue.after(1.35, () => { if (r.held) return; falling = false; up.x = y.x; up.v = 0; up.target = 0; }); },
-      update(h) { if (!falling) { y.x = up.x; y.v = 0; return; } y.v += 2300 * h; if (y.x > 86 && y.v > 0) { y.x = 86; y.v *= -0.58; if (Math.abs(y.v) < 40) y.v = 0; } y.target = y.x; },
+      press() { falling = false; up.target = -16; },
+      release() { falling = true; up.target = up.x; up.v = 0; y.x = up.x; y.v = -120; r.cue.after(1.2, () => { if (r.held) return; falling = false; up.x = y.x; up.v = 0; up.target = 0; }); },
+      update(h) { if (!falling) { y.x = up.x; y.v = 0; return; } y.v += 2300 * h; if (y.x > 62 && y.v > 0) { y.x = 62; y.v *= -0.58; if (Math.abs(y.v) < 40) y.v = 0; } y.target = y.x; },
       casts: () => [{ name: "apple", x: y.x * 0.02, y: y.x }],
-      paint(p) { const q = clamp((y.x - 80) / 8) * clamp(Math.abs(y.v) / 500) * 0.1; p.body(); p.piece("apple", { at: mul(move(0, y.x), scale([at.c[0], at.c[1] + 40], 1 + q, 1 - q)) }); },
+      paint(p) { const q = clamp((y.x - 57) / 6) * clamp(Math.abs(y.v) / 500) * 0.1; p.body(); p.piece("apple", { at: mul(move(0, y.x), scale([at.c[0], at.c[1] + 66], 1 + q, 1 - q)) }); },
     };
   }),
   // the lotus closes and opens
@@ -269,7 +269,7 @@ export const CUSTOMERS = {
     return {
       press() { t.target -= 0.4; z.target = 0.93; },
       release() { t.target += 0.4 + TAU; t.v = 6; z.target = 1; z.v = 1.8; },
-      paint(p) { p.body(); p.piece("ink"); const k = clamp(z.x, 0.88, 1.09); p.piece("leaf", { at: rotate(at.c, t.x, k), shadow: { x: 8 * k - 2, y: 12 * k - 4, a: 0.34 } }); },
+      paint(p) { p.body(); const k = clamp(z.x, 0.88, 1.09); p.piece("leaf", { at: rotate(at.c, t.x, k), shadow: { x: 8 * k - 2, y: 12 * k - 4, a: 0.34 } }); },
     };
   }),
   // pull it apart and it snaps back
@@ -285,12 +285,12 @@ export const CUSTOMERS = {
   }),
   // a star is born
   starstuck: rig(0.4, (r, at) => {
-    const t = r.add(0, 40, 5.6), z = r.add(1, 190, 8), o = r.add(0, 230, 9), d = { a: [-1, -1], b: [1, -1], c: [-1, 1], d: [1, 1] }, k = () => clamp(o.x, -5, 30);
+    const t = r.add(0, 40, 5.6), z = r.add(1, 190, 8), o = r.add(0, 230, 9), d = { a: [-1, -1], b: [1, -1], c: [-1, 1], d: [1, 1] }, k = () => clamp(o.x, -3, 14);
     return {
-      press() { t.target -= 0.4; z.target = 0.84; o.target = -4; },
-      release() { t.target += 0.4 + (TAU / 5) * 5; t.v = 12; z.target = 1; z.v = 6; o.target = 0; o.v = 460; },
+      press() { t.target -= 0.4; z.target = 0.84; o.target = -2; },
+      release() { t.target += 0.4 + (TAU / 5) * 5; t.v = 12; z.target = 1; z.v = 6; o.target = 0; o.v = 250; },
       casts: () => Object.entries(d).map(([name, [x, y]]) => ({ name, x: x * k(), y: y * k() })),
-      paint(p) { p.piece("ink"); for (const n in d) p.piece(n, { at: move(d[n][0] * k(), d[n][1] * k()) }); p.piece("star", { ...turned(at.c, t.x, 5, z.x), shadow: { x: 5, y: 7, a: 0.34 } }); },
+      paint(p) { p.piece("ink"); for (const n in d) p.piece(n, { at: move(d[n][0] * k(), d[n][1] * k()) }); p.piece("star", { ...turned(at.c, t.x, 5, z.x), shadow: { x: 3, y: 5, a: 0.34 } }); },
     };
   }),
   // up, up

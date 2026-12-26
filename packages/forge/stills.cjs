@@ -2,7 +2,7 @@
 // They are painted by the very code that runs the live ones, so nothing shifts when a machine wakes up. Run it after pack.py.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), { serve, WEB } = require('../site-checks/serve.cjs')
 const OUT = path.join(WEB, 'site/machines'), SHEETS = JSON.parse(fs.readFileSync(path.join(OUT, 'sheets.json'))), want = process.argv.slice(2), names = Object.keys(SHEETS).filter((n) => n !== 'frame' && (!want.length || want.includes(n)))
-const BIG = 'advert creative strategy sales mac sorter timer chai flame mark'.split(' '), width = (n) => { const w = SHEETS[n].cell[0] + 128; return Math.round(w * (BIG.includes(n) ? 1.5 : w > 700 ? 1 : 1.2)) }
+const BIG = 'advert creative strategy sales mac sorter calendar chai flame mark'.split(' '), width = (n) => { const w = SHEETS[n].cell[0] + 128; return Math.round(w * (BIG.includes(n) ? 1.5 : w > 700 ? 1 : 1.2)) }
 ;(async () => {
   fs.cpSync(path.join(WEB, 'site'), path.join(WEB, 'dist'), { recursive: true }); fs.writeFileSync(path.join(WEB, 'dist/machines/sheets.js'), 'export default ' + JSON.stringify(SHEETS)); const s = await serve(), b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(), tmp = fs.mkdtempSync('/tmp/stills-')
   p.on('pageerror', (e) => console.error(e.message)); await p.route('**/blank', (r) => r.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html>' })); await p.goto(s.url + 'blank')
