@@ -90,19 +90,20 @@ export const ICONS = {
   piggy: rig(0.26, (r, at) => {
     const c = r.add(0, 240, 14), t = r.add(0, 260, 4);
     return {
-      casts: () => [{ name: "coin", y: clamp(c.x, -18, 72), a: 1 - clamp(c.x / 50) }],
+      casts: () => [{ name: "coin", y: clamp(c.x, -18, 81), a: 1 - clamp(c.x / 70) }],
       press() { c.target = -14; },
-      release() { c.target = 66; c.v = 420; t.v = 9; r.cue.after(0.75, () => { c.target = 0; }); },
-      paint(p) { p.piece("tail", { at: rotate(at.tail, clamp(t.x, -0.5, 0.5)), shadow: S }); p.piece("slot"); p.piece("coin", { at: move(0, clamp(c.x, -18, 72)), shadow: S }); p.body(); p.piece("cap"); },
+      release() { c.target = 80; c.v = 440; t.v = 9; r.cue.after(0.75, () => { c.target = 0; }); },
+      paint(p) { p.piece("tail", { at: rotate(at.tail, clamp(t.x, -0.5, 0.5)), shadow: S }); p.body(); p.piece("slot"); p.piece("coin", { at: move(0, clamp(c.x, -18, 81)), clip: [0, 0, 512, 189], shadow: { ...S, a: S.a * (1 - clamp(c.x / 24)) } }); p.piece("cap"); },
     };
   }),
-  // one bar left. Press and it tries: one last run past the empty seats, a knock on the contact, and home. Let it rest
-  battery: rig(0.26, (r, at) => {
-    const k = r.add(0, 150, 13), n = r.add(0, 300, 9), far = at.step * 3;
+  // press and the parasol dips. Let go: it pops up, and the old ad rocks back in its chair, in no hurry at all
+  lounger: rig(0.28, (r, at) => {
+    const d = r.add(0, 210, 7), a = r.add(0, 60, 2.6), [ux, uy] = [at.pole[0] - at.top[0], at.pole[1] - at.top[1]].map((v, _, q) => v / Math.hypot(...q));
     return {
-      press() { k.target = -4; },
-      release() { k.target = far; k.v = 900; r.cue.after(0.24, () => { n.v = 330; }); r.cue.after(0.4, () => { k.target = 0; }); },
-      paint(p) { const x = clamp(k.x, -5, far), q = clamp(n.x, -3, 15); p.body(); p.piece("spring", { at: coil(at.a, at.b, [q, 0], O) }); p.piece("pad", { at: move(q, 0), shadow: S }); p.piece("cell", { at: move(x, 0), shadow: S, lit: clamp(x / far) * 0.7 }); },
+      casts: () => { const k = clamp(d.x, -14, 26); return [{ name: "shade", x: ux * k, y: uy * k }]; },
+      press() { d.target = 22; a.target = 0.05; },
+      release() { d.target = 0; d.v = -320; a.target = 0; a.v = -2.6; },
+      paint(p) { const k = clamp(d.x, -14, 26); p.body(); p.piece("ad", { at: rotate(at.foot, clamp(a.x, -0.13, 0.12)), shadow: S }); p.piece("shade", { at: move(ux * k, uy * k), shadow: HIGH }); },
     };
   }),
   // the glass leans in, and there it is: the review everyone skipped, turning to face you
