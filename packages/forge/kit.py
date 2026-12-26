@@ -1,5 +1,6 @@
 """One look for everything: see-through plastic that keeps its hue, white nylon, steel, one red part, and gears that really mesh."""
-import toys as T, math
+import toys as T, math, numpy as np
+from shapely.geometry import Polygon, LineString
 from shape import *
 NY=dict(kind='white',rgb=[.76,.75,.725]); ST=T.STEEL; RED=T.gloss(.62,.014,.012,rough=.40)
 def pl(floor,wall):
@@ -21,9 +22,12 @@ def lump(t,poly,c,layer,z0,z1,top=7,**k):
 def cup(t,a,b,r,z,layer='fix',m=None): t.add(lathe(a,b,[(0,r-2.6),(.03,r-1.5),(.09,r-.4),(.16,r),(.84,r),(.91,r-.4),(.97,r-1.5),(1,r-2.6)],z),m or NY,layer) # a turned nylon collar
 def screw_(t,*q,r=14.5,z=9,layer='fix'): t.screws(*q,r=r,z=z,layer=layer)
 def nylon(t,poly,layer,z0,z1,top=4,dish=()): t.solid(poly,NY,layer,z0,z1,top,vox=.45,dish=dish)
-def wheel(t,c,r,n,layer,z0=10,z1=28,m=None,phase=0,hub=.34):
-    """a thick nylon gear: raised rim, sunk web, a boss, a turned steel cap"""
-    p=cog(r,n,m,c,phase); rf=r-(m or 2*r/n)*.86; t.add(plate(p,z0,z1,2.6,[(ring(*c,rf-r*.11,r*hub),(z1-z0)*.38,3)]),NY,layer)
+def wheel(t,c,r,n,layer,z0=10,z1=28,m=None,phase=0,hub=.34,win=5):
+    """a thick nylon gear: raised rim, sunk web, a boss, a turned steel cap. win: how many windows in the web, so the plastic behind it shows"""
+    p=cog(r,n,m,c,phase); rf=r-(m or 2*r/n)*.86; a,b=r*(hub+.10),rf-r*.17
+    for i in range(win if r>38 else 0):
+        w=ring(*c,b,a).intersection(Polygon([c]+[T.around(c,r*1.2,(i+e+phase)*2*math.pi/win) for e in np.linspace(-.5,.5,12)])).difference(unary_union([LineString([c,T.around(c,r*1.2,(i+e+phase)*2*math.pi/win)]).buffer(r*.075) for e in (-.5,.5)])); p=p.difference(soften(w,r*.055,0))
+    t.add(plate(p,z0,z1,2.6,[(ring(*c,rf-r*.11,r*hub),(z1-z0)*.38,3)]),NY,layer)
     t.add(plate(disc(*c,r*hub),z1-2,z1+3,2.4),NY,layer); t.add(plate(disc(*c,r*hub*.62),z1+1,z1+7,2.4),T.spun(*c),layer)
 R=lambda g,a=3,b=3: soften(g,a,b)
 def meshed(cA,n1,m,n2,deg,p1=0):

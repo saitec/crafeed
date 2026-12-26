@@ -32,8 +32,8 @@ class Toy:
     def solid(s,poly,mat,layer='fix',z0=6,z1=15,top=2,vox=.4,**k):
         for g in getattr(poly,'geoms',[poly]): s.add(plate(g,z0,z1,top,vox=vox,**k),mat,layer)
         return s
-    def words(s,polys,z1=9): 
-        for g in polys: s.out.append(g); s.solid(g,INK,'p:ink',0,z1,1.6,.4)
+    def words(s,polys,z1=9,mat=INK):
+        for g in polys: s.out.append(g); s.solid(g,mat,'p:ink',0,z1,1.6,.4)
         return s
     def screws(s,*xy,r=7,z=6,layer='fix'):
         r*=1.14; s.info.setdefault('screws',[]).extend([layer,round(float(x),2),round(float(y),2),round(float(r),2),round(.35+i*1.1,2)] for i,(x,y) in enumerate(xy))
@@ -55,7 +55,7 @@ def logo(k,w=None,h=None,c=(256,256),ref=None,**q):
     """the pieces of a customer's logo, scaled so that the pieces in ref are w wide (or h high) and centred on c"""
     from drawn import DRAWN
     from trace import pieces
-    G=DRAWN[k]() if k in DRAWN else pieces(k,**q); return put(G,w,h,c,ref)
+    G=DRAWN[k]() if k in DRAWN and not q.get('exact') else pieces(k,**q); return put(G,w,h,c,ref)
 def put(G,w=None,h=None,c=(256,256),ref=None):
     x0,y0,x1,y1=unary_union([G[i] for i in ref] if ref else G).bounds; m=w/(x1-x0) if w else h/(y1-y0); return [aff.affine_transform(g,[m,0,0,m,c[0]-m*(x0+x1)/2,c[1]-m*(y0+y1)/2]) for g in G]
 def name(G):
