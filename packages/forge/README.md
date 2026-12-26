@@ -7,12 +7,15 @@ toys.py        the kit: shells, solids, screws, springs, wires, letters
 kit.py         one look for everything: the plastics, white nylon, steel, gears that mesh
 icons.py       the small ones beside words: megaphone, pencil, parcel, scooter, piggy bank and friends
 customers.py   every customer's logo and what's inside it
-crafeed.py     our own: the coin, the three layers, the computer, the ball machine, chai
+crafeed.py     our own: the clear ad, the three layers, the computer, the ball machine, chai
 trace.py       turns a logo file into clean outlines
 drawn.py       the ones that had to be redrawn by hand
 render.py      films one machine with Blender Cycles
 dress.py       paints the plastic walls, the ribs in the floor and the screws, so they match everywhere
 pack.py        takes the photograph (or the dressed film, when there is none) and cuts it into a sheet, a small sheet and a still
+lettering.py   turns words into raised letters, like the ones on the ad's button
+steel.py       turns gold in a photograph into steel
+stills.cjs     paints the day and night pictures the page is made of. Run it last, always
 mend.py        takes the odd hard seam out of a photograph
 shoot.py       lays the loose pieces out on paper, ready to be photographed, and cuts the photograph up again
 shells/        those layouts
@@ -83,10 +86,11 @@ Changed only the dressing? `python3 pack.py name` is enough. No need to film aga
 ## A new customer
 
 1. Put the logo in `logos/name.svg`, one colour.
-2. Add a function to `customers.py`. Copy a short one. Use the brand's real colour, from its own site.
+2. Add a function to `customers.py`. Copy a short one. Use the brand's real colour, and the logo it uses today, from its own site.
 3. Add its reaction to `customers.js`. Wind up, let go, overshoot, settle.
 4. Add the name to `NAMES`, `WALL` and `AISLE` in `apps/web/words.py`.
 5. Take its photograph, as above.
-6. `npm run check`. It presses every machine for you.
+6. Paint its pictures: `NODE_PATH=$(npm root -g) node packages/forge/stills.cjs petsy`.
+7. `npm run check`. It presses every machine for you.
 
 The method, the first machines, the shaders and the moulding code come from merins-corner.

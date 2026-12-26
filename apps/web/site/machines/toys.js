@@ -1,6 +1,6 @@
 // What every machine is built on. From merins-corner.
 import { move, mul, rotate, smooth, stretch } from "./math.js";
-import { LOOP, Rig } from "./rigs.js";
+import { Rig } from "./rigs.js";
 export const TAU = Math.PI * 2;
 const relight = (angle, n) => {
   const q = TAU / n, turns = Math.round(angle / q - 0.5), a = angle - turns * q;
@@ -18,7 +18,6 @@ export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
 export class Toy extends Rig {
   cell = [0, 0, 512, 512];
   centre = [256, 256];
-  beat = [LOOP, 0];
   /** how long the wind-up is held when it plays by itself */
   windup = 0.34;
   play() {

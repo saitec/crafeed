@@ -104,7 +104,7 @@ uniform vec4 uChannel;
 uniform vec4 uSrc, uClip;
 uniform float uAlpha;
 uniform vec4 uSoft;        // soft shadow: rgb, strength (0 = draw the part itself)
-uniform vec4 uSheen;       // position, strength, centre.xy
+uniform float uInk;        // black print turns pale in the dark: 1 all of it, .8 a customer's logo
 uniform vec4 uMap;         // photo px -> sheet: scale.xy, offset.xy
 out vec4 o;
 ${DARK}
@@ -139,13 +139,9 @@ void main() {
     c = mix(c * a, texture(uTex, at(q)).rgb * b, uMix) / max(m, 1e-4);
     a = m;
   }
-  if (uSheen.y > 0.0) {
-    float d = dot(vP - uSheen.zw, vec2(0.86, 0.5)) - uSheen.x;
-    float l = dot(c, vec3(0.3, 0.6, 0.1));
-    vec3 e = vec3(d + 5.0, d, d - 5.0);
-    c += exp(-e * e / 1400.0) * uSheen.y * (0.10 + 0.35 * l * l);
-  }
+  { float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), grey = 1.0 - smoothstep(0.14, 0.34, hi - lo); c = mix(c, vec3(0.93, 0.93, 0.96) - 0.62 * vec3(hi) * vec3(1.0), uDark * uInk * grey * smoothstep(0.75, 0.30, hi)); }
   c = min(night(c), 1.0);
+  { float hi = max(c.r, max(c.g, c.b)); c = min(c * (1.0 + 0.75 * (1.0 - hi) * uDark * step(0.6, uInk) * step(uInk, 0.95)), 1.0); }   // a customer's name has to read at night, so its deep colours get more light
   o = vec4(c * a, a);
 }`
 );

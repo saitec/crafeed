@@ -101,6 +101,33 @@ def sales():       # coins come down the chute and the last stack grows
     board(t,rr(84,268,360,384,10),[((100,286),(150,286),(166,302),(166,318)),((100,366),(140,366),(154,352),(154,346)),((214,318),(214,300),(230,284),(340,284)),((226,346),(226,360),(238,372),(340,372))],9,'green'); chip(t,190,332,62,28,9,7); cap_(t,300,326,14,SKY,7,18); cap_(t,112,326,9,T.WHITE,7,13)
     t.coil((250,316),(250,350),9,'fix',19,2,8); wire(t,[(340,284),(366,262),(352,240),(330,246)],RED,2); wire(t,[(340,372),(360,400),(364,350),(369,300)],INKW,2)
     t.note(A=g,B=g2,bell=b,hinge=h,coin=(x,base-7-6*14.4),step=14.4).save()
+def advert():      # the first thing on the page: an ad, cast in clear plastic. The button at the bottom runs everything above it
+    from lettering import words
+    t=T.Toy('advert',560,760); S=((86,86),(474,86),(86,674),(474,674)); case(t,rr(40,40,520,720,50),'glass',wall=22,H=40,ribs=[*[(a,b,3,17) for x,y in S for a,b in (((x,y),(48 if x<280 else 512,y)),((x,y),(x,48 if y<300 else 712)))]]); t.screws(*S,r=14.5,z=10)
+    # who is talking
+    t.solid(ring(148,100,29,24),T.STEEL,'fix',7,16,2); t.add(plate(disc(148,100,24),8,28,12),mat('orange'),'fix'); nylon(t,rr(192,82,322,97,7.5),'fix',8,19,4); nylon(t,rr(192,106,276,117,5.5),'fix',8,17,3)
+    for x in (400,417,434): t.solid(disc(x,100,5),T.STEEL,'fix',8,17,3)
+    # the picture: an orange tray with something to sell in it
+    case(t,rr(72,146,488,486,28),'orange',layer='fix',wall=17,H=34,up=6)
+    m=6.4; g=(168,234); g2,q=meshed(g,18,m,11,-8); wheel(t,g,m*9,18,'p:gearA',z0=14,z1=30,m=m); wheel(t,g2,m*5.5,11,'p:gearB',z0=14,z1=30,m=m,phase=q)
+    B=(214,374); bag=R(Polygon([(134,300),(294,300),(308,440),(120,440)]),12,0)
+    a=smooth([(176,316),(178,276),(196,254),(214,250),(232,254),(250,276),(252,316)],14)[:,:2]; t.solid(LineString(a).buffer(5,16),NY,'p:bag',22,34,5)
+    t.solid(bag.buffer(-9),T.gloss(.93,.90,.98,rough=.4),'p:bag',17,22,2); case(t,bag,'violet',layer='p:bag',wall=15,H=38,up=18); t.add(plate(aff.translate(_heart(34),214,372),26,46,10),NY,'p:bag')
+    t.solid(rr(112,452,322,462,5),T.STEEL,'fix',13,24,2); t.coil((152,452),(152,441),9,'p:spring',18,2.2,3); t.coil((276,452),(276,441),9,'p:spring',18,2.2,3)
+    # the till: two rails and a stack that grows
+    x=404; base=452; t.solid(rr(352,base,456,base+10,5),T.STEEL,'fix',13,24,2)
+    for s in (-1,1): t.add(rod((x+s*42,186),(x+s*42,base-2),3,20),T.STEEL,'fix'); t.collar((x+s*42,180),(x+s*42,196),6.5,20); t.collar((x+s*42,base-14),(x+s*42,base),6.5,20)
+    for i in range(6): d=((i*7)%5-2)*1.0; t.solid(rr(x-33+d,base-14-i*14.4,x+33+d,base-1-i*14.4,4.5),T.BRASS,'fix',14,31,4,vox=.45)
+    t.solid(rr(x-33,base-14-6*14.4,x+33,base-1-6*14.4,4.5),T.BRASS,'p:coin',15,32,4,vox=.45)
+    # like it, talk about it, send it to your mother
+    t.add(plate(aff.translate(_heart(54),146,536),9,32,13),mat('red'),'p:heart')
+    bub=R(disc(226,530,27).union(Polygon([(202,538),(218,556),(197,563)])),1.5,6); t.add(plate(bub,9,30,12),mat('blue'),'p:say')
+    fly=R(Polygon([(272,524),(340,506),(318,564),(303,541)]),3,0); t.add(plate(fly,9,30,10),mat('green'),'p:send'); nylon(t,R(Polygon([(394,506),(432,506),(432,564),(413,548),(394,564)]),4,0),'fix',8,20,5)
+    # the button
+    k=rr(118,588,442,672,26); t.solid(k.buffer(7),T.STEEL,'fix',6,14,3); t.solid(k,NY,'p:key',11,36,11); [t.solid(q,T.INK,'p:key',34,38,1.2,vox=.35) for q in words('Shop now',46,(280,630))]
+    t.note(A=g,B=g2,bag=(214,440),floor=452,coin=(x,base-7-6*14.4),step=14.4,heart=(146,536),say=(226,532),send=(306,536),key=(280,630)).save()
+def _heart(w):
+    a=np.linspace(0,2*math.pi,80,endpoint=False); q=[(16*math.sin(v)**3,-(13*math.cos(v)-5*math.cos(2*v)-2*math.cos(3*v)-math.cos(4*v))) for v in a]; return R(aff.translate(aff.scale(Polygon(q),w/32,w/32,origin=(0,0)),0,-w*.08),w*.05,w*.02)
 def mac():         # the computer the results run on
     t=T.Toy('mac',800,900); O=rr(56,40,744,770,64); F=soften(rr(120,740,680,848,26),4,4); body=soften(O.union(F),0,10); scr=rr(132,112,668,520,26); W=T.gloss(.93,.93,.95)
     case(t,body,'blue',wall=24,H=50,ledge=8,ledge_h=24,pr=30)
@@ -207,3 +234,7 @@ def coin():        # every customer lives in one of these: white resin, a steel 
     b=(256,57.5); t.solid(disc(*b,11.4),T.STEEL,'p:ball',8,31,11.3); t.solid(disc(256,57.5,11.4),dict(kind='clear',rgb=[.98,.22,.01]),'p:gem',8,31,11.3)
     t.info['quiet']=['ball','gem']; t.note(c=c,r=198.5,floor=171,ball=b).save()
 OURS=("coin",'creative','strategy','sales','mac','loupe','mark','chai','timer','flame','sorter')
+def rail():        # what the layers slide along: one steel rod, screwed to the page at both ends
+    t=T.Toy('rail',1400,120); t.add(rod((52,60),(1348,60),8,17),T.STEEL,'fix')
+    for x,s in ((70,1),(1330,-1)): t.out.append(rr(x-42,18,x+42,102,26)); nylon(t,rr(x-42,18,x+42,102,26),'fix',4,30,9); t.screws((x-s*12,60),r=16,z=29); cup(t,(x+s*34,60),(x+s*56,60),17,18,'fix')
+    t.save()

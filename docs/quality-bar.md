@@ -7,8 +7,8 @@ One idea runs through it. Every ad has layers, so everything is see-through, and
 ## For every section, on every page
 1. **Look.** One light from the top left. Plastic you can see into, with real springs, screws and wires. Soft shadows, small flaws, coloured light on the page. In the dark the plastic glows.
 2. **Touch.** Everything that looks pressable is. It winds up, lets go, overshoots and settles, and no two do the same thing.
-3. **Motion.** Your scroll or your hand drives it. Nothing moves for the sake of it, nothing jumps, the page never changes height.
-4. **Speed.** Something you can touch within 700 KB on a phone. The rest arrives as you get near it.
+3. **Motion.** Your hand drives it. Nothing moves for the sake of it, nothing jumps, the page never changes height.
+4. **Speed.** Something you can touch within 700 KB on a phone, and scrolling that doesn't drop frames. Nothing runs until it is touched. The rest arrives as you get near it.
 5. **Phone.** Framed for a tall screen, not squeezed onto one. No tiny text, 44px targets, no sideways scroll at 360.
 6. **Words.** Short, casual, true. No invented numbers or quotes.
 7. **Brands.** Their real colours, their real product photos, and we say which pictures are ours.

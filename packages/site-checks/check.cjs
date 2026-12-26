@@ -34,27 +34,38 @@ const tests = {
       const bad = await p.evaluate(async (names) => {
         const { Seat, Workshop } = await import('./machines/workshop.js'), shop = Workshop.shared, bad = []; for (const s of [...shop.seats]) shop.seats.delete(s)
         for (const n of names) {
-          const c = document.createElement('canvas'), s = new Seat(n, c, false, () => {}); s.visible = s.near = true; shop.add(s); s.fit(180); for (let i = 0; i < 400 && !s.shown; i++) await new Promise((r) => setTimeout(r, 25))
+          const c = document.createElement('canvas'), s = new Seat(n, c, () => {}); s.visible = s.near = true; shop.add(s); s.fit(180); for (let i = 0; i < 400 && !s.shown; i++) await new Promise((r) => setTimeout(r, 25))
           const ink = () => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.reduce((a, v, i) => a + (i % 4 === 3 && v > 200), 0); if (!s.shown || ink() < 300) { bad.push(n + ' is empty'); shop.seats.delete(s); continue }
           s.rig.press(); for (let i = 0; i < 60; i++) s.advance(1 / 60, false); s.rig.release(); for (let i = 0; i < 300; i++) s.advance(1 / 60, false); s.dirty = true; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
           if (ink() < 300 || [s.rig.x, s.rig.y, s.rig.zoom].some((q) => !Number.isFinite(q.x) || Math.abs(q.x - q.target) > .5)) bad.push(n + ' never settles'); shop.seats.delete(s)
         } return bad }, names); must(!bad.length, bad.join(', ')); must(!errors.length, errors.join())
     }); return names.length + ' machines work'
   },
-  // the ad opens layer by layer, and starts again
+  // the ad slides apart layer by layer: the one you picked is in front of you, with its own words under it
   async layers() {
-    await run(async (p, _, errors) => { const at = () => p.evaluate(() => [document.querySelector('.xray [aria-pressed=true]').textContent, ...[...document.querySelectorAll('.look .lay')].map((l) => l.style.visibility === 'hidden' ? 0 : 1)].join()), seen = []
-      for (let i = 0; i < 4; i++) { await p.evaluate(() => document.querySelector('#look').click()); await p.waitForTimeout(3500); seen.push(await at()) }
-      must(seen.map((s) => s.split(',')[0]).join() === 'Creative,Strategy,Sales,The ad', seen.join(' | ')); must(seen[2].endsWith('1,0,0,0'), 'the last layer is covered: ' + seen[2]); must(!errors.length, errors.join()) }); return 'all the way in and out'
+    await run(async (p, _, errors) => {
+      for (const i of [1, 2, 3, 0]) {
+        await p.evaluate((i) => document.querySelectorAll('#layers .pick button')[i].click(), i); await p.waitForTimeout(1600)
+        const m = await p.evaluate((i) => { const s = document.querySelector(`.slab[data-i="${i}"]`); s.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = s.getBoundingClientRect(), told = [...document.querySelectorAll('#layers .tell > p')]
+          return { covered: [.15, .5, .85].filter((x) => document.elementFromPoint(r.left + r.width * x, r.top + r.height / 2)?.closest('.slab') !== s).length, words: told.map((t) => t.checkVisibility() ? 1 : 0).join('') } }, i)
+        must(!m.covered, `layer ${i} is covered`); must(m.words === [0, 1, 2, 3].map((k) => +(k === i)).join(''), `layer ${i} shows the wrong words: ${m.words}`)
+      } must(!errors.length, errors.join()) }); return 'every layer slides out'
   },
-  // dark stays dark on the next visit
-  async dark() { await run(async (p) => { await p.click('#lamp'); await p.reload(); await p.waitForFunction(() => document.querySelector('.m[data-live]'), null, { timeout: 40000 }); must(await p.evaluate(() => document.documentElement.dataset.theme === 'dark'), 'forgot it was dark'); await p.click('#lamp'); must(await p.evaluate(() => document.documentElement.dataset.theme === 'light'), 'stuck in the dark') }); return 'remembered' },
+  // nothing runs until you touch it, one press wakes one machine, and then it goes quiet again
+  async rest() {
+    await run(async (p, _, e) => { await p.waitForTimeout(2500); const shop = () => p.evaluate(async () => { const { Workshop } = await import('./machines/workshop.js'); return { live: document.querySelectorAll('.m canvas').length, busy: !!Workshop.shared.raf } })
+      let s = await shop(); must(!s.live && !s.busy, 'something runs before anyone touched it'); await press(p); s = await shop(); must(s.live === 1, s.live + ' machines woke up'); await p.waitForTimeout(12000); must(!(await shop()).busy, 'it never goes quiet'); must(!e.length, e.join()) }); return 'quiet, awake, quiet'
+  },
+  // dark stays dark on the next visit, and the switch never moves the page
+  async dark() { await run(async (p) => { const is = (t) => p.waitForFunction((t) => document.documentElement.dataset.theme === t, t, { timeout: 5000 }), at = () => p.evaluate(() => [scrollY, document.documentElement.scrollHeight].join())
+    await p.evaluate(() => scrollTo({ top: 4000, behavior: 'instant' })); await p.waitForTimeout(1200); const a = await at(), l = await (await p.$('#lamp')).boundingBox(); await p.mouse.click(l.x + 12, l.y + 12); await is('dark'); await p.waitForTimeout(900); const b = await at(); must(a === b, `the switch moved the page: ${a} to ${b}`)
+    await p.reload(); await is('dark'); await p.click('#lamp'); await is('light') }); return 'remembered' },
   // bad days: no WebGL, less motion asked for, the graphics card taken away
-  async noWebGL() { await run(async (p, _, e) => { await p.waitForTimeout(800); must(await p.evaluate(() => !document.querySelector('.m[data-live]') && [...document.querySelectorAll('.look .m img')].every((i) => getComputedStyle(i).opacity === '1')), 'no stills'); must(!e.length, e.join()) }, { args: ['--disable-gpu', '--disable-webgl', '--disable-3d-apis'], live: false }); return 'shows the stills' },
-  async lessMotion() { await run(async (p, _, e) => { const t = () => p.evaluate(() => document.querySelector('.glass').style.transform); await p.waitForTimeout(1500); const a = await t(); await p.waitForTimeout(900); must(a === await t(), 'the magnifying glass still moves'); must(!e.length, e.join()) }, { phone: true, context: { reducedMotion: 'reduce' } }); return 'stands still' },
-  async lostCard() { await run(async (p, _, e) => {
+  async noWebGL() { await run(async (p, _, e) => { await p.waitForTimeout(800); await p.click('.ad .m'); await p.waitForTimeout(600); must(await p.evaluate(() => { const m = document.querySelector('.ad .m'); return !m.hasAttribute('data-live') && [...m.querySelectorAll('img')].some((i) => i.complete && i.naturalWidth && i.checkVisibility({ opacityProperty: true })) }), 'no picture'); must(!e.length, e.join()) }, { args: ['--disable-gpu', '--disable-webgl', '--disable-3d-apis'] }); return 'shows the pictures' },
+  async lessMotion() { await run(async (p, _, e) => { await p.waitForTimeout(1200); await p.evaluate(() => document.querySelectorAll('#layers .pick button')[2].click()); await p.waitForTimeout(150); const t = () => p.evaluate(() => [...document.querySelectorAll('.slab')].map((s) => s.getBoundingClientRect().left | 0).join()), a = await t(); await p.waitForTimeout(700); must(a === await t(), 'the layers still slide'); must(!e.length, e.join()) }, { phone: true, context: { reducedMotion: 'reduce' } }); return 'stands still' },
+  async lostCard() { await run(async (p, _, e) => { await press(p)
     const n = await p.evaluate(async () => { const { Workshop } = await import('./machines/workshop.js'), x = Workshop.shared.gl.getExtension('WEBGL_lose_context'); x.loseContext(); await new Promise((r) => setTimeout(r, 300)); const n = document.querySelectorAll('.m[data-live]').length; x.restoreContext(); return n }); must(n === 0, n + ' machines did not fall back to their picture')
-    await p.waitForFunction(() => document.querySelector('.m[data-live]'), null, { timeout: 30000 }); must(!e.length, e.join()) }); return 'falls back, then recovers' },
+    await p.waitForTimeout(500); await press(p); must(!e.length, e.join()) }); return 'falls back, then recovers' },
   // a thumb flicking down the page: nothing blanks, pops in or changes the page's height
   async scroll() {
     let said; await run(async (p, _, errors) => {
@@ -66,10 +77,11 @@ const tests = {
     }, { phone: true }); return said
   },
 }
-// how much has to arrive before the first machine is alive and the words are in their own letters
+// one press on the ad at the top, and wait until it is alive
+const press = async (p) => { await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.click('.ad .m', { delay: 120 }); await p.waitForSelector('.ad .m[data-live]', { state: 'attached', timeout: 30000 }) }
+// how much has to arrive before the first machine is alive and the words are in their own letters. The press comes as early as it can
 async function weight(phone) {
-  let n; await run(async (p, seen) => { n = await (await p.waitForFunction(() => window.first, null, { timeout: 20000 })).jsonValue(); n = seen.filter(([u]) => n.includes(u.slice(1) || 'index.html')).reduce((a, x) => a + x[1], 0) },
-    { phone, init: `const go=()=>{if(document.querySelector('.look [data-m=creative][data-live]')&&document.fonts.status==='loaded'){window.first=['index.html',...performance.getEntriesByType('resource').filter(e=>e.name.startsWith(location.origin)&&e.responseEnd).map(e=>e.name.replace(location.origin+'/',''))]}else setTimeout(go,30)};go()` })
+  let n; await run(async (p, seen) => { await p.waitForFunction(() => document.fonts.status === 'loaded'); await press(p); n = seen.reduce((a, x) => a + x[1], 0) }, { phone })
   const max = phone ? BUDGET.phone : BUDGET.laptop; must(n > 100 * KB, 'measured nothing'); must(n < max, `${n >> 10} KB before the first machine runs, the most is ${max >> 10}`); return `alive after ${n >> 10} KB`
 }
 // every page: no sideways scroll, no tiny text, no tiny buttons, nothing missing
@@ -79,9 +91,10 @@ async function pages(context, phone) {
     for (const v of views) {
       await p.evaluate((v) => { location.hash = v }, v); await p.waitForTimeout(350)
       const h = await p.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < h; y += 2500) { await p.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y); await p.waitForTimeout(40) }
-      const r = await p.evaluate(() => { const on = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden' }, name = (e) => (e.className || e.id || e.textContent).toString().trim().slice(0, 24)
+      const r = await p.evaluate(() => { const on = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden' }, reach = (e) => { e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return [-11.5, 0, 11.5].every((d) => e.contains(document.elementFromPoint(x, y + d))) }, // what a thumb really hits
+          name = (e) => (e.className || e.id || e.textContent).toString().trim().slice(0, 24)
         scrollTo({ left: 400, top: scrollY, behavior: 'instant' }); const wide = scrollX; scrollTo({ left: 0, top: scrollY, behavior: 'instant' })
-        return { wide, dead: [...document.querySelectorAll('a[href^="#"]')].filter((a) => a.hash && !document.querySelector(a.hash) && !document.querySelector(`[data-view="${a.hash.slice(1)}"]`)).map(name), small: [...document.querySelectorAll('p,a,span,h3,b,small,label,button')].filter((e) => on(e) && !e.closest('[aria-hidden],.post') && !e.childElementCount && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 13).map(name), tiny: [...document.querySelectorAll('a,button,input')].filter((e) => on(e) && !e.closest('p') && e.getBoundingClientRect().height < 23.5).map(name) } })
+        return { wide, dead: [...document.querySelectorAll('a[href^="#"]')].filter((a) => a.hash && !document.querySelector(a.hash) && !document.querySelector(`[data-view="${a.hash.slice(1)}"]`)).map(name), small: [...document.querySelectorAll('p,a,span,h3,b,small,label,button')].filter((e) => on(e) && !e.closest('[aria-hidden],.post') && !e.childElementCount && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 13).map(name), tiny: [...document.querySelectorAll('a,button,input')].filter((e) => on(e) && !e.closest('p') && e.getBoundingClientRect().height < 23.5 && !reach(e)).map(name) } })
       must(r.wide <= 0, `${v} scrolls sideways by ${r.wide} px`); must(!r.dead.length, `${v} has dead links: ${r.dead}`); must(!r.small.length, `${v} has tiny text: ${r.small}`); must(!r.tiny.length, `${v} has tiny buttons: ${r.tiny}`)
     } must(!errors.length, errors.join('; '))
   }, { phone, context }); return count + ' pages fit'

@@ -1,39 +1,47 @@
 // Starts everything. Pages are .view elements switched by the address hash; every machine is a .m element (machine.js).
-import { play, rest, seatOf, shop, wire } from './machine.js'
+import { play, relight, seat } from './machine.js'
 import { Sound } from './sound.js'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)')
 const press = (list, on) => list.forEach((b) => b.setAttribute('aria-pressed', b === on))
 const show = (list, on) => list.forEach((e) => { e.hidden = e !== on })
-/** calls f(true/false) when an element comes and goes */
-const watch = (el, f, margin = '0px') => el && new IntersectionObserver(([e]) => f(e.isIntersecting), { rootMargin: margin }).observe(el)
+/** a picture that waits in data-src until it is needed */
+const fetchPic = (i) => { if (i?.dataset.src) { i.src = i.dataset.src; i.removeAttribute('data-src') } return i }
+/** a row of choices: f(index, was) runs when another one is picked */
+const choice = (list, f) => { let at = 0; const go = (i) => { if (i === at) return; const was = at; at = i; press(list, list[i]); f(i, was) }; list.forEach((b, i) => b.addEventListener('click', () => go(i))); return { go, next: () => go((at + 1) % list.length) } }
 
 // ---- light and dark, sound
-const lamp = $('#lamp'), dark = (on, now) => { root.dataset.theme = on ? 'dark' : 'light'; lamp.setAttribute('aria-pressed', on); $('meta[name=theme-color]').content = on ? '#131216' : '#faf9fb'; shop.setDark(on, now) }
-dark(root.dataset.theme === 'dark', true)
-lamp.addEventListener('click', () => { const on = root.dataset.theme !== 'dark'; dark(on, calm.matches); try { localStorage.setItem('crafeed-lamp', on ? 'dark' : 'light') } catch {} })
-const sound = new Sound(), snd = $('#snd'); sound.subs.push((on) => snd.setAttribute('aria-pressed', on)); sound.emit(); sound.wire(); snd.addEventListener('click', () => sound.set(!sound.on))
-
-$$('.m').forEach(wire)
+const lamp = $('#lamp'), bulb = $('.m', lamp), label = (on) => { lamp.setAttribute('aria-pressed', on); $('meta[name=theme-color]').content = on ? '#141317' : '#faf9fb' }
+label(root.dataset.theme === 'dark')
+const inView = (e) => { const r = e.getBoundingClientRect(); return r.width && r.bottom > -200 && r.top < innerHeight + 200 }
+lamp.addEventListener('click', async () => {
+  const on = root.dataset.theme !== 'dark', soon = $$(`.m img.${on ? 'dusk' : 'day'}`).filter((i) => inView(i.closest('.m')))
+  // the other set of pictures is fetched and unpacked first, so nothing blinks. Half a second is as long as anybody waits
+  await Promise.race([Promise.all(soon.map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}) })), new Promise((r) => setTimeout(r, 500))])
+  root.classList.add('turning'); root.dataset.theme = on ? 'dark' : 'light'; label(on); relight(bulb); seat(bulb).then((s) => { if (s) s.rig.lit = !on }); setTimeout(() => root.classList.remove('turning'), 420)
+  try { localStorage.setItem('crafeed-lamp', on ? 'dark' : 'light') } catch {}
+})
+const sound = new Sound(), snd = $('#snd'); let told = false
+sound.subs.push((on) => { snd.setAttribute('aria-pressed', on); if (told) seat($('.m', snd)).then((s) => { if (s) { s.rig.loud = on; s.dirty = true } }) }); sound.emit(); told = true; sound.wire(); snd.addEventListener('click', () => sound.set(!sound.on))
 
 // ---- pages
-const views = $$('.view'), burger = $('#burger'), nav = $('#nav'), menu = (on) => { root.classList.toggle('menu', on); burger.setAttribute('aria-expanded', on) }
+const views = $$('.view'), burger = $('#burger'), menu = (on) => { root.classList.toggle('menu', on); burger.setAttribute('aria-expanded', on) }
 history.scrollRestoration = 'manual'
-const OLD = { story: 'how', results: 'work' }, seat = {} // where you were on each page, for the back button
-let here = 'home', back = false
+const OLD = { story: 'how', results: 'work', look: 'layers', stack: 'layers' }, place = {} // where you were on each page, for the back button
+let here = 'home', back = false, fresh = false
 function go(first) {
   let id = decodeURIComponent(location.hash.slice(1)) || 'home'; id = OLD[id] ?? id; const view = views.find((v) => v.dataset.view === id), mark = !view && document.getElementById(id), page = view ?? mark?.closest('.view')
   menu(false); if (!view && !mark) return
   if (page && page.dataset.view !== here) { show(views, page); here = page.dataset.view; if (!first) page.classList.add('in') }
   document.title = here === 'home' ? 'Crafeed' : `${page?.dataset.title ?? $(`[data-view="${here}"]`).dataset.title} | Crafeed`
   $$('#nav a').forEach((a) => { const on = a.hash === '#' + here || (a.hash === '#work' && $(`[data-view="${here}"] .tale`)); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') })
-  if (view) scrollTo({ top: back ? seat[id] ?? 0 : 0, behavior: 'instant' }); else if (!first || id !== 'contact') mark.scrollIntoView({ behavior: first || calm.matches ? 'instant' : 'smooth' })
+  if (view) scrollTo({ top: back ? place[id] ?? 0 : 0, behavior: 'instant' }); else if (!first || id !== 'contact') mark.scrollIntoView({ behavior: first || calm.matches ? 'instant' : 'smooth' })
   if (view && !first) $('#main').focus({ preventScroll: true })
-  back = false; shop.wake()
+  back = false
 }
-addEventListener('popstate', () => { back = !fresh; fresh = false }); let fresh = false
+addEventListener('popstate', () => { back = !fresh; fresh = false })
 addEventListener('click', (e) => {
   const a = e.target.closest?.('a[href^="#"]'); if (!a) { if (root.classList.contains('menu') && !e.target.closest('header')) menu(false); return }
-  seat[here] = scrollY; fresh = true
+  place[here] = scrollY; fresh = true
   if (a.dataset.pick) { const r = document.getElementById(a.dataset.pick); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) }
   if (a.dataset.to) { const t = a.dataset.to; setTimeout(() => document.getElementById(t)?.scrollIntoView({ behavior: 'instant' }), 60) }
   if (a.hash === location.hash) { e.preventDefault(); fresh = false; go() }
@@ -41,52 +49,57 @@ addEventListener('click', (e) => {
 addEventListener('hashchange', () => go()); burger.addEventListener('click', () => menu(!root.classList.contains('menu'))); addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false) })
 go(true)
 
-// ---- the ad you can look inside. One radius per layer: 0 is whole, small is the glass, huge is gone
-{ const look = $('#look'), lays = $$('.lay', look).sort((a, b) => a.dataset.l - b.dataset.l), glass = $('.glass', look), [cx, cy, cr] = look.dataset.c.split(',').map(Number), dial = $$('.xray .dial button'), tell = $('#tell'), TEXT = $$('.tells p').map((p) => p.textContent)
-  let depth = 0, W = 0, H = 0, G = 0, raf = 0, last = 0, t = 0, on = false, mine = false, till = 0, p = [.62, .5], q = [.62, .5], v = [0, 0], radius = lays.map(() => 0), speed = lays.map(() => 0)
-  const lens = () => G * cr * .985, goal = (i) => i < depth ? Math.hypot(W, H) * 1.1 : i === depth && depth < 3 ? lens() : 0
-  const draw = () => {
-    const x = p[0] * W, y = p[1] * H; glass.style.transform = `translate3d(${(x - G * cx).toFixed(2)}px,${(y - G * cy).toFixed(2)}px,0)`
-    lays.forEach((l, i) => { const r = radius[i], gone = r > Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 60, under = i > 0 && radius[i - 1] < 1; l.style.visibility = gone || under ? 'hidden' : ''; if (l.firstElementChild.matches('.m')) rest(l.firstElementChild, gone || under); if (i) { const all = Math.hypot(W, H), open = Math.min(1, Math.max(0, (radius[i - 1] - G * .4) / (all * .8 - G * .4))); l.style.clipPath = open < 1 ? `inset(${(1.2 - open * 26).toFixed(2)}% round ${(8 + open * 8).toFixed(1)}%)` : '' } l.style.setProperty('--x', x.toFixed(1) + 'px'); l.style.setProperty('--y', y.toFixed(1) + 'px'); l.style.setProperty('--r', r.toFixed(1) + 'px') })
-  }
-  const tick = (now) => {
-    raf = 0; if (!on) { last = 0; return } const dt = last ? Math.min((now - last) / 1000, .04) : 0; last = now; t += dt
-    if (!mine && !calm.matches) q = [.56 + .25 * Math.sin(t * .47), .47 + .27 * Math.sin(t * .31 + .6)] // nobody is holding it, so it looks around by itself
-    const k = mine ? 150 : 14, c = mine ? 21 : 7; let busy = !mine && !calm.matches
-    for (let n = 0; n < 4; n++) { const h = dt / 4; for (const i of [0, 1]) { v[i] += ((q[i] - p[i]) * k - v[i] * c) * h; p[i] += v[i] * h } lays.forEach((_, i) => { const g = goal(i); speed[i] += ((g - radius[i]) * 60 - speed[i] * 15.5) * h; radius[i] = Math.max(0, radius[i] + speed[i] * h) }) }
-    if (calm.matches) { p = [...q]; radius = lays.map((_, i) => goal(i)) }
-    if (Math.abs(v[0]) + Math.abs(v[1]) > .0006 || radius.some((r, i) => Math.abs(r - goal(i)) > .3)) busy = true
-    draw(); if (busy) run(); else last = 0
-  }
-  const run = () => { raf ||= requestAnimationFrame(tick) }
-  const deeper = (d) => { if (d === depth) return; depth = d; press(dial, dial[d]); tell.textContent = TEXT[d]; look.dataset.d = d; if (d) setTimeout(() => play(lays[d].firstElementChild), 260); run() }
-  const point = (e) => { const r = look.getBoundingClientRect(); q = [Math.min(1.02, Math.max(-.02, (e.clientX - r.left) / r.width)), Math.min(1.02, Math.max(-.02, (e.clientY - r.top) / r.height))]; mine = true; clearTimeout(till); run() }
-  const letgo = () => { clearTimeout(till); till = setTimeout(() => { mine = false; t = 0; run() }, 1600) }
-  look.addEventListener('pointermove', point, { passive: true }); look.addEventListener('pointerdown', point); look.addEventListener('pointerleave', letgo); look.addEventListener('pointercancel', letgo)
-  look.addEventListener('click', () => deeper((depth + 1) % 4)); dial.forEach((b, i) => b.addEventListener('click', () => deeper(i)))
-  new ResizeObserver(() => { W = look.clientWidth; H = look.clientHeight; G = glass.offsetWidth; if (!last) radius = lays.map((_, i) => goal(i)); draw(); run() }).observe(look); watch(look, (is) => { on = is; if (is) run() }, '40px') }
+// ---- the layers. Four real parts on two steel rods: the ones in front slide left until you can see the one you asked for
+{ const rack = $('#rack'), slabs = $$('.slab', rack).sort((a, b) => a.dataset.i - b.dataset.i), told = $$('#layers .tell > p'), small = matchMedia('(max-width: 700px)')
+  let at = 0
+  const put = () => { const w = small.matches ? .66 : .35, n = slabs.length - 1, gap = small.matches ? .05 : .035
+    slabs.forEach((s, i) => { const x = !at ? i * (1 - w) / n : small.matches ? (i < at ? (i - at + 1) * .1 - w * .84 : .17 + (i - at) * .1) : i < at ? i * (1 - 2 * w - gap) / 2 : (at - 1) * (1 - 2 * w - gap) / 2 + w + gap + (i - at) * (1 - 2 * w - gap) / 2; s.style.setProperty('--x', `${(x / w * 100).toFixed(2)}%`) }) }
+  const c = choice($$('#layers .pick button'), (i) => { at = i; rack.dataset.at = i; show(told, told[i]); put(); setTimeout(() => play($('.m', slabs[i])), calm.matches ? 0 : 420) })
+  slabs.forEach((s, i) => s.addEventListener('click', () => c.go(i))); small.addEventListener('change', put); put() }
 
-// ---- the stack opens as you scroll past it
-{ const box = $('#stack'), items = $$('.tells li'), sheets = $$('.sheet', box); let on = false, raf = 0, was = -1
-  const put = () => { raf = 0; if (!on) return; const r = box.getBoundingClientRect(), s = calm.matches ? 1 : Math.min(1, Math.max(0, (innerHeight * .92 - r.top) / (innerHeight * .62))), e = s * s * (3 - 2 * s); if (Math.abs(e - was) > .002) { was = e; box.style.setProperty('--s', e.toFixed(3)) } }
-  const ask = () => { if (on) raf ||= requestAnimationFrame(put) }; addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); watch(box, (is) => { on = is; ask() }, '120px')
-  const lift = (k) => { box.toggleAttribute('data-lift', k !== null); sheets.forEach((s) => s.classList.toggle('up', s.style.getPropertyValue('--i') === k)); items.forEach((l) => l.classList.toggle('up', l.dataset.k === k)) }
-  for (const l of items) { l.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { lift(l.dataset.k); const m = sheets.find((s) => s.style.getPropertyValue('--i') === l.dataset.k)?.querySelector('.m'); if (m) play(m) } }); l.addEventListener('pointerleave', () => lift(null)) } }
-
-// ---- balls, services, computer, founders, filters
-{ const el = $('#sort .m'), s = seatOf(el); let started = false; watch(el, (is) => { if (is && !started && s) { started = true; s.rig.pour(calm.matches ? 0 : 22) } }, '-20% 0px') }
-{ const b = $$('.tool'), p = $$('.dos p'); b.forEach((x, i) => x.addEventListener('click', () => { press(b, x); show(p, p[i]); b.forEach((y) => { const s = seatOf($('.m', y)); if (s) { s.rig.on = y === x; s.dirty = true } }); shop.wake() })) }
-{ const mac = $('.mac'), slides = $$('.slide'), tales = $$('.story [data-case]'), b = $$('.disks button'); let n = 0
-  const load = (i) => { if (i === n) return; n = i; press(b, b[i]); mac.classList.add('swap'); setTimeout(() => { show(slides, slides[i]); show(tales, tales[i]); mac.classList.remove('swap') }, calm.matches ? 0 : 190) }
-  $('.m', mac).addEventListener('click', () => load((n + 1) % slides.length)); b.forEach((x, i) => x.addEventListener('click', () => { if (i !== n) play($('.m', mac)); load(i) })) }
-{ const b = $$('.faces button'), q = $$('.talk>div'); b.forEach((x, i) => x.addEventListener('click', () => { press(b, x); show(q, q[i]) })) }
-{ const b = $$('.chips button'), li = $$('.grid li'), named = b.slice(1, -1).map((x) => x.dataset.brand); b.forEach((x, i) => x.addEventListener('click', () => { press(b, x); li.forEach((l) => { l.hidden = i && (i === b.length - 1 ? named.includes(l.dataset.of) : l.dataset.of !== x.dataset.brand) }) })) }
-for (const b of $$('.bet button')) b.addEventListener('click', () => { const t = b.closest('.bet'), ok = b.dataset.v === t.dataset.right, c = $('.call', t); press($$('button', t), b); t.classList.toggle('fed', b.dataset.v === 'feed'); t.classList.toggle('fixed', b.dataset.v === 'fix'); c.textContent = ok ? c.dataset.yes : c.dataset.no })
+// ---- choices with an answer under them
+{ const p = $$('#do .tell > p'); choice($$('.tool'), (i) => show(p, p[i])) }
+{ const mac = $('.mac'), slides = $$('.slide'), tales = $$('.story .tell > div')
+  const c = choice($$('.story .pick button'), (i) => { fetchPic($('img', slides[i])); mac.classList.add('swap'); setTimeout(() => { show(slides, slides[i]); show(tales, tales[i]); mac.classList.remove('swap') }, calm.matches ? 0 : 170) })
+  $('.m', mac).addEventListener('click', c.next); $$('.story .pick button').forEach((b) => b.addEventListener('click', () => play($('.m', mac)))) }
+{ const q = $$('.talk > div'); choice($$('.founders .pick button'), (i) => show(q, q[i])) }
+{ const b = $$('.ads .pick button'), li = $$('.ads .grid li'), named = b.slice(1, -1).map((x) => x.dataset.brand); choice(b, (i) => li.forEach((l) => { l.hidden = i > 0 && (i === b.length - 1 ? named.includes(l.dataset.of) : l.dataset.of !== b[i].dataset.brand) })) }
+for (const r of $$('.reel')) { const im = $$('img', r); let n = 0; new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); fetchPic(im[1]).loading = 'eager' } }, { rootMargin: '250% 0px' }).observe(r); r.addEventListener('click', () => { const was = im[n]; n = (n + 1) % im.length; fetchPic(im[n]); fetchPic(im[(n + 1) % im.length]); im.forEach((i) => { i.classList.toggle('off', i === was); i.classList.toggle('on', i === im[n]) }) }) }
+{ const b = $$('.bet'), call = $('.call'); for (const x of b) x.addEventListener('click', () => { press(b, x); call.innerHTML = x.dataset.call }) }
 for (const d of $$('.ask details')) d.addEventListener('toggle', () => { if (d.open) for (const o of $$('details', d.parentNode)) if (o !== d) o.open = false })
+
+// ---- the table. Drag one, throw it, and it slides into the others. It only runs while something is sliding
+{ const table = $('#table'), T = $$('.spot > .m', table).map((el) => ({ el, x: 0, y: 0, vx: 0, vy: 0, home: false })); let raf = 0, last = 0, hold = null
+  const measure = () => { const W = table.clientWidth, H = table.clientHeight; for (const t of T) { const s = t.el.parentNode; t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; t.l = s.offsetLeft + t.el.offsetLeft; t.t = s.offsetTop + t.el.offsetTop; t.lo = [-t.l, -t.t]; t.hi = [W - t.l - t.w, H - t.t - t.h] } }
+  const paint = (t) => { t.el.style.transform = t.x || t.y ? `translate3d(${t.x.toFixed(1)}px,${t.y.toFixed(1)}px,0)` : '' }
+  const step = (h) => {
+    let busy = !!hold
+    for (const t of T) { if (t === hold) continue
+      if (t.home) { t.vx += (-t.x * 90 - t.vx * 15) * h; t.vy += (-t.y * 90 - t.vy * 15) * h } else { const f = Math.exp(-3.2 * h); t.vx *= f; t.vy *= f }
+      if (Math.hypot(t.vx, t.vy) < 5 && (!t.home || Math.hypot(t.x, t.y) < .5)) { t.vx = t.vy = 0; if (t.home) t.x = t.y = 0; t.home = false; continue }
+      busy = true; t.x += t.vx * h; t.y += t.vy * h; if (t.home) continue
+      if (t.x < t.lo[0]) { t.x = t.lo[0]; t.vx *= -.55 } if (t.x > t.hi[0]) { t.x = t.hi[0]; t.vx *= -.55 } if (t.y < t.lo[1]) { t.y = t.lo[1]; t.vy *= -.55 } if (t.y > t.hi[1]) { t.y = t.hi[1]; t.vy *= -.55 } }
+    for (const a of T) if (a === hold || a.vx || a.vy) for (const b of T) { if (a === b || a.home || b.home) continue
+      const dx = b.l + b.x + b.w / 2 - a.l - a.x - a.w / 2, dy = b.t + b.y + b.h / 2 - a.t - a.y - a.h / 2, ox = (a.w + b.w) / 2 * .94 - Math.abs(dx), oy = (a.h + b.h) / 2 * .9 - Math.abs(dy); if (ox <= 0 || oy <= 0) continue
+      const k = ox < oy ? 'x' : 'y', v = 'v' + k, n = Math.sign(k === 'x' ? dx : dy) || 1, o = Math.min(ox, oy), i = k === 'x' ? 0 : 1; b[k] = Math.min(b.hi[i], Math.max(b.lo[i], b[k] + n * o * (a === hold ? 1 : .5))); if (a !== hold) a[k] -= n * o * .5
+      const rel = (a[v] - b[v]) * n; if (rel > 0) { const j = rel * .8; b[v] += n * j; if (a !== hold) a[v] -= n * j } }
+    return busy
+  }
+  const tick = (now) => { raf = 0; const dt = Math.min((now - last) / 1000, .034) || .016; last = now; const busy = step(dt / 2) | step(dt / 2); T.forEach(paint); if (busy) raf = requestAnimationFrame(tick) }, run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick) } }
+  for (const t of T) { let sx = 0, sy = 0, id = -1, moved = false, lx = 0, ly = 0, lt = 0
+    t.el.addEventListener('pointerdown', (e) => { if (e.button) return; sx = e.clientX - t.x; sy = e.clientY - t.y; lx = e.clientX; ly = e.clientY; lt = e.timeStamp; id = e.pointerId; moved = false })
+    t.el.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const nx = e.clientX - sx, ny = e.clientY - sy
+      if (!moved) { if (Math.hypot(e.clientX - lx, e.clientY - ly) < 6) return; moved = true; measure(); hold = t; t.home = false; t.el.setPointerCapture(id); t.el.classList.add('held') }
+      const dt = Math.max(8, e.timeStamp - lt) / 1000; t.vx = t.vx * .4 + (e.clientX - lx) / dt * .6; t.vy = t.vy * .4 + (e.clientY - ly) / dt * .6; lx = e.clientX; ly = e.clientY; lt = e.timeStamp; t.x = Math.min(t.hi[0], Math.max(t.lo[0], nx)); t.y = Math.min(t.hi[1], Math.max(t.lo[1], ny)); run() })
+    const drop = (e) => { if (e.pointerId !== id) return; id = -1; if (hold !== t) return; hold = null; t.el.classList.remove('held'); if (e.timeStamp - lt > 90 || calm.matches) t.vx = t.vy = 0; const s = Math.hypot(t.vx, t.vy); if (s > 2600) { t.vx *= 2600 / s; t.vy *= 2600 / s } run() }
+    t.el.addEventListener('pointerup', drop); t.el.addEventListener('pointercancel', drop); t.el.addEventListener('dragstart', (e) => e.preventDefault())
+    t.el.addEventListener('keydown', (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); measure(); t.home = false; t.vx = d[0] * 620; t.vy = d[1] * 620; run() }) }
+  $('#tidy').addEventListener('click', () => { for (const t of T) { t.home = true; if (calm.matches) t.x = t.y = 0 } run() })
+  addEventListener('resize', () => { for (const t of T) { t.x = t.y = t.vx = t.vy = 0; paint(t) } }) }
 
 // ---- the note at the bottom
 { const form = $('#form'), msg = $('#msg'), roast = $('#k-audit')
-  const pick = () => { const k = roast.checked ? 'roast' : 'chai'; form.dataset.kind = k; for (const e of $$('[data-chai]', form)) e.textContent = e.dataset[k]; for (const e of $$('[data-for]', form)) e.hidden = e.dataset.for !== $('input[name=kind]:checked', form).id; shop.wake() }
+  const pick = () => { const k = roast.checked ? 'roast' : 'chai'; form.dataset.kind = k; for (const e of $$('[data-chai]', form)) e.textContent = e.dataset[k]; for (const e of $$('[data-for]', form)) e.hidden = e.dataset.for !== $('input[name=kind]:checked', form).id }
   form.addEventListener('change', (e) => { if (e.target.name === 'kind') { pick(); requestAnimationFrame(() => play($('[data-for]:not([hidden]) .m', form))) } }); pick()
   const grow = (i) => { i.size = Math.max(4, (i.value || i.placeholder).length) }; for (const i of $$('.mad input', form)) { grow(i); i.addEventListener('input', () => { grow(i); i.classList.remove('bad') }) }
   form.addEventListener('submit', (e) => {
