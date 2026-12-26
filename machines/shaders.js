@@ -43,6 +43,7 @@ vec3 night(vec3 c) {
   // a lamp sits under every piece of plastic: it comes up under your pointer and flares when you press. Metal and white parts stay as they are.
   float gel = smoothstep(0.22, 0.6, sat), lum = dot(c, vec3(0.3, 0.6, 0.1));
   c = mix(c, c * mix(1.0, 0.86 + 0.34 * smoothstep(0.08, 0.35, c.g - c.b) * smoothstep(0.0, 0.2, c.r - c.g), uDark), gel);   // gold and orange would go brown, so they keep their light
+  c = mix(c, c * 1.28 + 0.02 * smoothstep(0.1, 0.5, c), uDark * gel * smoothstep(0.12, 0.4, max(c.r - max(c.g, c.b) * 2.0, c.b - max(c.r * 1.5, c.g * 1.2))));   // red and blue sink on a dark page, so they get a little more
   c += gel * uLit * (c * mix(0.10, 0.24, uDark) + c * c * mix(0.08, 0.18, uDark) + lum * mix(0.0, 0.05, uDark)) * (1.0 - 0.45 * uDark * smoothstep(0.45, 0.95, max(c.r, max(c.g, c.b))));
   return c;
 }`
@@ -82,6 +83,7 @@ void main() {
   if (uDark > 0.0) {
     r = min(r, vec3(1.0)); n = min(n, vec3(1.0));
     vec3 g = ((r - m) * 1.15 + (n - min(n.r, min(n.g, n.b))) * 0.95) * (0.62 + 0.68 * uLit);
+    g *= 1.0 + 0.7 * smoothstep(0.02, 0.2, max(g.r - max(g.g, g.b) * 2.0, g.b - max(g.r * 1.5, g.g * 1.2)));   // so does the light they throw
     if (uLit > 0.01) { vec3 far = min(pow(textureLod(uShadow, at, 5.0).rgb * 1.04, vec3(w * e5.x * e5.y * e5.z * e5.w)), vec3(1.0)); g += (far - min(far.r, min(far.g, far.b))) * 0.45 * uLit; }
     float b = clamp(max(g.r, max(g.g, g.b)) + (hash(gl_FragCoord.xy + 3.0) - 0.5) / 255.0, 0.0, 1.0);
     o = mix(o, vec4(min(g, vec3(b)), b), uDark);
