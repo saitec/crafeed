@@ -3,7 +3,7 @@ After merins-corner's pack.py, for cells of any shape."""
 import sys, os, json, glob, cv2, numpy as np
 from scipy import ndimage as nd
 from PIL import Image
-from dress import dress
+from dress import dress, FLOORC
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=HERE+'/../../apps/web/site/machines'; os.makedirs(OUT,exist_ok=True); LIST=OUT+'/sheets.json'
 W=np.array([.956,.947,.965],np.float32); PAGE=np.array([250,249,251])/255
 srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,1)**(1/2.4)-.055)
@@ -27,6 +27,18 @@ def ground(m,W_,H_,x0,y0,x1,y1):
     w,h=x1-x0,y1-y0; c=np.zeros((h,w),np.float32); q=cv2.resize(m.astype(np.float32),(W_,H_),interpolation=cv2.INTER_AREA); a,b,cc,d=max(0,x0),max(0,y0),min(W_,x1),min(H_,y1); c[b-y0:d-y0,a-x0:cc-x0]=q[b:d,a:cc]; o=np.ones_like(c)
     for dx,dy,sg,k in ((4,5,4,.12),(20,27,20,.13)): o*=1-k*cv2.GaussianBlur(cv2.warpAffine(c,np.float32([[1,0,dx],[0,1,dy]]),(w,h)),(0,0),sg)
     return cv2.resize(o,(w//2,h//2),interpolation=cv2.INTER_AREA)[...,None]**np.array([1.04,1.02,.92],np.float32)
+def glow(s,cases,x0,y0,x1,y1):
+    """light that went through the plastic lands on the table right beside it: a bright rim of its own colour, low and to the right"""
+    from PIL import ImageDraw
+    w,h=x1-x0,y1-y0
+    for c in cases:
+        F=FLOORC.get(c['tone']) if isinstance(c['tone'],str) else np.clip(np.array(c['tone'])**.45,.02,.95)
+        if F is None: F=(.86,.88,.90) if c['tone'] in ('clear','glass') else (.62,.63,.66)
+        F=np.array(F,np.float32); F=F+(1-F)*.16; im=Image.new('L',(w,h),0); d=ImageDraw.Draw(im)
+        for i,q in enumerate(c['poly']): d.polygon([(x-x0,y-y0) for x,y in q],fill=0 if i else 255)
+        m=np.asarray(im,np.float32)/255; mv=lambda dx,dy,g: cv2.GaussianBlur(cv2.warpAffine(m,np.float32([[1,0,dx],[0,1,dy]]),(w,h)),(0,0),g); a=np.clip(.80*mv(8,11,3.2)+.20*mv(17,22,8),0,1); Y,X=np.mgrid[0:h,0:w]
+        a=a*(.80+.20*np.sin(X/27+1.3*np.sin(Y/33)))*c.get('floor',1)**.3; a=cv2.resize(a.astype(np.float32),s.shape[1::-1],interpolation=cv2.INTER_AREA)[...,None]*.78; s=s*(1-a)+srgb(F)*a
+    return s
 def inner(c,m,K):
     """the top left wall shades the floor of the case"""
     w=cv2.warpAffine(m.astype(np.float32),np.float32([[1,0,11*K],[0,1,14*K]]),m.shape[::-1]); w=cv2.GaussianBlur(w,(0,0),8*K); e=np.clip((cv2.distanceTransform((m>.5).astype(np.uint8),cv2.DIST_L2,5)/K-9)/9,0,1); return c*(1-.30*(1-w)*e)[...,None]**np.array([.8,1.15,1.05],np.float32)
@@ -43,13 +55,14 @@ def pack(t):
     sh={}
     for n in ['']+solo:
         x0,y0,x1,y1=S['cast'][n] if n else (-64,-64,w+64,h+64); s=raw(d+f'/l_shadow{"_"+n if n else ""}.png'); s=cv2.GaussianBlur(srgb(np.clip(s/paper_of(s),0,1)),(0,0),.7); q=s.min(-1,keepdims=True); s=s**(1-.60*(1-(s.max(-1,keepdims=True)-q)/np.maximum(1-q,.02))); far=cv2.GaussianBlur(cv2.warpAffine(s,np.float32([[1,0,11],[0,1,15]]),s.shape[1::-1],borderValue=(1,1,1)),(0,0),11); g=far.mean(-1,keepdims=True)*.72+far*.28; s=np.clip(s,0,1)**.92*g**.22; M=[mask(d+f'/m_p_{n}.png')] if n else [bm]+[mask(d+f'/m_p_{k}.png') for k in S['boxes'] if k not in solo+S.get('quiet',[])]
-        s=np.clip(s*ground(np.maximum.reduce(M),w,h,x0,y0,x1,y1),0,1); sh[n]=(s,(x0,y0)); items['shadow'+('_'+n if n else '')]=(np.dstack([s,np.ones(s.shape[:2],np.float32)]),(x0*K,y0*K))
+        s=np.clip(glow(s*ground(np.maximum.reduce(M),w,h,x0,y0,x1,y1),mine(n) if n else [c for c in C if c['layer'][2:] not in solo],x0,y0,x1,y1),0,1); sh[n]=(s,(x0,y0)); items['shadow'+('_'+n if n else '')]=(np.dstack([s,np.ones(s.shape[:2],np.float32)]),(x0*K,y0*K))
     least=max(a.shape[1] for a,_ in items.values()); (pos,H),WW=min(((shelves(items,x),x) for x in range(-(-least//64)*64,2049,64)),key=lambda q:(q[0][1]*q[1],q[1])); H+=H%2; A=np.zeros((H,WW,4),np.float32)
     for k,(a,_) in items.items(): x,y=pos[k]; A[y:y+a.shape[0],x:x+a.shape[1]]=a
     e=A.sum(-1)==0
     if e.any(): i=nd.distance_transform_edt(e,return_distances=False,return_indices=True); A[...,:3]=A[...,:3][i[0],i[1]]
     save(A,f'{OUT}/{t}.webp',88,94); save(cv2.resize(A,(WW//2,H//2),interpolation=cv2.INTER_AREA),f'{OUT}/{t}.s.webp',86,92)
-    man=dict(cell=[w,h],size=[round(WW/K,2),round(H/K,2)],sprites={k:[round(float(v),2) for v in (pos[k][0]/K,pos[k][1]/K,items[k][0].shape[1]/K,items[k][0].shape[0]/K,items[k][1][0]/K,items[k][1][1]/K)] for k in items},bounds=S['bounds'],solo=solo,at=S['at'],k=round(K,3))
+    U=np.maximum.reduce([bm]+[mask(d+f'/m_p_{n}.png') for n in S['boxes']]+([mask(d+'/m_cap.png')] if os.path.exists(d+'/m_cap.png') else []))>.5; gx,gy=np.where(U.any(0))[0],np.where(U.any(1))[0]; edge=[round(float(v)/K,1) for v in (gx[0],gy[0],gx[-1]+1,gy[-1]+1)]   # where the thing really ends, parts and all
+    man=dict(cell=[w,h],size=[round(WW/K,2),round(H/K,2)],sprites={k:[round(float(v),2) for v in (pos[k][0]/K,pos[k][1]/K,items[k][0].shape[1]/K,items[k][0].shape[0]/K,items[k][1][0]/K,items[k][1][1]/K)] for k in items},bounds=edge,solo=solo,at=S['at'],k=round(K,3))
     # the still: the machine at rest with its own coloured shadow, for first paint and for browsers without WebGL 2
     rgb,al=body.copy(),bm.copy()
     for n in S['boxes']: 

@@ -78,7 +78,7 @@ def material(spec):
     if k == 'gloss': return principled('gloss', rgb, Roughness=spec.get('rough', .22), **{'Coat Weight': .4, 'Coat Roughness': .08})[0]
     if k == 'rubber': return principled('rubber', rgb, Roughness=.55)[0]
     if k == 'chrome': return principled('chrome', (.8, .8, .81), Metallic=.86, Roughness=.07)[0]
-    if k == 'gold': return principled('gold', (1., .68, .20), Metallic=.58, Roughness=.24)[0]
+    if k == 'gold': return principled('gold', (1., .74, .23), Metallic=.62, Roughness=.27)[0]
     if k == 'steel':
         m, t, b = principled('steel', spec.get('rgb', (.66, .645, .62)), Metallic=.92, Roughness=spec.get('rough', .25)); return m
     if k == 'spun':  # turned face: rings of fine grooves round a centre

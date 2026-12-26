@@ -4,7 +4,7 @@ from shape import *
 from shapely.geometry import Polygon
 import shapely.affinity as aff
 from kit import *
-ORANGE=[.98,.17,.014]; VIOLET=[.22,.045,.80]; LIME=[.13,.62,.04]; BLUE=[.012,.27,.92]; RED=T.gloss(.86,.03,.02); YEL=SKY=T.WHITE; PCB=T.gloss(.012,.05,.10,rough=.38); BOARD=dict(orange=(.10,.022,.006),violet=(.034,.014,.11),green=(.012,.055,.010),blue=(.008,.035,.10),clear=(.03,.035,.045)); CHIP=T.gloss(.014,.014,.018,rough=.42); COPPER=dict(kind='gold')
+ORANGE=[.98,.17,.014]; VIOLET=[.22,.045,.80]; LIME=[.13,.62,.04]; BLUE=[.012,.27,.92]; RED=T.gloss(.86,.03,.02); YEL=SKY=T.WHITE; PCB=T.gloss(.012,.05,.10,rough=.38); BOARD=dict(orange=(.19,.018,.004),violet=(.045,.010,.20),green=(.004,.075,.022),blue=(.008,.035,.10),clear=(.03,.035,.045)); CHIP=T.gloss(.014,.014,.018,rough=.42); COPPER=dict(kind='gold')
 def rr(x0,y0,x1,y1,r): return box(x0+r,y0+r,x1-r,y1-r).buffer(r,48)
 def smooth(pts,n=26):
     """a curve through points (centripetal enough for cables)"""
@@ -19,9 +19,9 @@ def wire(t,pts,mat,r=2.2,z=12,layer='fix'):
 def board(t,poly,traces=(),z=9,tone='blue'):
     if t.name=='mac': poly=soften(poly.difference(disc(98,702,23)),5,5)
     if t.name in ('creative','strategy','sales'):   # the board leaves room for the screws
-        for q in ((82,82),(478,82),(82,574),(478,574)): poly=poly.difference(disc(*q,25))
+        for q in ((86,86),(474,86),(86,570),(474,570)): poly=poly.difference(disc(*q,27))
         poly=soften(poly,5,5)
-    t.solid(poly,T.gloss(*BOARD[tone],rough=.38),'fix',z,z+3,.8)
+    t.solid(poly,T.gloss(*BOARD[tone],rough=.24),'fix',z-5,z+3,1.6)
     for q in traces:
         t.solid(LineString(q).buffer(1.15,16),COPPER,'fix',z+2.6,z+3.6,.3,vox=.3)
         for e in (q[0],q[-1]): t.solid(ring(*e,3.4,1.3),COPPER,'fix',z+2.6,z+3.9,.3,vox=.3)
@@ -38,9 +38,9 @@ def tooth(x,y,r,n,d,holes=5,hr=.2,phase=0):
     for i in range(holes): p=p.difference(disc(*T.around((x,y),r*.56,i*2*math.pi/holes+.2),r*hr))
     return p
 def plate_(name,tone,ribs=()):
-    t=T.Toy(name,560,656); case(t,rr(40,40,520,616,46),tone,wall=19,H=36,ledge=6,ledge_h=18,pr=22,ribs=ribs); t.screws((82,82),(478,82),(82,574),(478,574),r=13,z=8); return t
+    t=T.Toy(name,560,656); case(t,rr(40,40,520,616,46),tone,wall=22,H=40,ribs=[*ribs,*[(a,b,3,17) for x,y in ((86,86),(474,86),(86,570),(474,570)) for a,b in (((x,y),(48 if x<280 else 512,y)),((x,y),(x,48 if y<300 else 608)))]]); t.screws((86,86),(474,86),(86,570),(474,570),r=14.5,z=10); return t
 def creative():    # the part people see: tape over a play head, a lens that opens, a play key
-    A,B,I=(196,204),(428,132),(404,284); ribs=[((x,60),(x,600),1.6,8) for x in (124,180,236,292,348,404,460)]
+    A,B,I=(196,204),(428,132),(404,284); ribs=()
     t=plate_('creative','orange',ribs)
     board(t,rr(76,458,300,572,12),[((92,476),(130,476),(150,496),(150,522)),((92,490),(122,490),(138,506),(138,522)),((206,476),(236,476),(258,498),(286,498)),((206,554),(238,554),(254,538),(286,538)),((92,556),(120,556),(134,542),(150,542))],tone='orange'); chip(t,176,526,62,36); cap_(t,262,552,9,SKY); cap_(t,284,556,6,YEL); cap_(t,102,522,11,T.WHITE)
     tape=dict(kind='gloss',rgb=[.10,.035,.012],rough=.3); L,R=(86,410),(474,410)
@@ -66,7 +66,7 @@ def creative():    # the part people see: tape over a play head, a lens that ope
     t.coil((284,94),(352,94),6.5,'fix',14,1.6); t.collar((270,94),(286,94),8.5,14); t.collar((350,94),(366,94),8.5,14)
     t.note(L=A,R=B,key=c).save()
 def strategy():    # who it is for: one dial, five lamps, three faders
-    t=plate_('strategy','violet',[((60,y),(500,y),1.6,8) for y in (108,164,220,276,332,388,444,500,556)]); c=(280,262); S=[math.radians(a) for a in (-162,-126,-90,-54,-18)]; lamps=[T.around(c,152,a) for a in S]
+    t=plate_('strategy','violet',()); c=(280,262); S=[math.radians(a) for a in (-162,-126,-90,-54,-18)]; lamps=[T.around(c,152,a) for a in S]
     tr=[]
     for i,q in enumerate(lamps):
         e=(216+i*32,430); m=T.around(c,112,S[i]); tr.append((T.around(c,136,S[i]),m,(m[0],m[1]+ (0 if i==2 else 6))))
@@ -87,7 +87,7 @@ def strategy():    # who it is for: one dial, five lamps, three faders
         wire(t,[(x-56,512),(x-74,492),(x-40,470),((204,280,356)[i],420)],(INKW,RED,INKW)[i],2)
     t.note(c=c,x=[x+d for x,d in zip(X,(-22,14,30))],a=[math.degrees(a) for a in S]).save()
 def sales():       # coins come down the chute and the last stack grows
-    t=plate_('sales','green',[((60,y),(500,y),1.6,8) for y in (108,164,220,276,332,388,444,500,556)]); W=T.gloss(.93,.93,.95); base=566; X=(124,214,304,414); N=(3,5,8,11)
+    t=plate_('sales','green',()); W=T.gloss(.93,.93,.95); base=566; X=(124,214,304,414); N=(3,5,8,11)
     t.solid(rr(106,base,454,base+12,5),T.STEEL,'fix',6,20,2)
     for x,n in zip(X[:3],N): 
         for i in range(n): d=((i*7)%5-2)*1.1; t.solid(rr(x-34+d,base-14-i*14.4,x+34+d,base-1-i*14.4,4.5),T.BRASS,'fix',7,24,4,vox=.45)
