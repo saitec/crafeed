@@ -61,10 +61,10 @@ def sleepyowl():   # coffee: it wakes up
     H=T.put([G[i] for i in range(3,18)],w=250,c=(256,408)); t.words([T.S_(g,.6,.5) for g in H]); t.note(L=E[0],R=E[1],r=r).save()
 def juicychemistry(): # skincare from plants: the dots are drops
     t=T.Toy('juicychemistry',1024,360); G=T.logo('juicychemistry',w=940,c=(512,190)); g=T.SMOKE; d=(1,4,28)
-    main=[i for i in range(len(G)) if G[i].centroid.y<190+20 and i not in d and G[i].bounds[3]-G[i].bounds[1]>40]; tag=[i for i in range(len(G)) if i not in main and i not in d and i not in (29,30)]
+    main=[i for i in range(len(G)) if G[i].centroid.y<190+20 and i not in d and G[i].bounds[3]-G[i].bounds[1]>40]
     for i in main: t.glass(T.S_(G[i].buffer(1.3),1,1),g,z1=20,top=6)
     for n,i in enumerate(d): t.glass(disc(*T.mid(G[i]),11),[.96,.36,.003],f'p:drop{n+1}',0,24,11)
-    t.words([T.S_(G[i],.6,.5) for i in tag],8); t.note(drop=[T.mid(G[i]) for i in d]).save()
+    t.note(drop=[T.mid(G[i]) for i in d]).save()
 def countrybean(): # flavoured coffee: beans rattle in the letters
     t=T.Toy('countrybean',1024,300); G=[T.S_(g,1.8,1.4) for g in T.logo('countrybean',w=950,c=(512,150),ref=range(11))][:11]; c=[.018,.013,.20]
     for g in G: t.shell(g,c,wall=7.5,H=32,ledge=2)
@@ -146,12 +146,12 @@ def ketofy():      # keto snacks: one big key
     for i,(x,y) in enumerate(((-1,-1),(1,-1),(-1,1),(1,1))): t.screws((m[0]+x*108,m[1]+y*108),r=8.5)
     for i,y in enumerate((-1,1)): t.coil((m[0]-60,m[1]+y*98),(m[0]+60,m[1]+y*98),7,'fix',16,1.5)
     t.add(plate(cap,14,34,7),T.WHITE,'p:key'); t.add(plate(T.S_(K,1.5,1),33,37.5,1.2),T.gloss(.10,.17,.006),'p:key')
-    t.words([T.S_(g,.6,.5) for g in T.put([G[i] for i in range(1,25) if i not in (20,22)],w=300,c=(256,412))]); t.note(c=m).save()
+    t.words([T.S_(g,.6,.5) for g in T.put(T.name([G[i] for i in range(1,25) if i not in (20,22)]),w=270,c=(256,408))]); t.note(c=m).save()
 def wellversed():  # nutrition: the W is a balance
     t=T.Toy('wellversed'); G=T.logo('wellversed',h=290,c=(256,170),ref=[0]); b=G[0].bounds; c=[.003,.40,.34]; sq=soften(box(*b),14,0); W=max([Polygon(r) for r in G[0].interiors],key=lambda g:g.area); m=mean(b,0),mean(b,1); W=T.put([W],w=176,c=m)[0]
     t.shell(sq,c,wall=14,H=38,ledge=4,bosses=[(*m,20,12)])
     for x in (-1,1): t.screws((m[0]+x*108,m[1]-108),(m[0]+x*108,m[1]+108),r=8.5); X=m[0]+x*70; t.coil((X,m[1]+62),(X,m[1]+104),9,'p:s'+'ab'[x>0],16,1.7); t.collar((X,m[1]+102),(X,m[1]+114),11,16,layer='cap')
-    t.add(plate(T.S_(W,3,1.6),16,32,5),T.WHITE,'p:w'); t.words([T.S_(g,.6,.5) for g in T.put(G[1:],w=310,c=(256,412))]); t.note(c=m,legs=[(m[0]-70,m[1]+62,m[1]+104),(m[0]+70,m[1]+62,m[1]+104)]).save()
+    t.add(plate(T.S_(W,3,1.6),16,32,5),T.WHITE,'p:w'); t.words([T.S_(g,.6,.5) for g in T.put(T.name(G[1:]),w=310,c=(256,396))]); t.note(c=m,legs=[(m[0]-70,m[1]+62,m[1]+104),(m[0]+70,m[1]+62,m[1]+104)]).save()
 def knya():        # scrubs for doctors: a heartbeat runs under the letters
     t=T.Toy('knya',1024,350); G=[T.S_(g.buffer(1.6),1.6,1) for g in T.logo('knya',w=900,c=(512,138),bend=60,flat=9)]; c=[.16,.05,.62]
     for i,g in enumerate(G): t.glass(g,c,f'p:k{i+1}',0,22,7)
@@ -164,7 +164,7 @@ def mcleodrussel(): # tea: the rhino charges
     t.shell(disc(*c,126),g,wall=10,H=34); 
     for a in A[2:4]: t.solid(T.S_(a.intersection(disc(*c,112)),1,1),T.WHITE,'fix',7,15,2)
     t.add(plate(T.S_(A[4],1,1),14,30,5),T.gloss(.03,.03,.035),'p:rhino'); t.screws((c[0]-104,c[1]),(c[0]+104,c[1]),r=8)
-    rest=[G[i] for i in range(len(G)) if i not in e]; t.words([T.S_(q.buffer(.7),0,.4) for q in T.put(rest,w=420,c=(256,398))],7); t.note(c=c,foot=(A[4].bounds[0]+10,A[4].bounds[3])).save()
+    rest=[G[i] for i in range(len(G)) if i not in e]; t.words([T.S_(q.buffer(.3),1,.4) for q in T.put(T.name(rest),w=400,c=(256,336))],7); t.note(c=c,foot=(A[4].bounds[0]+10,A[4].bounds[3])).save()
 def newtonschool(): # Newton: the o drops
     t=T.Toy('newtonschool',1024,300); G=[T.S_(g,1.6,1.2) for g in T.logo('newtonschool',w=950,c=(512,120))]; c=[.012,.17,.78]
     for i in (0,1,2,3,5): t.shell(G[i],c,wall=7,H=32,ledge=2)
@@ -175,7 +175,7 @@ def parvati():     # ethnic wear: a lotus
     t=T.Toy('parvati'); G=T.logo('parvati',h=250,c=(256,150),ref=[0,2,6,7,8,9,10,11]); m=[.86,.012,.30]; A=dict(left=(0,1,2,3,4,5),right=(10,11,12,13,14,15),mid=(6,7,8,9)); base=(256,max(G[0].bounds[3],G[11].bounds[3]))
     for n,I in A.items():
         for i in I: t.glass(T.S_(G[i],.9,.7),m if i not in (7,8,9) else [.95,.45,.01],'p:'+n,0,20,6)
-    t.words([T.S_(g.buffer(.3),.5,.4) for g in T.put([G[i] for i in range(19,53)],w=330,c=(256,392))],8); t.note(base=base).solo('left','right','mid').save()
+    t.words([T.S_(g.buffer(.3),.5,.4) for g in T.put(T.name([G[i] for i in range(19,53)]),w=330,c=(256,392))],8); t.note(base=base).solo('left','right','mid').save()
 def polkapop():    # fizzy drinks: pop
     t=T.Toy('polkapop'); G=T.logo('polkapop',w=450,c=(256,256)); g=[.03,.42,.03]; o=[.97,.42,.004]; k=450/1600
     for i in (0,1): t.shell(T.S_(G[i],3,2),g,wall=9,H=34)

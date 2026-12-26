@@ -58,6 +58,9 @@ def logo(k,w=None,h=None,c=(256,256),ref=None,**q):
     G=DRAWN[k]() if k in DRAWN else pieces(k,**q); return put(G,w,h,c,ref)
 def put(G,w=None,h=None,c=(256,256),ref=None):
     x0,y0,x1,y1=unary_union([G[i] for i in ref] if ref else G).bounds; m=w/(x1-x0) if w else h/(y1-y0); return [aff.affine_transform(g,[m,0,0,m,c[0]-m*(x0+x1)/2,c[1]-m*(y0+y1)/2]) for g in G]
+def name(G):
+    """only the brand's name: the small print under it can't be read at this size, so it stays home"""
+    y=min(g.bounds[1] for g in G)+max(g.bounds[3]-g.bounds[1] for g in G); return [g for g in G if g.centroid.y<y]
 S_=lambda g,a=1.4,b=1.2: soften(g,a,b)
 mid=lambda g:(g.centroid.x,g.centroid.y)
 def box_of(g): return g.bounds
