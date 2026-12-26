@@ -15,7 +15,7 @@ You don't have to be a developer to change this site. Here's the easy way and th
 1. Make a branch: `git switch -c new-headline`
 2. Run `npm run dev` and work with the page open.
 3. Run `npm run check`. Fix anything that says `FAIL`.
-4. If it looks different, run `npm run shots` and commit the new pictures. Reviewers can then see the change without running it.
+4. If it looks different, run `npm run shots` and `npm run film`, and commit the new pictures and films. Reviewers can then see the change without running it.
 5. Open a pull request. Say what changed and what you looked at.
 
 `npm run shots` takes a few minutes. For one page: `node packages/site-checks/shots.cjs phone-home`.

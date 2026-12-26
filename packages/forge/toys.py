@@ -67,5 +67,6 @@ def box_of(g): return g.bounds
 from customers import *
 from crafeed import *
 from icons import *
+from big import *
 if __name__=='__main__':
     for n in sys.argv[1:]: globals()[n]()

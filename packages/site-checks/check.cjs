@@ -41,15 +41,16 @@ const tests = {
         } return bad }, names); must(!bad.length, bad.join(', ')); must(!errors.length, errors.join())
     }); return names.length + ' machines work'
   },
-  // the ad slides apart layer by layer: the one you picked is in front of you, with its own words under it
+  // creative, strategy and sales stand on one shaft: press one and the push goes down the line. On a phone the last one is off the screen, and what you can't see doesn't run
   async layers() {
-    await run(async (p, _, errors) => {
-      for (const i of [1, 2, 3, 0]) {
-        await p.evaluate((i) => document.querySelectorAll('#layers .pick button')[i].click(), i); await p.waitForTimeout(1600)
-        const m = await p.evaluate((i) => { const s = document.querySelector(`.slab[data-i="${i}"]`); s.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = s.getBoundingClientRect(), told = [...document.querySelectorAll('#layers .tell > p')]
-          return { covered: [.15, .5, .85].filter((x) => document.elementFromPoint(r.left + r.width * x, r.top + r.height / 2)?.closest('.slab') !== s).length, words: told.map((t) => t.checkVisibility() ? 1 : 0).join('') } }, i)
-        must(!m.covered, `layer ${i} is covered`); must(m.words === [0, 1, 2, 3].map((k) => +(k === i)).join(''), `layer ${i} shows the wrong words: ${m.words}`)
-      } must(!errors.length, errors.join()) }); return 'every layer slides out'
+    for (const phone of [false, true]) await run(async (p, _, errors) => {
+      await p.waitForTimeout(1200); await p.evaluate(() => document.querySelector('#train').scrollIntoView({ block: 'center', behavior: 'instant' }))
+      const m = await p.evaluate(() => { const mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 }, S = mid(document.querySelector('.shaft')), P = [...document.querySelectorAll('.part')]
+        return { off: [...document.querySelectorAll('.bead')].map((b) => Math.abs(mid(b) - S)), apart: P.slice(1).every((q, i) => q.querySelector('.m').getBoundingClientRect().left > P[i].querySelector('.m').getBoundingClientRect().right + 8), words: P.every((q) => q.querySelector('p').textContent.length > 40), n: P.length } })
+      must(m.n === 3 && m.apart && m.words, 'the three do not stand side by side'); must(m.off.every((d) => d < 3), 'a bead sits off the shaft by ' + m.off)
+      await p.evaluate(() => { window.woke = new Set(); new MutationObserver(() => { for (const e of document.querySelectorAll('#train [data-live]')) window.woke.add(e.dataset.m) }).observe(document.querySelector('#train'), { subtree: true, attributes: true }) })
+      await p.click('.part:nth-child(1) .m'); await p.waitForFunction((n) => window.woke.size === n, phone ? 2 : 3, { timeout: 20000 }).catch(async () => { throw new Error(`the push stopped after ${await p.evaluate(() => [...window.woke])}${phone ? ' on a phone' : ''}`) }); must(!errors.length, errors.join())
+    }, { phone }); return 'one press goes down the line'
   },
   // nothing runs until you touch it, one press wakes one machine, and then it goes quiet again
   async rest() {
@@ -62,7 +63,7 @@ const tests = {
     await p.reload(); await is('dark'); await p.click('#lamp'); await is('light') }); return 'remembered' },
   // bad days: no WebGL, less motion asked for, the graphics card taken away
   async noWebGL() { await run(async (p, _, e) => { await p.waitForTimeout(800); await p.click('.ad .m'); await p.waitForTimeout(600); must(await p.evaluate(() => { const m = document.querySelector('.ad .m'); return !m.hasAttribute('data-live') && [...m.querySelectorAll('img')].some((i) => i.complete && i.naturalWidth && i.checkVisibility({ opacityProperty: true })) }), 'no picture'); must(!e.length, e.join()) }, { args: ['--disable-gpu', '--disable-webgl', '--disable-3d-apis'] }); return 'shows the pictures' },
-  async lessMotion() { await run(async (p, _, e) => { await p.waitForTimeout(1200); await p.evaluate(() => document.querySelectorAll('#layers .pick button')[2].click()); await p.waitForTimeout(150); const t = () => p.evaluate(() => [...document.querySelectorAll('.slab')].map((s) => s.getBoundingClientRect().left | 0).join()), a = await t(); await p.waitForTimeout(700); must(a === await t(), 'the layers still slide'); must(!e.length, e.join()) }, { phone: true, context: { reducedMotion: 'reduce' } }); return 'stands still' },
+  async lessMotion() { await run(async (p, _, e) => { await p.waitForTimeout(1200); await p.click('.part:nth-child(1) .m'); await p.waitForTimeout(150); must(await p.evaluate(() => !document.querySelector('.bead').getAnimations().length), 'the beads still run'); must(!e.length, e.join()) }, { phone: true, context: { reducedMotion: 'reduce' } }); return 'stands still' },
   async lostCard() { await run(async (p, _, e) => { await press(p)
     const n = await p.evaluate(async () => { const { Workshop } = await import('./machines/workshop.js'), x = Workshop.shared.gl.getExtension('WEBGL_lose_context'); x.loseContext(); await new Promise((r) => setTimeout(r, 300)); const n = document.querySelectorAll('.m[data-live]').length; x.restoreContext(); return n }); must(n === 0, n + ' machines did not fall back to their picture')
     await p.waitForTimeout(500); await press(p); must(!e.length, e.join()) }); return 'falls back, then recovers' },

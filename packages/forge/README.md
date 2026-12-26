@@ -7,13 +7,14 @@ toys.py        the kit: shells, solids, screws, springs, wires, letters
 kit.py         one look for everything: the plastics, white nylon, steel, gears that mesh
 icons.py       the small ones beside words: megaphone, pencil, parcel, scooter, piggy bank and friends
 customers.py   every customer's logo and what's inside it
-crafeed.py     our own: the clear ad, the three layers, the computer, the ball machine, chai
+big.py         the big ones at the top of the page: shopping bag, knight, play button, price tag
+crafeed.py     our own: the computer, the ball machine, the calendar, chai
 trace.py       turns a logo file into clean outlines
 drawn.py       the ones that had to be redrawn by hand
 render.py      films one machine with Blender Cycles
 dress.py       paints the plastic walls, the ribs in the floor and the screws, so they match everywhere
 pack.py        takes the photograph (or the dressed film, when there is none) and cuts it into a sheet, a small sheet and a still
-lettering.py   turns words into raised letters, like the ones on the ad's button
+lettering.py   turns words into raised letters, like the ones on the logos
 steel.py       turns gold in a photograph into steel
 stills.cjs     paints the day and night pictures the page is made of. Run it last, always
 mend.py        repairs a photograph: a hard seam, a rod whose shine breaks up, a white edge lost on white. Once per photograph
@@ -65,6 +66,7 @@ That writes `shells/petsy.webp`. Give the generator two pictures: that one, and 
 Save what comes back as `photos/petsy.webp` and run `python3 pack.py petsy`. The machine's own masks cut the pieces out, so a photograph that wandered a little can't blur an edge.
 
 - **Hold every logo beside the real one.** The masks keep the outline honest and `pack.py` turns the colour back to the brand's own, but only you can see a letter that went odd.
+- **White balls, sliced gears?** The photograph came back with its pieces nudged or resized. Lay it over `shells/` and move each piece back into its box before packing.
 - **Changed the geometry?** Take the photograph again. The old one no longer fits.
 - **One detail wrong?** Send the photograph back alone and ask for that one change, with everything else left as it is.
 - **A straight cut across a rim, dark on one side and light on the other?** Add the spot to `SEAMS` in `mend.py` and run `python3 mend.py petsy` once. It spreads the jump out and keeps the shine.

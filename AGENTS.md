@@ -10,12 +10,14 @@ The Crafeed website: one static page full of see-through plastic machines. They 
 | Look | `npm run dev` serves it on port 5173 and rebuilds on change |
 | Check | `npm run check`, or part of it: `node packages/site-checks/check.cjs scroll weight` |
 | Screenshots | `npm run shots`, or part: `node packages/site-checks/shots.cjs phone-home` |
+| Films and GIFs | `npm run film` (needs ffmpeg, about ten minutes), or one: `node packages/site-checks/film.cjs laptop-top` |
+| Share picture | `node packages/site-checks/share.cjs` |
 
 ## Where things are
 
 - `apps/web/words.py`: every word, number, quote and customer. `reading/`: blog posts, privacy, terms.
 - `apps/web/build.py`: the markup. `M('petsy')` is a machine, `logo('petsy')` is a customer's logo at a fair size. The page is one f-string, so literal braces are doubled (`{{ }}`).
-- `apps/web/site/app.js`: pages (`.view` elements switched by the address hash), the layers, the table you can throw things on, every choice and switch. `machine.js`: swaps a picture for a live machine when you touch it.
+- `apps/web/site/app.js`: pages (`.view` elements switched by the address hash), the bag, the three machines on one shaft, the table you can throw things on, every choice and switch. `machine.js`: swaps a picture for a live machine when you touch it.
 - `apps/web/site/machines/`: `workshop.js` is the one shared WebGL canvas, `customers.js`, `crafeed.js` and `icons.js` say how each machine moves, `sheets.json` is written by `packages/forge/pack.py`. Do not edit that one.
 - `packages/forge`: where the machines are moulded and filmed. Read its README before making one. After any change to a sheet or to how a machine looks at rest, run `NODE_PATH=$(npm root -g) node packages/forge/stills.cjs name`, or the page keeps showing the old picture.
 - `docs/map.md`: every page and every state.
@@ -50,5 +52,5 @@ Short, casual, a bit funny, true. No em dashes, no hype, no counting things for 
 
 1. `npm run check` says `all good`.
 2. You took a screenshot of what changed, on phone and laptop, light and dark, and looked at it.
-3. If the look changed, the pictures in `docs/screenshots` are new.
+3. If the look changed, the pictures in `docs/screenshots`, the films in `docs/film` and the GIFs in `docs/gifs` are new. Every release gets all of them.
 4. You said what you could not check. Real phones and sound always belong on that list.

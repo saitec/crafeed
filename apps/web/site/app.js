@@ -49,13 +49,21 @@ addEventListener('click', (e) => {
 addEventListener('hashchange', () => go()); burger.addEventListener('click', () => menu(!root.classList.contains('menu'))); addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false) })
 go(true)
 
-// ---- the layers. Four real parts on two steel rods: the ones in front slide left until you can see the one you asked for
-{ const rack = $('#rack'), slabs = $$('.slab', rack).sort((a, b) => a.dataset.i - b.dataset.i), told = $$('#layers .tell > p'), small = matchMedia('(max-width: 700px)')
-  let at = 0
-  const put = () => { const w = small.matches ? .66 : .35, n = slabs.length - 1, gap = small.matches ? .05 : .035
-    slabs.forEach((s, i) => { const x = !at ? i * (1 - w) / n : small.matches ? (i < at ? (i - at + 1) * .1 - w * .84 : .17 + (i - at) * .1) : i < at ? i * (1 - 2 * w - gap) / 2 : (at - 1) * (1 - 2 * w - gap) / 2 + w + gap + (i - at) * (1 - 2 * w - gap) / 2; s.style.setProperty('--x', `${(x / w * 100).toFixed(2)}%`) }) }
-  const c = choice($$('#layers .pick button'), (i) => { at = i; rack.dataset.at = i; show(told, told[i]); put(); setTimeout(() => play($('.m', slabs[i])), calm.matches ? 0 : 420) })
-  slabs.forEach((s, i) => s.addEventListener('click', () => c.go(i))); small.addEventListener('change', put); put() }
+// ---- the bag pays out. Every toss brings the next customer's result, about when the coin lands
+{ const all = $$('#paid a'); let n = 0; $('.ad .m').addEventListener('click', () => { n = (n + 1) % all.length; const now = n; setTimeout(() => show(all, all[now]), calm.matches ? 0 : 420) })
+  // one button at a time: the one in the header waits until the big one has gone
+  new IntersectionObserver((e) => document.documentElement.classList.toggle('atop', e.at(-1).isIntersecting), { rootMargin: '-72px 0px 0px' }).observe($('.start .key')) }
+
+// ---- creative, strategy, sales, on one shaft. Press one and it knocks a bead into the next, and that one goes too
+{ const line = $('#train .line'), P = $$('.part .m', line), beads = $$('.bead', line); let busy = false
+  const x = (el) => { const r = el.getBoundingClientRect(), o = line.getBoundingClientRect(); return [r.left - o.left, r.right - o.left] }
+  const place = () => beads.forEach((b, i) => { b.style.left = `${(x(P[i])[1] + x(P[i + 1])[0]) / 2}px` })
+  const knock = (i, way) => { const b = beads[way > 0 ? i : i - 1], next = P[i + way]; if (!b || !next) return
+    const w = b.offsetWidth / 2, mid = parseFloat(b.style.left), far = way > 0 ? x(next)[0] - w - mid : x(next)[1] + w - mid
+    b.animate([{ transform: 'none', easing: 'cubic-bezier(.4, 0, 1, .7)' }, { transform: `translateX(${far}px)`, offset: .3, easing: 'cubic-bezier(.1, .7, .2, 1)' }, { transform: `translateX(${-far * .16}px)`, offset: .72, easing: 'ease-in-out' }, { transform: 'none' }], 760)
+    setTimeout(() => { play(next); setTimeout(() => knock(i + way, way), 420) }, 200) }
+  P.forEach((m, i) => m.addEventListener('click', () => { if (calm.matches || busy) return; busy = true; setTimeout(() => { busy = false }, 1700); setTimeout(() => { knock(i, 1); knock(i, -1) }, 120) }))
+  new ResizeObserver(place).observe(line); place() }
 
 // ---- choices with an answer under them
 { const p = $$('#do .tell > p'); choice($$('.tool'), (i) => show(p, p[i])) }

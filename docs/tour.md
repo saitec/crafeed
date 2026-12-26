@@ -1,18 +1,18 @@
 # The tour
 
-Every picture here is the real site, photographed by `npm run shots`. Laptop first, then phone.
+Every picture here is the real site, photographed by `npm run shots`. Laptop first, then phone. Rather watch it move? [The films are here](https://saitec.github.io/crafeed/tour/).
 
 ## You land here
 
 <img src="screenshots/laptop-home-top.jpg" alt="You land here, on a laptop" width="74%"> <img src="screenshots/phone-home-top.jpg" alt="You land here, on a phone" width="21.5%">
 
-## Slide a layer out
+## Start one, the rest follow
 
-<img src="screenshots/laptop-home-inside.jpg" alt="Slide a layer out, on a laptop" width="74%"> <img src="screenshots/phone-home-inside.jpg" alt="Slide a layer out, on a phone" width="21.5%">
+<img src="screenshots/laptop-home-inside.jpg" alt="Start one, the rest follow, on a laptop" width="74%"> <img src="screenshots/phone-home-inside.jpg" alt="Start one, the rest follow, on a phone" width="21.5%">
 
-## Every ad has layers
+## Strategy, creative and sales
 
-<img src="screenshots/laptop-home-layers.jpg" alt="Every ad has layers, on a laptop" width="74%"> <img src="screenshots/phone-home-layers.jpg" alt="Every ad has layers, on a phone" width="21.5%">
+<img src="screenshots/laptop-home-layers.jpg" alt="Strategy, creative and sales, on a laptop" width="74%"> <img src="screenshots/phone-home-layers.jpg" alt="Strategy, creative and sales, on a phone" width="21.5%">
 
 ## How we do it
 
@@ -62,9 +62,9 @@ Every picture here is the real site, photographed by `npm run shots`. Laptop fir
 
 <img src="screenshots/laptop-dark-top.jpg" alt="Lights off, on a laptop" width="74%"> <img src="screenshots/phone-dark-top.jpg" alt="Lights off, on a phone" width="21.5%">
 
-## The layers, glowing
+## All three, glowing
 
-<img src="screenshots/laptop-dark-layers.jpg" alt="The layers, glowing, on a laptop" width="74%"> <img src="screenshots/phone-dark-layers.jpg" alt="The layers, glowing, on a phone" width="21.5%">
+<img src="screenshots/laptop-dark-layers.jpg" alt="All three, glowing, on a laptop" width="74%"> <img src="screenshots/phone-dark-layers.jpg" alt="All three, glowing, on a phone" width="21.5%">
 
 ## The machine, glowing
 

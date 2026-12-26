@@ -6,64 +6,85 @@ const S = { x: 3, y: 5, a: 0.28 }, D2 = Math.PI / 180;
 const row = (r, n, k, c) => Array.from({ length: n }, () => r.add(0, k, c));
 
 export const OURS = {
-  // the whole business in one press: the button goes in, the wheels turn, the bag jumps, people like it, talk about it, send it on, and a coin drops
-  advert: rig(0.26, (r, at) => {
-    const k = r.add(0, 700, 20), g = r.add(0, 34, 6), b = r.add(0, 250, 8), pop = row(r, 3, 320, 9); for (const s of pop) s.x = s.target = 1;
-    let y = 0, v = 0, fall = false;
+  // press the ad: the wheels turn, the lift takes a coin up, it rolls down, rings the bell and joins the queue again
+  bag: rig(0.3, (r, at) => {
+    const key = r.add(0, 520, 20), gear = r.add(0, 60, 9), bell = r.add(0, 700, 5), R = at.r, [lx, ly] = at.lift, TOP = at.top[1];
+    // where the middle of a coin runs: up in the lift, along the top rail, past the bell, along the bottom rail, into the lift
+    const over = ([[x0, y0], [x1, y1]]) => { const l = Math.hypot(x1 - x0, y1 - y0), n = [(y1 - y0) / l, -(x1 - x0) / l], k = (n[1] < 0 ? 1 : -1) * (R + 6.5); return [[x0 + n[0] * k, y0 + n[1] * k], [x1 + n[0] * k, y1 + n[1] * k]]; };
+    const [a0, a1] = over(at.rail1), [b0, b1] = over(at.rail2), way = [[lx, ly], [lx, TOP], a0, a1, [(a1[0] + b0[0]) / 2 - 10, (a1[1] + b0[1]) / 2], b0, b1, [lx, ly]], len = [0];
+    for (let i = 1; i < way.length; i++) len.push(len[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]));
+    const END = len.at(-1), UP = len[1], GAP = 2 * R + 3, where = (d) => { let i = 1; while (i < way.length - 1 && d > len[i]) i++; const t = (d - len[i - 1]) / (len[i] - len[i - 1]); return [way[i - 1][0] + (way[i][0] - way[i - 1][0]) * t, way[i - 1][1] + (way[i][1] - way[i - 1][1]) * t]; };
+    // the queue. The first one stands in the lift
+    let coins = [0, 1, 2].map((i) => ({ d: END - i * GAP, v: 0, a: 0 })), cup = 0, hold = false, go = 0;
     return {
-      press() { k.target = 1; b.target = 7; g.target -= 0.25; },
-      release() {
-        k.target = 0; k.v = -16; b.target = 0; b.v = -430; g.target += 0.25 + TAU; g.v = 11;
-        pop.forEach((s, i) => r.cue.after(0.28 + i * 0.16, () => { s.v = 6.5; })); r.cue.after(0.8, () => { y = -250; v = 0; fall = true; });
+      press() { key.target = 1; gear.target -= 0.16; },
+      release() { key.target = 0; gear.target += 0.16 + TAU; go = Math.min(3, go + 1); },
+      busy: () => go > 0 || cup > 0.5 || coins.some((c) => c.v > 4),
+      update(h) {
+        if (!hold && go && cup < 0.5 && coins[0].d > END - 1) { hold = true; go--; coins[0].d = 0; coins[0].v = 0; }
+        if (hold) { const c = coins[0]; c.d = Math.min(UP, c.d + 620 * h); cup = c.d; if (c.d >= UP) { hold = false; c.v = 130; coins.push(coins.shift()); } }
+        else cup = Math.max(0, cup - 900 * h);
+        coins.forEach((c, i) => {
+          if (hold && !i) return;
+          // nobody gets on while the lift is away, and nobody jumps the queue
+          const j = hold ? i - 1 : i, stop = Math.min((hold || cup > 0.5 ? END - GAP : END) - j * GAP, j ? coins[i - 1].d - GAP : END);
+          if (c.d >= stop - 0.5 && Math.abs(c.v) < 60) { c.d = Math.min(c.d, stop + 0.5); c.v = 0; return; }
+          const fall = c.d > len[3] && c.d < len[5], was = c.d; c.v += (fall ? 1500 : c.d < len[2] ? 700 : 420) * h; c.v = Math.min(c.v, 760); c.d += c.v * h; c.a -= (c.d - was) / R;
+          if (was < len[3] - R * 0.4 && c.d >= len[3] - R * 0.4) bell.v = 26;
+          if (c.d >= stop) { c.d = stop; c.v = c.v > 160 ? -c.v * 0.12 : 0; }
+        });
+        for (const c of coins) if (c.v === 0) c.a -= Math.sin(c.a) * Math.min(1, 7 * h);
       },
-      busy: () => fall,
-      update(dt) { if (!fall) return; v += 2400 * dt; y += v * dt; if (y > 0) { y = 0; if (v > 160) v *= -0.28; else { v = 0; fall = false; } } },
       paint(p) {
-        p.body(); p.piece("gearA", { ...turned(at.A, g.x, 18), shadow: S }); p.piece("gearB", { ...turned(at.B, -g.x * 18 / 11, 11), shadow: S });
-        const h = clamp(b.x, -26, 9); p.piece("spring", { at: stretch([214, at.bag[1] + 1], [214, at.bag[1] + 1 + h], [214, at.floor]) }); p.piece("bag", { at: move(0, h), shadow: { x: 5, y: 9, a: 0.3 } });
-        p.piece("coin", { at: move(0, y), alpha: clamp((y + 256) / 24, 0, 1), shadow: { x: 3, y: 4, a: 0.24 } });
-        [["heart", at.heart], ["say", at.say], ["send", at.send]].forEach(([n, c], i) => { const s = clamp(pop[i].x, 0.7, 1.4); p.piece(n, { at: scale(c, s, s), shadow: S, lit: clamp((s - 1) * 1.6, 0, 0.5) }); });
-        const q = clamp(k.x, -0.3, 1); p.piece("key", { at: mul(move(q * 2, q * 4), scale(at.key, 1 - q * 0.022, 1 - q * 0.022)), shadow: { x: 6 - q * 4, y: 9 - q * 7, a: 0.34 } });
+        p.body(); const g = gear.x;
+        p.piece("bell", { at: rotate(at.bell, bell.x * 0.16, 1 + Math.abs(bell.x) * 0.05), shadow: S, lit: clamp(Math.abs(bell.x) * 0.5, 0, 0.35) });
+        p.piece("gearA", { ...turned(at.A, g, 14), shadow: S }); p.piece("gearB", { ...turned(at.B, -g * 1.4, 10), shadow: S }); p.piece("gearC", { ...turned(at.C, g, 14), shadow: S });
+        p.piece("key", { at: rotate(at.key, 0, 1 - clamp(key.x, -0.2, 1.2) * 0.07), shadow: { x: 4 - key.x * 3, y: 7 - key.x * 5, a: 0.3 }, lit: clamp(key.x, 0, 1) * 0.12 });
+        for (const c of coins) { const [x, y] = where(c.d), m = move(x - lx, y - ly); p.piece("coin", { at: m, shadow: { x: 5, y: 8, a: 0.32 } }); p.piece("sign", { at: mul(m, rotate(at.coin, c.a)) }); }
+        p.piece("cup", { at: move(0, -cup), shadow: { x: 4, y: 7, a: 0.3 } });
       },
     };
   }),
-  // press and the tape runs, then coasts
-  creative: rig(0.24, (r, at) => {
-    const key = r.add(0, 700, 22); let a = 0, v = 0;
+  // pull the arm back, let it kick the reel, and the tape runs and coasts
+  play: rig(0.28, (r, at) => {
+    const arm = r.add(0, 420, 13); let a = 0, v = 0;
     return {
-      always: true,
-      press() { key.target = 1; v = -1.6; },
-      release() { key.target = 0; v = 15; },
-      update(h) { v += -v * h * (r.held ? 0 : 1.1); a += v * h; },
-      paint(p) { p.body(); p.piece("reelL", { ...turned(at.L, a, 3), shadow: S }); p.piece("reelR", { ...turned(at.R, a * 1.35, 3), shadow: S }); const k = clamp(key.x, -0.2, 1); p.piece("key", { at: mul(move(k * 3, k * 4), scale(at.key, 1 - k * 0.05, 1 - k * 0.05)), shadow: { x: 7 - k * 5, y: 9 - k * 7, a: 0.36 }, lit: k * 0.5 }); },
-    };
-  }),
-  // the dial clicks on to the next person, a lamp comes on and the faders find their place
-  strategy: rig(0.26, (r, at) => {
-    let n = 2, was = 2; const k = r.add(0, 170, 11), f = row(r, 3, 150, 11), glow = row(r, 5, 80, 14), P = [[0, 0, 0], [30, -20, 14], [-12, 26, -30], [40, 8, -52], [6, -14, 22]]; glow[2].x = glow[2].target = 1;
-    const go = (i) => { n = (i + 5) % 5; k.target = (at.a[n] - at.a[2]) * D2; glow.forEach((g, j) => (g.target = j === n ? 1 : 0)); f.forEach((s, j) => r.cue.after(0.05 * j, () => { s.target = P[n][j]; s.v += (j % 2 ? -1 : 1) * 60; })); };
-    r.go = go;
-    return {
-      press() { k.target -= 0.12; },
-      release() { go(r.next ?? n + 1); r.next = null; },
-      paint(p) { p.body(); for (let i = 0; i < 5; i++) p.piece(`lamp${i + 1}`, { lit: glow[i].x * 1.1, shadow: glow[i].x > 0.5 ? undefined : undefined }); p.piece("knob", { ...turned(at.c, k.x, 24), shadow: { x: 7, y: 10, a: 0.36 } }); f.forEach((s, i) => p.piece(`fader${i + 1}`, { at: move(clamp(s.x, -74, 74), 0), shadow: { x: 4, y: 7, a: 0.34 } })); },
-    };
-  }),
-  // a coin drops, the bell rings, the wheels move on by one
-  sales: rig(0.3, (r, at) => {
-    const g = r.add(0, 60, 9), b = r.add(0, 900, 7), h = r.add(0, 260, 13), T = []; let count = 0, y = 0, v = 0, fall = false;
-    const drop = () => { count = count >= 4 ? 1 : count + 1; y = -240; v = 0; fall = true; };
-    return {
-      press() { h.target = 0.3; g.target -= 0.2; },
-      release() { h.target = 0; h.v = -7; g.target += 0.2 + TAU / 10 * 3; g.v = 5; r.cue.after(0.09, () => { b.v = 190; }); drop(); },
-      update(dt) { if (!fall) return; v += 2600 * dt; y += v * dt; const floor = -(count - 1) * at.step; if (y > floor) { y = floor; if (v > 160) { v *= -0.26; } else { v = 0; fall = false; } } },
+      press() { arm.target = 24; v = -1.4; },
+      release() { arm.target = 0; arm.v = -420; v = 15; },
+      busy: () => Math.abs(v) > 0.05,
+      update(h) { v -= v * h * (r.held ? 0 : 1.25); if (Math.abs(v) < 0.05 && !r.held) v = 0; a += v * h; },
       paint(p) {
-        p.body(); p.piece("gearA", { ...turned(at.A, g.x, 20), shadow: S }); p.piece("gearB", { ...turned(at.B, -g.x * 20 / 13, 13), shadow: S }); p.piece("cap");
-        const s = clamp(b.x, -12, 12) * 0.35; p.piece("bell", { at: move(s, -s * 0.5), shadow: { x: 6, y: 9, a: 0.34 }, lit: Math.min(0.5, Math.abs(s) * 0.12) }); p.piece("hammer", { at: rotate(at.hinge, h.x), shadow: S });
-        for (let i = 0; i < Math.max(1, count); i++) p.piece("coin", { at: move([0, -1.6, 1.4, -0.6][i % 4], i === count - 1 ? y : -i * at.step), shadow: { x: 3, y: 4, a: 0.22 } });
+        const d = clamp(arm.x, -5, 30); p.body(); p.piece("spring", { at: stretch(at.arm, [at.arm[0] + d, at.arm[1]], at.stop), shadow: S });
+        p.piece("reel", { ...turned(at.reel, a, 3), shadow: { x: 8, y: 11, a: 0.34 } }); p.piece("arm", { at: move(d, 0), shadow: S });
       },
     };
   }),
+  // it thinks in steps: one, two, and then it sees it
+  knight: rig(0.3, (r, at) => {
+    const g = r.add(0, 190, 11), e = r.add(0, 260, 12), step = TAU / 15 * 2;
+    return {
+      press() { g.target -= 0.16; e.target = 1; },
+      release() { g.target += 0.16 + step; g.v += 5; for (const t of [0.24, 0.48]) r.cue.after(t, () => { g.target += step; g.v += 5; }); r.cue.after(0.62, () => { e.target = 0; e.v = -9; }); },
+      paint(p) {
+        p.body(); p.piece("gearA", { ...turned(at.A, g.x, 15), shadow: { x: 5, y: 8, a: 0.32 } }); p.piece("gearB", { ...turned(at.B, -g.x * 1.5, 10), shadow: { x: 5, y: 8, a: 0.32 } });
+        const k = clamp(e.x, -0.5, 1.2); p.piece("eye", { at: move(k * 3.5, k * 5) });
+      },
+    };
+  }),
+  // the hammer swings back, and lets the bell have it
+  tag: rig(0.3, (r, at) => {
+    const REST = 0.09, h = r.add(REST, 300, 9), b = r.add(0, 1500, 8); let rung = 1;
+    return {
+      press() { h.target = 0.46; rung = 0; },
+      release() { h.target = REST; h.v = -9; },
+      update() { if (h.x < 0) { h.x = 0; if (h.v < -1) { if (!rung) { rung = 1; b.v = 330; } h.v *= -0.45; } } },
+      paint(p) {
+        const a = h.x, q = clamp(b.x, -7, 7); p.body(); p.piece("spring", { at: stretch([306, 560], [306 + a * 16, 560], [158, 560]), shadow: S });
+        p.piece("bell", { at: move(q * 0.8, -q * 0.5), shadow: { x: 9, y: 13, a: 0.36 }, lit: Math.min(0.4, Math.abs(q) * 0.08) }); p.piece("hammer", { at: rotate(at.hinge, a), shadow: { x: 5, y: 8, a: 0.32 } }); p.piece("cap");
+      },
+    };
+  }),
+  bead: rig(0, () => ({ paint(p) { p.body(); } })),
   // the disk ducks in and springs out again
   mac: rig(0.22, (r, at) => {
     const d = r.add(0, 190, 13), w = r.add(0, 30, 6), c = r.add(1, 420, 9), l = r.add(0, 60, 14);

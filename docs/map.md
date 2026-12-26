@@ -7,7 +7,7 @@ Two drawings: every page and what's on it, and everything the site can be doing 
 ```mermaid
 flowchart LR
   home(["Home"])
-  home --> h1["An ad cast in clear plastic"] --> h2["Every ad has layers"] --> h3["Machines make plenty, people pick"] --> h8["The leak, the score, Monday, the second order"] --> h4["What we do"] --> h5["It worked for them"] --> h6["Founders"] --> h7["Every customer, on one table"] --> h9["Questions"] --> note{{"The note: chai, or roast my ads"}}
+  home --> h1["We own the outcome: the bag, and what came out"] --> h2["Strategy, creative and sales, on one shaft"] --> h3["Machines make plenty, people pick"] --> h8["The leak, the score, Monday, the second order"] --> h4["What we do"] --> h5["It worked for them"] --> h6["Founders"] --> h7["Every customer, on one table"] --> h9["Questions"] --> note{{"The note: chai, or roast my ads"}}
 
   home --> work["Work"]
   work --> cosmix["Cosmix, 7x"] & necesera["NeceSera, 2x"] & dressfolk["Dressfolk, 3x"] & countrybean["Country Bean, 124%"] & oddgiraffe["Odd Giraffe, 120%"] & myavni["My Avni, 40%"] & petsy["Petsy, lower CAC"]
@@ -39,7 +39,7 @@ flowchart LR
   home -. footer .-> terms["Terms"]
 ```
 
-The note and the footer are at the bottom of every page. Old addresses still work: `#story` goes to How we work, `#results` goes to Work, `#look` and `#stack` go to the layers.
+The note and the footer are at the bottom of every page. Old addresses still work: `#story` goes to How we work, `#results` goes to Work, `#look` and `#stack` go to the three machines.
 
 ## Everything it can be doing
 
@@ -65,13 +65,19 @@ stateDiagram-v2
       Resting --> Picture: out of view and others were touched since
     }
     --
-    state "The layers" as A {
-      [*] --> Ad
-      Ad --> Creative: slides out
-      Creative --> Strategy: slides out
-      Strategy --> Sales: slides out
-      Sales --> Ad: slides back
-      note right of Creative: press any layer, or its name, in any order
+    state "The bag" as A {
+      [*] --> Queue
+      Queue --> Lift: press, the wheels turn and a coin goes up
+      Lift --> Rolling: down the rails, past the bell
+      Rolling --> Queue: back in line
+      note right of Lift: each press shows the next customer's result
+    }
+    --
+    state "Three machines, one shaft" as A2 {
+      [*] --> Still
+      Still --> Running: press any one
+      Running --> Running: the push reaches the next one
+      Running --> Still: it settles
     }
     --
     state "One coin, two ads" as B {

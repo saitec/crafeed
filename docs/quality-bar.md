@@ -2,7 +2,7 @@
 
 Goal: a site that could win Site of the Day, on a laptop and on a phone, in the light and in the dark.
 
-One idea runs through it. Every ad has layers, so everything is see-through, and you can look inside.
+One idea runs through it. We show our working, so everything is see-through, and you can look inside.
 
 ## For every section, on every page
 1. **Look.** One light from the top left. Plastic you can see into, with real springs, screws and wires. Soft shadows, small flaws, coloured light on the page. In the dark the plastic glows.

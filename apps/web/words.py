@@ -62,10 +62,9 @@ KEPT=[('Real people did the selling.',"Creators, founders, unboxings, someone's 
 ('Different ads for different moments.','Someone who just met you and someone with you in their cart should not see the same thing.',['necesera','countrybean','myavni','dressfolk']),
 ('Fresh ones, before anyone got bored.','You are tired of your ad after a week. Your customers are not far behind.',['countrybean','necesera','oddgiraffe'])]
 GLOSSARY=[('ROAS','What you get back for every 1 you put into ads. Ours averages 5.2. We mention it at parties.'),('CAC','What it costs to win one new customer. Lower is better. It is golf, basically.'),('CPA',"What it costs to get one order. CAC's impatient cousin."),('LTV','What one customer is worth before they forget you. The job is to not be forgotten.'),('UGC','A real person, a phone and your product. Often beats the shoot with the smoke machine.')]
-LAYERS=[('ad','The ad','What people see. For about a second, if you are lucky.'),
-('creative','Creative','What makes a thumb stop. The hook, the face, the first line. We make lots, because nobody can guess the winner.'),
-('strategy','Strategy','Who it is for and why they would care. The recipe saver and the café-at-home fan need different ads for the same jar of coffee.'),
-('sales','Sales','What it is all for. We judge an ad by what it sold, and whether that person came back for more.')]
+PARTS=[('knight','Strategy','Who it is for and why they would care. The recipe saver and the café-at-home fan need different ads for the same jar of coffee.'),
+('play','Creative','What makes a thumb stop. The hook, the face, the first line. We make lots, because nobody can guess the winner.'),
+('tag','Sales','What it is all for. We judge an ad by what it sold, and whether that person came back for more.')]
 POSTS=['personal-brand','facebook-or-google','podcast-ads','seo']
 POST_NOTE={'personal-brand':'Be yourself, pick a niche, keep turning up.','facebook-or-google':'Our most asked question, answered with a budget in mind.','podcast-ads':'People skip ads. They rarely skip a voice they like.','seo':'The clicks you do not pay for.'}
 OFFICES=[('Pune','302, 3rd Floor, Rohan Seher Lane, Baner, Pune 411045','https://goo.gl/maps/3E2Z1ZQG7QVqmYSS8'),('Bangalore','1/1 Peridot Plaza, Gajendra Nagar, Adugodi, Bengaluru 560030','https://maps.app.goo.gl/csUYyHgTJbuPvRhH7'),('Dubai','Office M10, Makateb Building, Airport Road, Port Saeed','')]
