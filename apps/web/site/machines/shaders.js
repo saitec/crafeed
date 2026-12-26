@@ -75,16 +75,16 @@ void main() {
   vec2 bend = normalize(vec2(16.0, 20.0)) * uMap.xy * (3.2 + 3.0 * uLit) * (1.0 - uDark);   // by night there is no grey shadow to split
   vec3 r = pow(vec3(texture(uShadow, at + bend).r, texture(uShadow, at).g, texture(uShadow, at - bend).b) * 1.06, vec3(w));
   // in the dark, only the light the plastic lets through is left: a coloured glow
-  // (pictures that share a sheet: stay clear of the neighbours when reading the blurred copy)
-  vec2 pn = uCell.x < -1.0 ? clamp(p, uCell.xy + 56.0, uCell.zw - 56.0) : p;
-  vec3 n = pow(textureLod(uShadow, pn * uMap.xy + uMap.zw, 4.0).rgb * 1.06, vec3(w));
+  // (pictures share a sheet, and the blurred copies mix neighbours: the light fades out before it gets near one)
+  vec4 e = vec4(p - uCell.xy, uCell.zw - p), e4 = smoothstep(34.0, 92.0, e), e5 = smoothstep(58.0, 150.0, e);
+  vec3 n = pow(textureLod(uShadow, at, 4.0).rgb * 1.06, vec3(w * e4.x * e4.y * e4.z * e4.w));
   float m = min(1.0, min(r.r, min(r.g, r.b)));
   float a = clamp(1.0 - m + (hash(gl_FragCoord.xy + 7.0) - 0.5) / 255.0, 0.0, 1.0);
   o = vec4(clamp(${PAPER} * (r - m), 0.0, a), a);
   if (uDark > 0.0) {
     r = min(r, vec3(1.0)); n = min(n, vec3(1.0));
     vec3 g = ((r - m) * 1.15 + (n - min(n.r, min(n.g, n.b))) * 0.95) * (0.62 + 1.05 * uLit);
-    if (uLit > 0.01) { vec3 far = pow(textureLod(uShadow, pn * uMap.xy + uMap.zw, 5.0).rgb * 1.04, vec3(w)); far = min(far, vec3(1.0)); g += (far - min(far.r, min(far.g, far.b))) * 0.7 * uLit * smoothstep(20.0, 120.0, min(min(vP.x - uCell.x, uCell.z - vP.x), min(vP.y - uCell.y, uCell.w - vP.y))); }
+    if (uLit > 0.01) { vec3 far = min(pow(textureLod(uShadow, at, 5.0).rgb * 1.04, vec3(w * e5.x * e5.y * e5.z * e5.w)), vec3(1.0)); g += (far - min(far.r, min(far.g, far.b))) * 0.7 * uLit; }
     float b = clamp(max(g.r, max(g.g, g.b)) + (hash(gl_FragCoord.xy + 3.0) - 0.5) / 255.0, 0.0, 1.0);
     o = mix(o, vec4(min(g, vec3(b)), b), uDark);
   }

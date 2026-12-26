@@ -103,7 +103,7 @@ def clapper():     # make: and, action
     t.note(hinge=h,play=(262,352),a=(134,352),b=(216,352)).save()
 def flag():        # race: everyone gets a fair start
     t=T.Toy('flag').solo('cloth'); up=lambda x:62+18*math.sin((x-120)/300*2*math.pi); X=np.linspace(128,486,70); K=T.gloss(.030,.031,.038,rough=.17); H=274
-    F=R(Polygon([(x,up(x)) for x in X]+[(x,up(x)+H) for x in X[::-1]]),18,6); case(t,F,'clear','p:cloth',wall=21,H=42)
+    F=R(Polygon([(x,up(x)) for x in X]+[(x,up(x)+H) for x in X[::-1]]),18,6); case(t,F,'red','p:cloth',wall=21,H=42)
     n,m=5,4; w=(486-128-60)/n; hh=(H-60)/m
     for i in range(n):
         for j in range(m):
@@ -130,7 +130,7 @@ def piggy():       # feed: the ones that sell get more
     c=(222,112); coin(*c,26,'p:coin',48); t.solid(rr(176,142,268,160,8),T.BLACK,'fix',8,24,3); nylon(t,rr(156,148,288,176,14),'cap',22,56,12)
     t.note(coin=c,tail=(74,266)).save()
 def switch():      # retire: it did its job. Slide it off, thank you, next
-    t=T.Toy('switch'); O=rr(26,116,486,396,140); case(t,O,'clear',wall=21,H=46,screws=((338,176),(338,336)),r=17,ribs=rib(((338,176),(338,336)),((170,218),(420,218)),((170,294),(420,294)),((250,140),(250,218)),((250,294),(250,372))),bosses=((250,218,7,0),(250,294,7,0),(420,218,7,0),(420,294,7,0)))
+    t=T.Toy('switch'); O=rr(26,116,486,396,140); case(t,O,'blue',wall=21,H=46,screws=((338,176),(338,336)),r=17,ribs=rib(((338,176),(338,336)),((170,218),(420,218)),((170,294),(420,294)),((250,140),(250,218)),((250,294),(250,372))),bosses=((250,218,7,0),(250,294,7,0),(420,218,7,0),(420,294,7,0)))
     c=(156,256); t.add(rod((150,256),(414,256),9,24),ST,'fix'); t.solid(rr(402,196,434,316,15),NY,'fix',8,42,9); coil(t,(246,256),(408,256),25,'p:spring',30,4.8,5.6)
     t.add(plate(disc(*c,88),10,50,14,[(ring(*c,75,70),3,2),(disc(*c,62),8,7)]),NY,'p:knob'); t.solid(R(ring(*c,40,26).difference(Polygon([c,(c[0]-30,c[1]-60),(c[0]+30,c[1]-60)])),3,0),RED,'p:knob',42,54,5); t.solid(rr(c[0]-6.5,c[1]-44,c[0]+6.5,c[1]-2,6),RED,'p:knob',42,55,5)
     t.note(knob=c,on=(358,256),a=(246,256),b=(408,256)).save()
