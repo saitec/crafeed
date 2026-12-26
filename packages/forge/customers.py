@@ -106,7 +106,8 @@ def dressfolk():   # handwoven sarees: the motif turns and the corners fly
 def animall():     # a cattle market on your phone: the ears flap
     t=T.Toy('animall'); G=T.logo('animall',h=280,c=(256,176),ref=[0,1,2,3,4]); g=[.008,.38,.14]
     for n,i in (('left',0),('right',3)): t.shell(T.S_(G[i],2,1.6),g,'p:'+n,wall=10,H=36,ledge=3); b=G[i].bounds; q=G[i].buffer(-24); q=max(getattr(q,'geoms',[q]),key=lambda g:g.area); t.screws((q.centroid.x,q.centroid.y),r=9,z=8,layer='p:'+n)
-    for n,i in (('eyes',1),('eyes',4),('nose',2)): t.solid(T.S_(G[i],2,1),T.gloss(.05,.035,.03),'p:'+n,2,20,6)
+    egg=lambda g: aff.scale(T.disc(*T.mid(g),1),(g.bounds[2]-g.bounds[0])/2,(g.bounds[3]-g.bounds[1])/2)
+    for n,i in (('eyes',1),('eyes',4),('nose',2)): t.solid(egg(G[i]) if n=='eyes' else G[i].convex_hull.buffer(-6).buffer(6),T.gloss(.05,.035,.03),'p:'+n,2,20,6)
     dot=lambda g: T.disc(*T.mid(g),3.6) if g.bounds[3]-g.bounds[1]<9 else T.S_(g,.6,.5); t.words([dot(g) for g in T.put(G[5:],w=330,c=(256,410))]); t.note(L=(G[0].bounds[2],G[0].bounds[3]-6),R=(G[3].bounds[0],G[3].bounds[3]-6)).solo('left','right').save()
 def chaika():      # every letter is a key
     from drawn import chaika_faces, chaika as base
