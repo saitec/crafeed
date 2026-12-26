@@ -13,6 +13,7 @@ drawn.py       the ones that had to be redrawn by hand
 render.py      films one machine with Blender Cycles
 dress.py       paints the plastic walls, the ribs in the floor and the screws, so they match everywhere
 pack.py        takes the photograph (or the dressed film, when there is none) and cuts it into a sheet, a small sheet and a still
+mend.py        takes the odd hard seam out of a photograph
 shoot.py       lays the loose pieces out on paper, ready to be photographed, and cuts the photograph up again
 shells/        those layouts
 photos/        the photographs, same layout, same size
@@ -63,6 +64,8 @@ Save what comes back as `photos/petsy.webp` and run `python3 pack.py petsy`. The
 - **Hold every logo beside the real one.** The masks keep the outline honest and `pack.py` turns the colour back to the brand's own, but only you can see a letter that went odd.
 - **Changed the geometry?** Take the photograph again. The old one no longer fits.
 - **One detail wrong?** Send the photograph back alone and ask for that one change, with everything else left as it is.
+- **A straight cut across a rim, dark on one side and light on the other?** Add the spot to `SEAMS` in `mend.py` and run `python3 mend.py petsy` once. It spreads the jump out and keeps the shine.
+- **Clear floors at night.** `pack.py` finds the pale floors of the icons and adds a dark layer called `night`. The page only draws it in the dark, so clear plastic shows the night behind it.
 
 ## When something looks off
 
