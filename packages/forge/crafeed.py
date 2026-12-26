@@ -147,7 +147,7 @@ def mark():        # Crafeed: one long feed, folded once
 def chai():        # cutting chai in a glass you can see through
     t=T.Toy('chai'); x0,x1,x2,x3=136,376,172,340; y0,y1=96,452; g=soften(Polygon([(x0,y0),(x1,y0),(x3,y1),(x2,y1)]),16,0)
     side=lambda y,d:(x0+(x2-x0)*(y-y0)/(y1-y0)+d,x1+(x3-x1)*(y-y0)/(y1-y0)-d)
-    case(t,g,'glass',wall=16,H=46,floor=8,ledge=5,ledge_h=20,pr=10)
+    case(t,g,'glass',wall=16,H=46,ledge=5,ledge_h=20,pr=10)
     for k in range(1,6):
         u=k/6; a=(x0+13+(x1-x0-26)*u,y0+30); b=(x2+13+(x3-x2-26)*u,y1-52); t.glass(bar(a,b,3.4),[.8,.88,.92],'cap',38,45,3,.5)
     l,r=side(176,21); l2,r2=side(414,21); tea=soften(Polygon([(l,176),(r,176),(r2,414),(l2,414)]),12,0); t.solid(tea,dict(kind='clear',tint=[.62,.22,.035],rgb=[.70,.36,.12],rough=.03),'p:tea',9,26,5)
@@ -159,7 +159,7 @@ def chai():        # cutting chai in a glass you can see through
 def timer():       # thirty minutes, every Monday
     t=T.Toy('timer'); c=(256,268); R=206; W=T.gloss(.93,.93,.95)
     t.solid(rr(232,28,280,66,8),T.STEEL,'fix',6,26,3); t.add(plate(rr(224,16,288,44,9),8,32,5,[(rr(233+i*9.4,20,236+i*9.4,40,1.4),1.6,1) for i in range(6)]),RED,'p:crown')
-    case(t,disc(*c,R),'violet',wall=22,H=46,floor=8,ledge=7,ledge_h=22)
+    case(t,disc(*c,R),'violet',wall=22,H=46,ledge=7,ledge_h=22)
     P=Polygon([c]+[T.around(c,R-38,a) for a in np.linspace(-math.pi/2,math.pi/2,80)]); t.solid(P.buffer(-1),NY,'fix',6,14,1.6)
     for i in range(60):
         a=i*math.pi/30-math.pi/2; big=i%5==0; t.solid(LineString([T.around(c,R-41,a),T.around(c,R-(60 if big else 50),a)]).buffer(2.6 if big else 1.1),T.gloss(.03,.03,.04) if i<=30 else NY,'fix',9,15.6 if i<=30 else 14,.8,vox=.4)

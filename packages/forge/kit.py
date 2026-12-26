@@ -14,7 +14,7 @@ def case(t,poly,c,layer='shell',wall=21,H=44,up=0,screws=(),r=17.5,ribs=(),bosse
     """a tray in one plastic. screws sit in their own collars, clear of the wall. floor: how much its floor takes the measured colour"""
     for g in getattr(poly,'geoms',[poly]):
         t.out.append(g); t.add(tray(g,k=wall/21,H=H,floor=7,ribs=ribs,bosses=[(x,y,r+4.5,13) for x,y in screws]+list(bosses),vox=vox),mat(c),layer,up)
-        t.info.setdefault('cases',[]).append(dict(layer=layer,tone=c,k=round(wall/21,3),floor=floor,poly=[[[round(x,2),round(y,2)] for x,y in q.coords] for q in (g.exterior,*g.interiors)]))
+        t.info.setdefault('cases',[]).append(dict(layer=layer,tone=c,k=round(wall/21,3),floor=min(1,floor),poly=[[[round(x,2),round(y,2)] for x,y in q.coords] for q in (g.exterior,*g.interiors)]))
     if screws: t.screws(*screws,r=r,z=12+up,layer='fix' if layer=='shell' else layer)
 def lump(t,poly,c,layer,z0,z1,top=7,**k):
     for g in getattr(poly,'geoms',[poly]): t.out.append(g); t.add(plate(g,z0,z1,top,vox=.5,**k),mat(c),layer)

@@ -78,11 +78,11 @@ def material(spec):
     if k == 'gloss': return principled('gloss', rgb, Roughness=spec.get('rough', .22), **{'Coat Weight': .4, 'Coat Roughness': .08})[0]
     if k == 'rubber': return principled('rubber', rgb, Roughness=.55)[0]
     if k == 'chrome': return principled('chrome', (.8, .8, .81), Metallic=.86, Roughness=.07)[0]
-    if k == 'gold': return principled('gold', (.95, .62, .2), Metallic=.7, Roughness=.24)[0]
+    if k == 'gold': return principled('gold', (.98, .66, .20), Metallic=.93, Roughness=.21)[0]
     if k == 'steel':
-        m, t, b = principled('steel', spec.get('rgb', (.56, .55, .545)), Metallic=.66, Roughness=spec.get('rough', .25)); return m
+        m, t, b = principled('steel', spec.get('rgb', (.66, .645, .62)), Metallic=.92, Roughness=spec.get('rough', .25)); return m
     if k == 'spun':  # turned face: rings of fine grooves round a centre
-        m, t, b = principled('spun', (.6, .59, .585), Metallic=.72, Roughness=.3); cx, cy = spec['at']
+        m, t, b = principled('spun', (.68, .665, .64), Metallic=.92, Roughness=.3); cx, cy = spec['at']
         c = node(t, 'ShaderNodeTexCoord'); s = node(t, 'ShaderNodeVectorMath', operation='SUBTRACT'); s.inputs[1].default_value = (cx / 100, -cy / 100, 0)
         sp = node(t, 'ShaderNodeSeparateXYZ'); cb = node(t, 'ShaderNodeCombineXYZ'); L = node(t, 'ShaderNodeVectorMath', operation='LENGTH')
         t.links.new(c.outputs['Object'], s.inputs[0]); t.links.new(s.outputs[0], sp.inputs[0]); t.links.new(sp.outputs[0], cb.inputs[0]); t.links.new(sp.outputs[1], cb.inputs[1])
@@ -128,7 +128,7 @@ def build(folder):
         me.polygons.foreach_set('loop_start', np.arange(0, T.size, 3, dtype=np.int32)); me.update(calc_edges=True)
         me.polygons.foreach_set('use_smooth', np.ones(len(T), bool)); me.normals_split_custom_set_from_vertices(N.astype(np.float32))
         k = json.dumps(o['mat'], sort_keys=True); mats[k] = mats.get(k) or material(o['mat']); me.materials.append(mats[k])
-        ob = bpy.data.objects.new(o['layer'] + str(i), me); ob['layer'] = o['layer']; ob['clear'] = o['mat']['kind'] == 'clear'; sc.collection.objects.link(ob); objs.append(ob)
+        ob = bpy.data.objects.new(o['layer'] + str(i), me); ob['layer'] = o['layer']; ob['clear'] = 'tint' in o['mat'] or 'case' in o['mat']; sc.collection.objects.link(ob); objs.append(ob)
         if o['mat']['kind'] == 'clear': ob.location.z = .015
     bpy.ops.mesh.primitive_plane_add(size=60); pl = bpy.context.object; pl.name = 'paper'
     m = principled('paper', (.035, .033, .04) if D else (.88, .88, .885), Roughness=1, **{'Specular IOR Level': 0})[0]; pl.data.materials.append(m)

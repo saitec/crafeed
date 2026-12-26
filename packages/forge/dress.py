@@ -6,7 +6,7 @@ from scipy import ndimage as nd
 HERE=os.path.dirname(os.path.abspath(__file__)); FILE=HERE+'/wall.npz'
 lin=lambda a:np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4); srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,1)**(1/2.4)-.055)
 # what one full wall of each plastic lets through, and what a thin floor of it looks like. Measured on the originals, linear light
-DEEP=dict(violet=(.105,.012,.42),teal=(.002,.13,.30),blue=(.004,.07,.52),navy=(.004,.028,.27),orange=(.72,.085,.002),caramel=(.80,.24,.012),amber=(.97,.42,.002),pink=(.62,.012,.07),red=(.80,.020,.010),green=(.16,.40,.002),yellow=(.92,.55,.02),clear=(.115,.13,.145),glass=(.17,.27,.32),smoke=(.02,.022,.03))
+DEEP=dict(violet=(.105,.012,.42),teal=(.002,.13,.30),blue=(.004,.07,.52),navy=(.004,.028,.27),orange=(.72,.085,.002),caramel=(.80,.24,.012),amber=(.97,.36,.002),pink=(.62,.012,.07),red=(.80,.020,.010),green=(.16,.40,.002),yellow=(.92,.55,.02),clear=(.115,.13,.145),glass=(.17,.27,.32),smoke=(.02,.022,.03))
 N,M=720,96   # angles, depths; one depth step is .3 unit
 def split(c,T):
     """linear colour -> (t,h) so that c = h + (1-h) * T**t"""
@@ -30,7 +30,7 @@ def field(poly,W,H,K,x0=0,y0=0):
     """distance in from the outline and which way the wall faces, for every pixel"""
     X,Y=np.meshgrid(x0+(np.arange(W)+.5)/K,y0+(np.arange(H)+.5)/K); p=shapely.points(X.ravel(),Y.ravel()); b=poly.boundary; shapely.prepare(b); shapely.prepare(poly); d=shapely.distance(b,p); d=np.where(shapely.contains_xy(poly,X.ravel(),Y.ravel()),d,-d).reshape(H,W); return d,X,Y
 # how much of a wall's depth the light meets in the floor. The colour follows from that: thin is pale and bright, deep is saturated
-THIN=dict(red=.52,orange=.42,amber=.42,yellow=.4,green=.36,smoke=.32,caramel=.36,clear=.13,glass=.10,blue=.23,navy=.4,violet=.23,teal=.22,pink=.24)
+THIN=dict(red=.34,orange=.42,amber=.30,yellow=.4,green=.36,smoke=.24,caramel=.44,clear=.13,glass=.10,blue=.23,navy=.4,violet=.23,teal=.22,pink=.24)
 def dress(img,K,cases,cover=None,seed=0):
     """img: linear, paper = 1. cover: 1 where something solid lies on top of the plastic"""
     H,W=img.shape[:2]; out=img.copy(); L=np.array([.2126,.7152,.0722])

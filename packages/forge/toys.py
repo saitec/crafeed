@@ -5,7 +5,7 @@ from shape import *
 from shapely.geometry import Polygon
 import shapely.affinity as aff
 HERE=os.path.dirname(os.path.abspath(__file__))
-STEEL=dict(kind='steel',rgb=[.56,.56,.57]); WHITE=dict(kind='white'); INK=dict(kind='gloss',rgb=[.012,.012,.015],rough=.2); BLACK=dict(kind='rubber',rgb=[.035,.035,.04]); BRASS=dict(kind='gold')
+STEEL=dict(kind='steel',rgb=[.66,.645,.62]); WHITE=dict(kind='white'); INK=dict(kind='gloss',rgb=[.012,.012,.015],rough=.2); BLACK=dict(kind='rubber',rgb=[.035,.035,.04]); BRASS=dict(kind='gold')
 SMOKE=[.016,.016,.020] # for the brands whose logo is black: dark enough to read, clear enough to see the springs
 gloss=lambda *c,**k:dict(kind='gloss',rgb=list(c),**k); clear=lambda c:dict(kind='clear',rgb=list(c))
 def spun(x,y): return dict(kind='spun',at=[float(x),float(y)])
@@ -21,7 +21,7 @@ class Toy:
     def shell(s,poly,rgb,layer='shell',up=0,**k):
         k={**dict(wall=9,H=32,floor=6,ledge=2.5,ledge_h=15,pr=1.5,lip=3),**k}
         for g in getattr(poly,'geoms',[poly]):
-            s.out.append(g); s.add(shell(g,**k),clear(rgb),layer,up)
+            s.out.append(g); s.add(shell(g,**k),dict(clear(rgb),case=1),layer,up)
             # the brand's colour is what a full wall lets through; dress.py puts the measured wall on it
             s.info.setdefault('cases',[]).append(dict(layer=layer,tone=[round(float(c),4) for c in rgb],k=round((k['wall']+k['ledge'])/21,3),floor=0,poly=[[[round(x,2),round(y,2)] for x,y in q.coords] for q in (g.exterior,*g.interiors)]))
         return s
@@ -37,7 +37,7 @@ class Toy:
         return s
     def screws(s,*xy,r=7,z=6,layer='fix'):
         r*=1.14
-        for i,(x,y) in enumerate(xy): s.add(plate(disc(x,y,r*.8),z-.6,z+1.9,.3),BLACK,layer); s.add(screw(x,y,z,r,turn=.35+i*1.1),dict(kind='steel',rgb=[.60,.595,.585],rough=.3),layer)
+        for i,(x,y) in enumerate(xy): s.add(plate(disc(x,y,r*.8),z-.6,z+1.9,.3),BLACK,layer); s.add(screw(x,y,z,r,turn=.35+i*1.1),dict(kind='steel',rgb=[.74,.72,.69],rough=.27),layer)
         return s
     def collar(s,a,b,r,z,mat=WHITE,layer='fix'): return s.add(lathe(a,b,[(0,r-1.6),(.12,r),(.88,r),(1,r-1.6)],z),mat,layer)
     def coil(s,a,b,R,layer,z=16,wire=1.4,turns=None,tail=0,mat=STEEL): return s.add(spring(a,b,R,wire,turns or max(4,math.dist(a,b)/(wire*4.6)),z,tail),mat,layer)
