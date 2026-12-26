@@ -53,12 +53,14 @@ def looker(t):
 def layers(t): look,S,b,K,_=looker(t); d=f'{HERE}/out/{t}'; return {n:(look(raw(d+f'/l_{"p_"+n if n else "body"}.png'),n,m),m,K) for n in ['']+list(S['boxes']) for m in [mask(d+f'/m_{"p_"+n if n else "body"}.png')]}
 CLEAR={'review':([(206,206,149),(320,320,17)],(.52,.34,1.))}   # glass with no colour of its own: circles, in units of the machine, and the colour it takes from its rim
 SOLID={'piggy':[(454,285,40,52),(346,238,34,34)]}   # parts of a case that are not floor
+ROOM={'shop':(311,223,415,449)}   # somebody left the light on in there
 LIT=('scooter','pencil')   # hardly any clear floor, and better left bright
 def night(c,m,K,t):
     """a clear floor is clear: on a dark page the night shows behind it. Finds the pale floors of a case and gives the dark, coloured layer that is laid over them by night"""
     hi=c.max(-1); sat=(hi-c.min(-1))/np.maximum(hi,.02); far=cv2.distanceTransform((m>.5).astype(np.uint8),cv2.DIST_L2,5)/K; f=np.clip((sat-.05)/.05,0,1)*np.clip((.62-sat)/.12,0,1)*np.clip((hi-.60)/.12,0,1)*np.clip((far-8)/6,0,1); tint=None; a,b=(cv2.cvtColor(c.astype(np.float32),cv2.COLOR_RGB2LAB)[...,i] for i in (1,2)); w=f>.6; d=np.array([a[w].mean(),b[w].mean()]) if w.any() else np.ones(2); f=f*np.clip((((a*d[0]+b*d[1])/np.maximum(np.hypot(a,b)*np.hypot(*d),1e-3))-.80)/.12,0,1)   # one colour only: a gold coin is not a pink floor
     f=f.astype(np.float32)
     for x,y,rx,ry in SOLID.get(t,[]): cv2.ellipse(f,(round(x*K),round(y*K)),(round(rx*K),round(ry*K)),0,0,360,0,-1)
+    if t in ROOM: a,b,c_,d_=(round(v*K) for v in ROOM[t]); f[b:d_,a:c_]=0
     if t in LIT: return None
     if t in CLEAR:
         rings,tint=CLEAR[t]; Y,X=np.mgrid[0:m.shape[0],0:m.shape[1]]
@@ -66,7 +68,7 @@ def night(c,m,K,t):
         f=f*(1-.9*np.clip((hi-.925)/.05,0,1))   # the window still shines in it
     e=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*round(3.5*K)+1,)*2); f=cv2.morphologyEx(cv2.morphologyEx(f.astype(np.float32),cv2.MORPH_CLOSE,e),cv2.MORPH_OPEN,e); n,ids,st,_=cv2.connectedComponentsWithStats((f>.35).astype(np.uint8)); f=f*np.isin(ids,[i for i in range(1,n) if st[i,4]>3000*K*K]); f=cv2.GaussianBlur(f.astype(np.float32),(0,0),2*K)
     if (f>.5).sum()<1200*K*K: return None
-    q=(c*(f>.6)[...,None]).sum((0,1))/(f>.6).sum(); q=np.array(tint) if tint else q-.93*q.min(); return np.broadcast_to((q/q.max()*.40).astype(np.float32),c.shape),f*.78
+    q=(c*(f>.6)[...,None]).sum((0,1))/(f>.6).sum(); q=np.array(tint) if tint else q-.93*q.min(); return np.broadcast_to((q/q.max()*.50).astype(np.float32),c.shape),f*.74
 def pack(t):
     look,S,b,K,mine=looker(t); d=f'{HERE}/out/{t}'; w,h=S['cell']; items={}; solo=S['solo']; bm=mask(d+'/m_body.png'); C=S.get('cases',[]); shot=f'{HERE}/photos/{t}.webp'
     if os.path.exists(shot):   # the photograph takes the place of the render, piece by piece
