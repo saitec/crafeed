@@ -30,7 +30,7 @@ def field(poly,W,H,K,x0=0,y0=0):
     """distance in from the outline and which way the wall faces, for every pixel"""
     X,Y=np.meshgrid(x0+(np.arange(W)+.5)/K,y0+(np.arange(H)+.5)/K); p=shapely.points(X.ravel(),Y.ravel()); b=poly.boundary; shapely.prepare(b); shapely.prepare(poly); d=shapely.distance(b,p); d=np.where(shapely.contains_xy(poly,X.ravel(),Y.ravel()),d,-d).reshape(H,W); return d,X,Y
 # how much of a wall's depth the light meets in the floor. The colour follows from that: thin is pale and bright, deep is saturated
-THIN=dict(red=.24,orange=.36,amber=.26,yellow=.3,green=.25,smoke=.18,caramel=.30,clear=.09,glass=.07,blue=.13,navy=.3,violet=.12,teal=.135,pink=.14)
+THIN=dict(red=.46,orange=.55,amber=.50,yellow=.45,green=.50,smoke=.26,caramel=.62,clear=.12,glass=.07,blue=.27,navy=.36,violet=.20,teal=.29,pink=.24)
 def dress(img,K,cases,cover=None,seed=0):
     """img: linear, paper = 1. cover: 1 where something solid lies on top of the plastic"""
     H,W=img.shape[:2]; out=img.copy(); L=np.array([.2126,.7152,.0722])

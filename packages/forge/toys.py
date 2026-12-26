@@ -5,7 +5,7 @@ from shape import *
 from shapely.geometry import Polygon
 import shapely.affinity as aff
 HERE=os.path.dirname(os.path.abspath(__file__))
-STEEL=dict(kind='steel',rgb=[.66,.645,.62]); WHITE=dict(kind='white'); INK=dict(kind='gloss',rgb=[.012,.012,.015],rough=.2); BLACK=dict(kind='rubber',rgb=[.035,.035,.04]); BRASS=dict(kind='gold')
+STEEL=dict(kind='steel',rgb=[.66,.645,.62]); WIRE=dict(kind='steel',rgb=[.33,.32,.30],rough=.24); WHITE=dict(kind='white'); INK=dict(kind='gloss',rgb=[.012,.012,.015],rough=.2); BLACK=dict(kind='rubber',rgb=[.035,.035,.04]); BRASS=dict(kind='gold')
 SMOKE=[.016,.016,.020] # for the brands whose logo is black: dark enough to read, clear enough to see the springs
 gloss=lambda *c,**k:dict(kind='gloss',rgb=list(c),**k); clear=lambda c:dict(kind='clear',rgb=list(c))
 def spun(x,y): return dict(kind='spun',at=[float(x),float(y)])
@@ -37,10 +37,10 @@ class Toy:
         return s
     def screws(s,*xy,r=7,z=6,layer='fix'):
         r*=1.14
-        for i,(x,y) in enumerate(xy): s.add(plate(disc(x,y,r*.8),z-.6,z+1.9,.3),BLACK,layer); s.add(screw(x,y,z,r,turn=.35+i*1.1),dict(kind='steel',rgb=[.60,.585,.56],rough=.36),layer)
+        for i,(x,y) in enumerate(xy): s.add(plate(disc(x,y,r*.8),z-.6,z+1.9,.3),BLACK,layer); s.add(screw(x,y,z,r,turn=.35+i*1.1),dict(kind='steel',rgb=[.50,.475,.43],rough=.33),layer)
         return s
     def collar(s,a,b,r,z,mat=WHITE,layer='fix'): return s.add(lathe(a,b,[(0,r-1.6),(.12,r),(.88,r),(1,r-1.6)],z),mat,layer)
-    def coil(s,a,b,R,layer,z=16,wire=1.4,turns=None,tail=0,mat=STEEL): return s.add(spring(a,b,R,wire,turns or max(4,math.dist(a,b)/(wire*4.6)),z,tail),mat,layer)
+    def coil(s,a,b,R,layer,z=16,wire=1.4,turns=None,tail=0,mat=WIRE): return s.add(spring(a,b,R,wire,turns or max(4,math.dist(a,b)/(wire*4.6)),z,tail),mat,layer)
     def wheel(s,c,r,layer,z0=8,h=8,holes=5,hr=.18,mat=WHITE):
         p=disc(*c,r)
         for i in range(holes): p=p.difference(disc(*around(c,r*.6,i*2*math.pi/holes+.3),r*hr))

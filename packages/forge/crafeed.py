@@ -103,7 +103,7 @@ def sales():       # coins come down the chute and the last stack grows
     t.note(A=g,B=g2,bell=b,hinge=h,coin=(x,base-7-6*14.4),step=14.4).save()
 def mac():         # the computer the results run on
     t=T.Toy('mac',800,900); O=rr(56,40,744,770,64); F=soften(rr(120,740,680,848,26),4,4); body=soften(O.union(F),0,10); scr=rr(132,112,668,520,26); W=T.gloss(.93,.93,.95)
-    case(t,body,'blue',wall=24,H=50,floor=8,ledge=8,ledge_h=24,pr=30)
+    case(t,body,'blue',wall=24,H=50,ledge=8,ledge_h=24,pr=30)
     t.add(plate(scr.buffer(20),6,30,8,[(scr.buffer(7),9,6)]),T.WHITE,'fix'); t.solid(scr,CHIP,'fix',18,25,3)
     # what a tube needs, down both sides
     for s in (-1,1):
@@ -203,7 +203,7 @@ def frame():       # an empty case; css stretches it round the real ads (border-
     t=T.Toy('frame'); case(t,rr(40,40,472,472,46),'glass',wall=17,H=38,ledge=5,ledge_h=18,pr=24); t.save()
 def coin():        # every customer lives in one of these: white resin, a steel race, balls that run round it
     t=T.Toy('coin'); c=(256,256); W=T.gloss(.90,.905,.92)
-    case(t,disc(*c,226),'glass',wall=12,H=38,floor=5,ledge=2,ledge_h=12,pr=20)
+    case(t,disc(*c,226),'glass',wall=12,H=38,ledge=2,ledge_h=12,pr=20)
     t.solid(ring(*c,214,210),T.STEEL,'fix',5,20,1.9); t.solid(ring(*c,187,183),T.STEEL,'fix',5,20,1.9); t.solid(ring(*c,210,187),T.gloss(.50,.52,.56),'fix',5,7,.6)
     t.solid(disc(*c,183),W,'fix',5,14,3); t.solid(ring(*c,183,171),W,'fix',11,31,5.6)
     b=(256,57.5); t.solid(disc(*b,11.4),T.STEEL,'p:ball',8,31,11.3); t.solid(disc(256,57.5,11.4),dict(kind='clear',rgb=[.98,.22,.01]),'p:gem',8,31,11.3)
