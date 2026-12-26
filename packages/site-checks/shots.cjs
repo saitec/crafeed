@@ -4,7 +4,7 @@ const path = require('path'), fs = require('fs'), { run } = require('./browser.c
 const OUT = path.join(__dirname, '../../docs/screenshots'); fs.mkdirSync(OUT, { recursive: true })
 // name: [page, where to stop, dark, what to do first]
 const HOME = { top: 0, layers: '#layers', sorter: '#sort .wide', ways: '#ways', monday: '#monday', services: '.do', results: '.proof', founders: '#words', customers: '#table', note: '#contact', end: 'footer' }
-const STOPS = { ...Object.fromEntries(Object.entries(HOME).map(([n, at]) => ['home-' + n, ['home', at]])), 'home-inside': ['home', '#layers .rack', false, () => document.querySelectorAll('#layers .pick button')[2].click()], 'home-score': ['home', '#score', false, () => document.querySelector('.bet').click()], 'home-roast': ['home', '#contact', false, () => document.querySelector('#k-audit').click()],
+const STOPS = { ...Object.fromEntries(Object.entries(HOME).map(([n, at]) => ['home-' + n, ['home', at]])), 'home-inside': ['home', '#train', false, () => document.querySelector('.part .m').click()], 'home-score': ['home', '#score', false, () => document.querySelector('.bet').click()], 'home-roast': ['home', '#contact', false, () => document.querySelector('#k-audit').click()],
   ...Object.fromEntries(['top', 'layers', 'sorter', 'services', 'results', 'customers', 'note'].map((n) => ['dark-' + n, ['home', HOME[n], true]])),
   'work': ['work', 0], 'work-ads': ['work', '.ads'], 'case': ['cosmix', 0], 'case-pictures': ['cosmix', '.pics'], 'customers': ['customers', 0], 'customers-shelves': ['customers', '.aisles'], 'services': ['services', 0], 'how': ['how', 0], 'how-life': ['how', '.life'], 'about': ['about', 0], 'reading': ['reading', 0], 'questions': ['questions', 0] }
 ;(async () => {

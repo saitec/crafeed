@@ -1,10 +1,12 @@
 # Crafeed
 
-The Crafeed website. Every ad has layers, so everything here is see-through: an ad cast in clear plastic whose layers slide apart, a computer with a disk in it, a machine full of balls, and every customer's logo rebuilt in clear plastic. Press things. They all do something.
+The Crafeed website. Crafeed is a performance marketing agency, and everything here is see-through: a shopping bag with a whole business running inside it, a computer with a disk in it, a machine full of balls, and every customer's logo rebuilt in clear plastic. Press things. They all do something.
 
-![The home page, with an ad cast in clear plastic](docs/screenshots/laptop-home-top.jpg)
+![Somebody presses the bag. Wheels turn, a coin goes up in a lift and rolls home](docs/gifs/laptop-top.gif)
 
 **Hosted version: [saitec.github.io/crafeed](https://saitec.github.io/crafeed/).** Change a line, push it, and it's live a few minutes later. That's the whole idea of this repo. The rest of this page is how to keep it that way.
+
+**Rather watch?** [The tour](https://saitec.github.io/crafeed/tour/) has the films, on a laptop and on a phone. No sound.
 
 | Read this | If you are |
 |---|---|
@@ -14,6 +16,15 @@ The Crafeed website. Every ad has layers, so everything here is see-through: an 
 | [docs/tour.md](docs/tour.md) | here for the pictures |
 | [docs/map.md](docs/map.md) | looking for a page, or wondering what happens when you press something |
 | [docs/quality-bar.md](docs/quality-bar.md) | wondering if something is good enough |
+
+## What happens when you press things
+
+| | |
+|---|---|
+| ![Strategy, creative and sales on one shaft](docs/gifs/laptop-layers.gif) | ![Balls falling through pegs](docs/gifs/laptop-sorter.gif) |
+| Strategy, creative and sales share one shaft. Start one and the rest follow. | Most ads miss. Pour some in and see. |
+| ![A computer loading a customer's results](docs/gifs/laptop-results.gif) | ![Customer logos being thrown around a table](docs/gifs/laptop-customers.gif) |
+| Pick a customer and the computer loads what happened. | Every customer's logo, loose on a table. Yes, you can throw them. |
 
 ## Start here
 
@@ -51,9 +62,9 @@ apps/web/                     the website
   dist/                       what gets published (made by the build, never edited)
 packages/
   forge/                      where the machines are moulded, lit and filmed
-  site-checks/                opens the site like a visitor would and complains
+  site-checks/                opens the site like a visitor would and complains, takes the pictures, shoots the films
 skills/go-live/               the recipe for doing all this to another repo
-docs/                         screenshots, the tour, the map, the quality bar
+docs/                         screenshots, films, GIFs, the tour, the map, the quality bar
 .github/workflows/site.yml    checks every push, then puts main live
 ```
 
@@ -100,10 +111,6 @@ To use your own domain, type it in on that same screen and follow what GitHub sa
 
 Something bad went live? Don't fix it in a panic. On GitHub, open the pull request that caused it and press **Revert**, then merge. The old version is back as soon as the checks pass.
 
-### The Claude version
-
-The site also exists as a Claude artifact, which is where it was made. **That copy does not update from GitHub.** If you want both the same, ask Claude to publish `apps/web/dist` to the artifact after you merge. Treat this repo as the truth.
-
 ## What keeps it good
 
 The checks open the site in a real browser on a phone-sized and a laptop-sized screen. Here's what each one protects.
@@ -114,7 +121,7 @@ The checks open the site in a real browser on a phone-sized and a laptop-sized s
 | `words` | an em dash or a word we don't use sneaks in |
 | `weightPhone`, `weightLaptop` | too much has to load before the first machine runs |
 | `machines` | a machine is missing, comes up empty, or never settles after a press |
-| `layers` | the ad stops opening layer by layer |
+| `layers` | a push on the first of the three machines stops reaching the others |
 | `dark` | the site forgets you like it dark |
 | `pagesPhone`, `pagesLaptop` | anything scrolls sideways, text is tiny, a button is too small, or a link goes nowhere |
 | `form` | the form stops writing the right email |
@@ -133,7 +140,7 @@ npm run check && echo "safe to push"
 node packages/site-checks/check.cjs scroll weight
 ```
 
-**Weight is the one to watch.** The first machine runs after about 604 KB on a phone and 665 KB on a laptop. The limits are 700 KB and 1,100 KB. The rest arrives as you scroll near it. One careless picture can undo that, so when the weight check fails, make the picture smaller. Don't raise the limit.
+**Weight is the one to watch.** The first machine runs after about 608 KB on a phone and 710 KB on a laptop. The limits are 700 KB and 1,100 KB. The rest arrives as you scroll near it. One careless picture can undo that, so when the weight check fails, make the picture smaller. Don't raise the limit.
 
 **What the checks can't tell you.** They run on a machine without a graphics card. They'll catch a broken page, never a choppy one. After any change to a machine, scroll the page on a real phone, ideally an old one. Nobody can hear the button sounds from here either.
 
@@ -143,7 +150,7 @@ node packages/site-checks/check.cjs scroll weight
 
 Agents like Claude Code open `AGENTS.md` first (`CLAUDE.md` just points to it). It tells them where things are, what they must never do, and how to prove a change works. A few habits get much better work out of them:
 
-- **Say what you want to see, not which file to edit.** "Make the gears in the ad turn slower" is enough.
+- **Say what you want to see, not which file to edit.** "Make the gears in the bag turn slower" is enough.
 - **Ask for a screenshot.** `npm run shots` takes every picture in this repo again. An agent that hasn't looked at the page is guessing.
 - **Let the checks argue for you.** An agent that says "done" with a failing check isn't done.
 - **When you correct it twice, write it down.** Put the rule in `AGENTS.md`, in one line. That's how it learns for good.
@@ -178,10 +185,20 @@ npm install --workspace packages/site-checks playwright@latest
 
 Run the checks after, and look for newer versions of the `actions/…` lines in `.github/workflows/site.yml`.
 
-**When the look changes.** Take the screenshots again so this page stays honest:
+**When the look changes.** Take the screenshots again and shoot the films again, so this page stays honest. The films need `ffmpeg` and about ten minutes:
 
 ```bash
 npm run shots
+```
+
+```bash
+npm run film
+```
+
+If the top of the page changed, so should the picture people see when they share the link:
+
+```bash
+node packages/site-checks/share.cjs
 ```
 
 **When you win a new customer.** See [packages/forge](packages/forge/README.md).
@@ -193,6 +210,7 @@ The way this repo is set up is a skill you can reuse. It lives in [skills/go-liv
 ## Still not perfect
 
 - Nobody has measured how smooth it is on real phones.
+- The film has no sound, and nobody has listened to the page itself.
 - Several logos were rebuilt from small files from the old site. If a brand has a better file, put it in `packages/forge/logos` and mould it again.
 - The ads and portraits are small files from the old site too. They go a bit soft on very large screens.
 - "We promise outcomes" is a promise. Make sure the contracts say the same.

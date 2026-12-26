@@ -4,8 +4,7 @@ from PIL import Image
 P=os.path.dirname(os.path.abspath(__file__))+'/photos/'
 # parts of the picture to look in, 0 to 1: x0,y0,x1,y1, how bright the steel is, and whether everything in it turns (True) or only what is yellow
 LINE,COIN=.84,1
-WHERE=dict(strategy=[(0,0,.72,.7,LINE,False),(.27,.86,.7,.96,COIN,False)],sales=[(.09,.32,.44,.48,LINE,False),(.104,.56,.565,.722,COIN,False),(.32,.81,.6,.945,COIN,False)],creative=[(.09,.58,.36,.705,LINE,False)],
-           advert=[(.392,.386,.467,.484,COIN,True),(.825,.805,.915,.835,COIN,True)],mac=[(0,0,1,1,LINE,False)],sorter=[(0,0,1,1,LINE,False)],piggy=[(0,0,1,1,.88,False)])
+WHERE=dict(mac=[(0,0,1,1,LINE,False)],piggy=[(0,0,1,1,.88,False)])
 def steel(p,where):
     im=Image.open(p); al=im.getchannel('A') if im.mode=='RGBA' else None; a=np.asarray(im.convert('RGB'),np.float32)/255; H,W=a.shape[:2]; m=np.zeros((H,W),np.float32); k=np.ones((H,W),np.float32); hsv=cv2.cvtColor(a,cv2.COLOR_RGB2HSV); h,s=hsv[...,0],hsv[...,1]
     yellow=np.clip((h-26)/6,0,1)*np.clip((66-h)/6,0,1)*np.clip((s-.16)/.14,0,1)

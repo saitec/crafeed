@@ -4,7 +4,7 @@ import json,html,os,shutil,re,struct,sys
 os.chdir(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,'.'); sys.dont_write_bytecode=True
 from words import *
 E=html.escape; SHEETS=json.load(open('site/machines/sheets.json'))
-BIG={n:round((SHEETS[n]['cell'][0]+128)*1.5) for n in 'advert creative strategy sales mac sorter calendar chai flame mark'.split()}
+BIG={n:round((SHEETS[n]['cell'][0]+128)*(2 if n in 'bag play knight tag' else 1.5)) for n in 'bag play knight tag mac sorter calendar chai flame mark'.split()}
 def M(n,label='',cls='',style='',attrs='',small=False,eager=False,wide=''):
     """a machine: a picture for the day and one for the night. The live canvas is added when somebody touches it (machine.js). With a label it is a button, without one it is part of the button round it. small: beside words"""
     s=SHEETS[n]; x0,y0,x1,y1=s['bounds']; W,H=s['cell'][0]+128,s['cell'][1]+128; w,h=x1-x0,y1-y0; tag='button' if label else 'span'; a=f'type="button" aria-label="{E(label)}"' if label else 'aria-hidden="true"'; i='.i' if small else ''
@@ -33,21 +33,21 @@ def reel(files,name,cls=''):
     """a clear case with more than one picture in it. Press, and the next one slides in"""
     im=''.join(f'<img {"src" if i==0 else "data-src"}="{pic(f)}" alt="{E(name)}, picture {i+1}" loading="lazy"{" class=on" if i==0 else ""}>' for i,f in enumerate(files)); return f'<button class="case reel {cls}" type="button" aria-label="{E(name)}. Show the next one">{im}</button>'
 def proof(k,line): c=C[k]; return f'<a class="proof-line" href="#{k}"><b>{c[1]} {c[2]}</b><span>{NAMES[k]}. {line}</span></a>'
-WIDE=dict(petsy=2.35,cosmix=3.7,oddgiraffe=3.5,countrybean=4.5)
-say=lambda k:f'<a class="word" style="--w:{WIDE[k]}" href="#{k}" aria-label="{E(NAMES[k])}, {C[k][1]} {C[k][2]}">{M(k,small=True)}</a>'
+# press the bag and it pays out: a real result, from a real customer. The first one is there before anybody presses
+def paid(c,i): k,num,what=c[:3]; return f'<a href="#{k}"{" hidden" if i else ""}>{M(k,small=True,style=f"--w:{min(4.4,1.75*ratio(k)**.5):.2f}")}<span><b>{num}</b> {what}</span></a>'
 hero=f"""<section class="hello wrap" id="hello">
-  <h1>You want *sales*. The&nbsp;ads are *our&nbsp;problem*. Ask {say('petsy')}, {say('cosmix')}, {say('oddgiraffe')} or {say('countrybean')}.</h1>
-  <div class="start"><p class="big">Most agencies hand you ads and wish you luck. We sign up for what happens after.</p>
-    <div class="acts"><a class="key" href="#contact" data-pick="k-call">Let's grab chai</a><a class="key clear" href="#contact" data-pick="k-audit">Roast my ads</a></div></div>
-  <div class="ad">{M('advert','An ad, cast in clear plastic. Press it and the whole thing runs',eager=True)}</div>
+  <h1>We own *the outcome*.</h1>
+  <div class="start"><p>Sales, ads, and everything in between.</p>
+    <a class="key" href="#contact" data-pick="k-audit">Roast my ads</a>
+    <div class="paid" id="paid" aria-live="polite">{''.join(paid(c,i) for i,c in enumerate(CASES))}</div></div>
+  <div class="ad">{M('bag','A blue shopping bag with wheels, a lift and coins inside. Press it to see what came out for our customers',eager=True,wide='(max-width: 900px) 82vw, 44vw')}</div>
 </section>"""
 hero=B_(hero)
-layers=B_(f"""<section class="layers wrap" id="layers">
-  <h2>Every ad has *layers*. We work on all of them, and make them *agree with each other*.</h2>
-  <div class="rack" id="rack" data-at="0"><div class="rod a" aria-hidden="true">{M('rail',attrs='data-still')}</div><div class="rod b" aria-hidden="true">{M('rail',attrs='data-still')}</div>
-    {''.join(f'<div class="slab" style="--i:{i}" data-i="{i}">{M("advert" if k=="ad" else k,n+". Slide it out",wide="(max-width: 700px) 74vw, 40vw")}</div>' for i,(k,n,_) in reversed(list(enumerate(LAYERS))))}</div>
-  <div class="pick" role="group" aria-label="Pick a layer" data-for="rack">{''.join(f'<button type="button" aria-pressed="{"false" if i else "true"}">{n}</button>' for i,(k,n,_) in enumerate(LAYERS))}</div>
-  <div class="tell" aria-live="polite">{''.join(f'<p class="big"{" hidden" if i else ""}>{t}</p>' for i,(_,_,t) in enumerate(LAYERS))}</div>
+def part(k,n,t): x0,y0,x1,y1=bound(k); return f'<li class="part"><div class="stand">{M(k,n+". Press it, and it passes it on",style=f"--w:{x1-x0:g};--y:{y0:g}",wide="(max-width: 700px) 80vw, 30vw")}</div><h3>{n}</h3><p>{t}</p></li>'
+layers=B_(f"""<section class="layers" id="layers">
+  <div class="wrap"><h2>Strategy, creative and sales usually meet on the blame call. *Ours move together.*</h2></div>
+  <div class="train" id="train" tabindex="-1"><div class="line"><div class="shaft" aria-hidden="true">{M('rail',attrs='data-still')}</div>
+    <ol>{''.join(part(*p) for p in PARTS)}</ol><i class="bead" aria-hidden="true">{M('bead',attrs='data-still')}</i><i class="bead" aria-hidden="true">{M('bead',attrs='data-still')}</i></div></div>
 </section>""")
 two=lambda:f'<div class="two"><div><h3>The agents</h3><ul>{"".join(f"<li>{x}</li>" for x in AGENTS)}</ul></div><div><h3>The humans</h3><ul>{"".join(f"<li>{x}</li>" for x in HUMANS)}</ul></div></div>'
 sorter=B_(f"""<section class="sort wrap" id="sort">
@@ -74,7 +74,7 @@ services=B_(f"""<section class="do wrap" id="do">
 </section>""")
 def slide(c,i): k,num,what,tr,did,got,u,im,line,col=c; f=pic(im[0] if k=="petsy" else "b_"+k); return f'<div class="slide"{" hidden" if i else ""}><img {"data-src" if i else "src"}="{f}" alt="From {E(NAMES[k])}" loading="lazy"><div><strong>{num}</strong><em>{what}</em></div></div>'
 results=B_(f"""<section class="proof wrap" id="proof">
-  <h2>It *worked* for them. Press the computer, there's a disk in it.</h2>
+  <h2>That outcome we keep going on about, *with receipts*. Press the computer.</h2>
   <div class="mac">{M('mac','See-through computer. Press for the next story')}<div class="screen" style="left:{(SCR[0]-mb[0])/mw*100:.2f}%;top:{(SCR[1]-mb[1])/mh*100:.2f}%;width:{(SCR[2]-SCR[0])/mw*100:.2f}%;height:{(SCR[3]-SCR[1])/mh*100:.2f}%">{''.join(slide(c,i) for i,c in enumerate(CASES))}</div></div>
   <div class="story"><div class="pick" role="group" aria-label="Pick a brand">{''.join(f'<button type="button" aria-pressed="{"false" if i else "true"}">{NAMES[c[0]]}</button>' for i,c in enumerate(CASES))}</div>
   <div class="tell" aria-live="polite">{''.join(f'<div{" hidden" if i else ""}><p class="big">{tr}</p><p class="big"><b>{got}{" "+line if k in ("cosmix","necesera") else ""}</b></p><a href="#{k}">See what we did</a></div>' for i,(k,num,what,tr,did,got,u,im,line,col) in enumerate(CASES))}</div></div>
@@ -105,7 +105,7 @@ customers+=f'<section class="wrap kept"><h2>What <b>keeps coming up</b>.</h2><ul
 customers+=B_(f'<section class="wrap aisles"><h2>You probably have *some of these at home*. Here they are, sorted by where you\'d look for them.</h2>{"".join(f"""<div class="aisle"><h3>{h}</h3><div class="logos">{"".join(logo(k,E(NAMES[k])+". Press it") for k in ks)}</div></div>""" for h,ks in AISLE)}</section>')
 shelf=[k for k in SHELF if os.path.exists(f'site/img/b_{k}.webp')]
 customers+=B_(f'<section class="wrap stock"><h2>*The actual products.* We had to try them all. For work.</h2><ul class="grid">{"".join(f"""<li><span class="case"><img src="img/b_{k}.webp" alt="A product from {E(NAMES[k])}" loading="lazy"></span><p><b>{NAMES[k]}</b></p></li>""" for k in shelf)}</ul><p class="src">Photos from the brands themselves.</p></section>')
-svc=top('What we take *off your plate*.','One team for all of it, so nobody gets to say "that\'s the other agency".')+''.join(f"""<section class="wrap svc{" flip" if i%2 else ""}" id="do-{k}">{M(k,f"{n}. Press it",'toy')}<div><h2><b>{n}</b></h2><p class="big">{s}</p><p>{l}</p><ul>{"".join(f"<li>{x}</li>" for x in p)}</ul></div></section>""" for i,(k,n,s,l,p) in enumerate(DO))
+svc=top('*How you get there*, all under one roof.','One team for all of it, so nobody gets to say "that\'s the other agency".')+''.join(f"""<section class="wrap svc{" flip" if i%2 else ""}" id="do-{k}">{M(k,f"{n}. Press it",'toy')}<div><h2><b>{n}</b></h2><p class="big">{s}</p><p>{l}</p><ul>{"".join(f"<li>{x}</li>" for x in p)}</ul></div></section>""" for i,(k,n,s,l,p) in enumerate(DO))
 how=top('Ads go in. *Sales come out.*',"That's the whole company, and it's also our logo: one long feed, folded once. This page is about what happens at the fold.",M("mark","The Crafeed mark. Press to unfold it",'toy'))
 how+=f'<section class="wrap kept"><h2>What we\'re <b>trying to do</b>.</h2><ul>{"".join(f"<li><h3>{h}</h3><p>{t}</p></li>" for h,t in AIM)}</ul></section>'
 how+=B_(f'<section class="wrap life"><h2>*How an ad grows up.* Most of them don\'t make it. That\'s the plan.</h2><ol>{"".join(f"""<li>{M(m,f"{h}. Press it")}<h3>{h}</h3><p>{t}</p></li>""" for h,t,m in LIFE)}</ol></section>')
@@ -116,7 +116,7 @@ R={k:read(k) for k in POSTS+['privacy','terms']}
 reading=top('Things *worth reading*.','From our blog. Best with something hot.')+f'<section class="wrap list posts">{"".join(f"""<div class="row"><a href="#{k}"><b>{R[k][0]}</b><span>{POST_NOTE[k]}</span></a></div>""" for k in POSTS)}</section>'
 questions=top('Things people ask us *over chai*.')+f'<section class="wrap ask one"><div>{ask(ASK)}</div></section><section class="wrap gloss"><h2>The three-letter words, <b>explained</b>.</h2><dl>{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a,b in GLOSSARY)}</dl></section>'
 def paper(k,back=True): return view(k,R[k][0],f'<article class="wrap paper"><h1><b>{R[k][0]}</b></h1>{R[k][1]}{f"<p><a href=#reading>More to read</a></p>" if back else ""}</article>')
-pages=view('home','Crafeed. You want sales, the ads are our problem',home)+view('work','Work',work)+''.join(story(i) for i in range(len(CASES)))+view('customers','Customers',customers)+view('services','Services',svc)+view('how','How we work',how)+view('about','About',about)+view('reading','Reading',reading)+''.join(paper(k) for k in POSTS)+view('questions','Questions',questions)+paper('privacy',False)+paper('terms',False)
+pages=view('home','Crafeed. We own the outcome',home)+view('work','Work',work)+''.join(story(i) for i in range(len(CASES)))+view('customers','Customers',customers)+view('services','Services',svc)+view('how','How we work',how)+view('about','About',about)+view('reading','Reading',reading)+''.join(paper(k) for k in POSTS)+view('questions','Questions',questions)+paper('privacy',False)+paper('terms',False)
 
 contact=f"""<section class="contact wrap" id="contact"><form id="form" novalidate>
   <div class="cup"><div data-for="k-call">{M('chai','A glass of cutting chai. Press for a sip')}</div><div data-for="k-audit" hidden>{M('flame','A flame. Press to turn it up')}</div></div>
@@ -137,16 +137,16 @@ foot=f'''<footer class="wrap"><p class="huge">Let us create brands that will <b>
 icon=lambda p:f'<svg viewBox="0 0 24 24" aria-hidden="true">{p}</svg>'
 head=f'''<header id="top"><div class="bar"><a class="brand" href="#home" aria-label="Crafeed, home">{brand}</a>
   <nav id="nav" aria-label="Main"><a href="#work">Work</a><a href="#customers">Customers</a><a href="#services">Services</a><a href="#how">How we work</a><a href="#about">About</a></nav>
-  <div class="ends"><button class="tool-top" id="lamp" type="button" aria-pressed="false" aria-label="Dark mode">{M('bulb',small=True,eager=True)}</button><button class="tool-top" id="snd" type="button" aria-pressed="true" aria-label="Sound">{M('speaker',small=True,eager=True)}</button><a class="key small" href="#contact" data-pick="k-call">Let's grab chai</a><button class="ico" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">{icon('<path class="a" d="M4 8.500h16"/><path class="b" d="M4 15.500h16"/>')}</button></div></div></header>'''
+  <div class="ends"><button class="tool-top" id="lamp" type="button" aria-pressed="false" aria-label="Dark mode">{M('bulb',small=True,eager=True)}</button><button class="tool-top" id="snd" type="button" aria-pressed="true" aria-label="Sound">{M('speaker',small=True,eager=True)}</button><a class="key small" id="up" href="#contact" data-pick="k-call">Let's grab chai</a><button class="ico" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">{icon('<path class="a" d="M4 8.500h16"/><path class="b" d="M4 15.500h16"/>')}</button></div></div></header>'''
 out=f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Crafeed</title>
-<meta name="claude:search" content="Crafeed website. A performance marketing agency for D2C brands that signs up for sales, run on frontier AI agents and some incredible humans. Everything is see-through: an ad cast in clear plastic, its creative, strategy and sales layers on a rail, a ball machine, a clear computer with seven case studies, and every customer logo rebuilt as a clear plastic machine you can press. Light and dark. Chai and a chat, or Roast My Ads.">
+<meta name="claude:search" content="Crafeed website. A performance marketing agency for D2C brands that signs up for sales, run on frontier AI agents and some incredible humans. Everything is see-through: a blue shopping bag with a coin lift inside, a play button, a chess knight and a price tag on one steel shaft, a ball machine, a clear computer with seven case studies, and every customer logo rebuilt as a clear plastic machine you can press. Light and dark. Chai and a chat, or Roast My Ads.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A performance marketing agency for D2C brands. You want sales, the ads are our problem. Frontier AI agents do the fast part, some incredible humans do the tasteful part."><meta name="theme-color" content="#faf9fb">
-<meta property="og:title" content="Crafeed. You want sales. The ads are our problem."><meta property="og:type" content="website"><meta property="og:url" content="{LIVE}"><meta property="og:description" content="Every ad has layers. Come and look inside one."><meta property="og:image" content="{LIVE}img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="A performance marketing agency for D2C brands. We own the outcome: sales, ads, and everything in between. Frontier AI agents do the fast part, some incredible humans do the tasteful part."><meta name="theme-color" content="#faf9fb">
+<meta property="og:title" content="Crafeed. We own the outcome."><meta property="og:type" content="website"><meta property="og:url" content="{LIVE}"><meta property="og:description" content="Go on, press the bag."><meta property="og:image" content="{LIVE}img/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
 <script>{{let t;try{{t=localStorage.getItem('crafeed-lamp')}}catch{{}}document.documentElement.dataset.theme=t==='dark'?'dark':'light';document.documentElement.classList.add('js')}}</script>
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>

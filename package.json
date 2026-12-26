@@ -9,6 +9,8 @@
     "dev": "node packages/site-checks/serve.cjs",
     "check": "npm run build && node packages/site-checks/check.cjs",
     "shots": "npm run build && node packages/site-checks/shots.cjs",
+    "film": "npm run build && node packages/site-checks/film.cjs",
+    "tour": "node packages/site-checks/tour.cjs",
     "deploy": "bash packages/site-checks/deploy.sh",
     "verify": "node packages/site-checks/verify.cjs"
   }

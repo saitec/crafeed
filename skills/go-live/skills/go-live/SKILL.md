@@ -1,6 +1,6 @@
 ---
 name: go-live
-description: Take a GitHub repo live, completely. Use when Sai says "take this live", "push this live", "going live", "set up the repo", "ship this site", or asks for a repo others and agents can keep going. Sets up a tidy monorepo, browser checks, many screenshots, an easy 1,000 to 2,000 word README, one guide for people and one for agents, and a deploy on every push.
+description: Take a GitHub repo live, completely. Use when Sai says "take this live", "push this live", "going live", "set up the repo", "ship this site", "push everything", or asks for a repo others and agents can keep going. Sets up a tidy monorepo, browser checks, many screenshots, films and GIFs of the site in use, an easy 1,000 to 2,000 word README, one guide for people and one for agents, a filled-in About box, a tour page, and a deploy on every push. Also use it for every later push to a repo it set up: pictures, films and docs are remade each time.
 ---
 
 # Go live
@@ -14,6 +14,13 @@ Live means: a stranger or an agent can clone the repo, change one line, push, an
 3. A README of 1,000 to 2,000 words that's easy to read.
 4. A guide for people (`CONTRIBUTING.md`) and one for agents (`AGENTS.md`).
 5. The public site updates itself on every push to `main`.
+6. Films and GIFs of the real site being used, laptop and phone, in `docs/film` and `docs/gifs`. GIFs in the README.
+7. A tour page on the live site that plays them.
+8. The repo's About box filled in: a description nobody else could use, the live address, a few topics.
+9. GitHub Pages stays on.
+10. No Claude credits anywhere: not in the README, the site, commits or pull requests. Commit as Sai, with their GitHub noreply address.
+
+**This is for every push, not just the first.** If the look changed, all the screenshots, films and GIFs are taken again, and the README and tour still tell the truth.
 
 Do all of it. Don't stop at "the code is pushed".
 
@@ -56,6 +63,10 @@ Copy the shape of `templates/check.cjs`: build, serve, open in Chromium, fail wi
 ### 5. Screenshots
 One script takes them all from the built site, so they can be taken again. Every page, laptop and phone, a few stops each. **Look at every one** before using it. Put the best in the README and all of them in `docs/tour.md`.
 
+Then film it. Start from `templates/film.cjs`: it steps the page's clock one frame at a time, so the film is smooth on any computer. One scene per thing worth pressing. Keep each GIF under 3 MB and the films under 10 MB. No sound unless Sai supplies it. Look at frames from every scene.
+
+`templates/tour.cjs` puts the films on a page of their own at `/tour/`. Run it after the checks and before the deploy, so the site itself never carries the weight.
+
 ### 6. Words
 Short, casual, true. No em dashes, no hype.
 
@@ -80,7 +91,10 @@ Copy the repo to an empty folder, follow the README word for word, and run every
 - First push goes to `main` if the repo is empty. After that: branch, pull request, checks, merge.
 - Never force-push `main`, change who can see the repo, or change its settings without asking.
 
-### 10. Watch it land
+### 10. The About box
+Description, website (the live address) and topics, set with `gh repo edit` or the API. Many sessions aren't allowed to. Then don't fight it: put the live address at the top of the README and give Sai the exact text to paste, and where (the gear beside **About**).
+
+### 11. Watch it land
 Follow the first run to the end. Open the live address, laptop and phone, and look. If Pages isn't switched on, give Sai the exact clicks: **Settings, Pages, Deploy from a branch, `gh-pages`, `/ (root)`**. It isn't live until you've seen it live.
 
 ## Hand over
