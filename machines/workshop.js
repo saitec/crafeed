@@ -189,7 +189,8 @@ export class Workshop {
     this.last = 0;
     const tick = (now) => {
       this.raf = requestAnimationFrame(tick);
-      const dt = this.last ? Math.min((now - this.last) / 1e3, 0.05) : 0;
+      // a slow graphics card gets fewer pictures of the same move, never the move in slow motion
+      const dt = this.last ? Math.min((now - this.last) / 1e3, 0.25) : 0;
       this.last = now;
       this.frame(dt);
     };
