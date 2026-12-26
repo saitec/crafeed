@@ -20,7 +20,7 @@ ADS=[('g2','Cosmix','Hydration Mix','the always-active'),('c7','Country Bean','I
 # how we do it: the way, what we mean, the brand that shows it, its number, what happened there
 WAYS=dict(
  leak=('Find the leak before the ad.','A great ad pointing at a broken checkout is a very expensive way to annoy people. So we walk the whole path first, from the first ad to the thank-you page, and write down every place money drips out.','cosmix','Then we rebuilt their Meta and Google from zero.'),
- score=('Make the ad prove it.','Every ad gets a score. Did it stop the scroll? Did it hold on? Did it sell? "The team loved it" is not on the list.','countrybean','These two are from a real Monday with Country Bean. What would you do?'),
+ score=('Make the ad prove it.','Every ad gets a score. Did it stop the scroll? Did it hold on? Did it sell? "The team loved it" is not on the list.','countrybean','These two are from a Monday review with Country Bean. What would you do?'),
  monday=('Move the money on Monday.','Thirty minutes, every week. You bring the chai, we bring the answers.','',''),
  second=('Stay for the second order.','Anyone can buy a first order. We set up the emails, the reminders and the ads that know if someone is new, loyal or drifting. Getting someone to buy twice costs less than finding someone new.','myavni','People found them. Then they stayed.'))
 # product pictures from each brand's own shop

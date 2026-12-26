@@ -1,6 +1,5 @@
 // Gives every .m in the page its seat in the workshop: size, sight, hover, press, let go.
 import { Seat, Workshop } from './machines/workshop.js'
-import SHEETS from './machines/sheets.js'
 const shop = Workshop.shared, wake = () => shop.wake(), seats = new Map(), calm = matchMedia('(prefers-reduced-motion: reduce)')
 shop.calm = calm.matches; calm.addEventListener('change', () => { shop.calm = calm.matches })
 export { shop }
@@ -13,7 +12,6 @@ const size = new ResizeObserver((es) => { for (const e of es) { const s = seats.
 /** a machine nobody can see right now stops, whatever the scroll position says */
 export const rest = (el, off) => { const s = seats.get(el); if (!s || s.off === off) return; s.off = off; s.visible = !!s.inView && !off; s.dirty = true; wake() }
 export function wire(el) {
-  if (SHEETS[el.dataset.m]?.fake) return
   const box = el.firstElementChild, s = new Seat(el.dataset.m, box.lastElementChild, !el.hasAttribute('data-quiet'), (on) => el.toggleAttribute('data-live', on)); seats.set(el, s); shop.add(s)
   size.observe(box); near.observe(el); seen.observe(el)
   // a picture inside a button listens to the whole button

@@ -11,8 +11,9 @@ const STOPS = { 'home-top': ['home', 0], 'home-inside': ['home', 0, false, () =>
   for (const phone of [false, true]) for (const [n, s] of Object.entries(STOPS)) if (only.test(`${phone ? 'phone' : 'laptop'}-${n}`)) jobs.push([phone, n, ...s])
   const worker = async () => { for (let j; (j = jobs.shift());) { const [phone, name, v, at, dark, first] = j
     await run(async (p) => {
+      await p.waitForTimeout(3000)
       if (first) await p.evaluate(first)
       await p.evaluate(([v, at]) => { const e = typeof at === 'string' && document.querySelector(`[data-view="${v}"] ${at}, main > ${at}, body > ${at}`); if (e) scrollTo({ top: e.getBoundingClientRect().top + scrollY - Math.max(90, (innerHeight + 76 - e.offsetHeight) / 2), behavior: 'instant' }) }, [v, at])
-      await p.waitForTimeout(5000); const f = `${phone ? 'phone' : 'laptop'}-${name}.jpg`; await p.screenshot({ path: path.join(OUT, f), type: 'jpeg', quality: 84, timeout: 90000 }); console.log(f) }, { phone, hash: '#' + v, init: `localStorage.setItem('crafeed-lamp','${dark ? 'dark' : 'light'}')`, context: { deviceScaleFactor: 2 } }) } }
+      await p.waitForTimeout(5000); const f = `${phone ? 'phone' : 'laptop'}-${name}.jpg`; await p.screenshot({ path: path.join(OUT, f), type: 'jpeg', quality: 84, timeout: 90000 }); console.log(f) }, { phone, live: false, hash: '#' + v, init: `localStorage.setItem('crafeed-lamp','${dark ? 'dark' : 'light'}')`, context: { deviceScaleFactor: 2 } }) } }
   await Promise.all([worker(), worker()])
 })().catch((e) => { console.error(e.message); process.exit(1) })

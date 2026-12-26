@@ -61,7 +61,7 @@ def slide(c,i): k,num,what,tr,did,got,u,im,line,col=c; return f'<div class="slid
 results=f'''<section class="proof" id="proof"><div class="wrap">
   <h2>It worked for them. <span>Press the computer, there's a disk in it.</span></h2>
   <div class="split"><div class="mac">{M('mac','See-through computer. Press for the next story')}<div class="screen" style="left:{(SCR[0]-mb[0])/mw*100:.2f}%;top:{(SCR[1]-mb[1])/mh*100:.2f}%;width:{(SCR[2]-SCR[0])/mw*100:.2f}%;height:{(SCR[3]-SCR[1])/mh*100:.2f}%">{''.join(slide(c,i) for i,c in enumerate(CASES))}</div></div>
-  <div class="story" aria-live="polite">{''.join(f'<div data-case="{k}"{" hidden" if i else ""}><h3>{NAMES[k]}</h3><p>{tr}</p><p class="got">{got} {line}</p><a class="more" href="#{k}">See what we did{arrow}</a></div>' for i,(k,num,what,tr,did,got,u,im,line,col) in enumerate(CASES))}</div></div>
+  <div class="story" aria-live="polite">{''.join(f'<div data-case="{k}"{" hidden" if i else ""}><h3>{NAMES[k]}</h3><p>{tr}</p><p class="got">{got}{" "+line if k in ("cosmix","necesera") else ""}</p><a class="more" href="#{k}">See what we did{arrow}</a></div>' for i,(k,num,what,tr,did,got,u,im,line,col) in enumerate(CASES))}</div></div>
   <div class="disks" role="group" aria-label="Pick a brand">{''.join(f'<button type="button" aria-pressed="{"false" if i else "true"}" data-case="{c[0]}" aria-label="{NAMES[c[0]]}">{coin(c[0],tag="span")}</button>' for i,c in enumerate(CASES))}</div>
   <p class="sum"><b>5.2×</b> average ROAS, on <b>$30M+</b> of ad spend, for <b>120+</b> D2C brands in food, beauty, fashion and wellness. Powered by <b>7K+</b> cups of chai.</p>
 </div></section>'''

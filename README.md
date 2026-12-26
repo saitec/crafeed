@@ -133,7 +133,7 @@ npm run check && echo "safe to push"
 node packages/site-checks/check.cjs scroll weight
 ```
 
-**Weight is the one to watch.** The first machine runs after about @PHONE KB on a phone and @LAPTOP KB on a laptop. The limits are 700 KB and 1,100 KB. The rest arrives as you scroll near it. One careless picture can undo that, so when the weight check fails, make the picture smaller. Don't raise the limit.
+**Weight is the one to watch.** The first machine runs after about 604 KB on a phone and 665 KB on a laptop. The limits are 700 KB and 1,100 KB. The rest arrives as you scroll near it. One careless picture can undo that, so when the weight check fails, make the picture smaller. Don't raise the limit.
 
 **What the checks can't tell you.** They run on a machine without a graphics card. They'll catch a broken page, never a choppy one. After any change to a machine, scroll the page on a real phone, ideally an old one. Nobody can hear the button sounds from here either.
 
