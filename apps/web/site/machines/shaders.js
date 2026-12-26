@@ -44,6 +44,7 @@ vec3 night(vec3 c) {
   float gel = smoothstep(0.22, 0.6, sat), lum = dot(c, vec3(0.3, 0.6, 0.1));
   c = mix(c, c * mix(1.0, 0.86 + 0.34 * smoothstep(0.08, 0.35, c.g - c.b) * smoothstep(0.0, 0.2, c.r - c.g), uDark), gel);   // gold and orange would go brown, so they keep their light
   c = mix(c, c * 1.28 + 0.02 * smoothstep(0.1, 0.5, c), uDark * gel * smoothstep(0.12, 0.4, max(c.r - max(c.g, c.b) * 2.0, c.b - max(c.r * 1.5, c.g * 1.2))));   // red and blue sink on a dark page, so they get a little more
+  c += uDark * (1.0 - gel) * 0.075 * smoothstep(0.3, 0.04, max(c.r, max(c.g, c.b)));   // black rubber would vanish into the night
   c += gel * uLit * (c * mix(0.10, 0.24, uDark) + c * c * mix(0.08, 0.18, uDark) + lum * mix(0.0, 0.05, uDark)) * (1.0 - 0.45 * uDark * smoothstep(0.45, 0.95, max(c.r, max(c.g, c.b))));
   return c;
 }`
