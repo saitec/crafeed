@@ -4,7 +4,7 @@ The Crafeed website. Every ad has layers, so everything here is see-through: an 
 
 ![The home page, with an ad cast in clear plastic](docs/screenshots/laptop-home-top.jpg)
 
-**It's live at [saitec.github.io/crafeed](https://saitec.github.io/crafeed/).** Change a line, push it, and it's live a few minutes later. That's the whole idea of this repo. The rest of this page is how to keep it that way.
+**Hosted version: [saitec.github.io/crafeed](https://saitec.github.io/crafeed/).** Change a line, push it, and it's live a few minutes later. That's the whole idea of this repo. The rest of this page is how to keep it that way.
 
 | Read this | If you are |
 |---|---|
