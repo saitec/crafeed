@@ -102,8 +102,8 @@ export const ICONS = {
     return {
       casts: () => { const k = clamp(d.x, -14, 26); return [{ name: "shade", x: ux * k, y: uy * k }]; },
       press() { d.target = 22; a.target = 0.05; },
-      release() { d.target = 0; d.v = -320; a.target = 0; a.v = -2.6; },
-      paint(p) { const k = clamp(d.x, -14, 26); p.body(); p.piece("ad", { at: rotate(at.foot, clamp(a.x, -0.13, 0.12)), shadow: S }); p.piece("shade", { at: move(ux * k, uy * k), shadow: HIGH }); },
+      release() { d.target = 0; d.v = -320; a.target = 0; a.v = -3.4; },
+      paint(p) { const k = clamp(d.x, -14, 26); p.body(); p.piece("spring", { at: coil(at.a, at.b, [ux * k, uy * k], O) }); p.piece("ad", { at: rotate(at.foot, clamp(a.x, -0.17, 0.2)), shadow: S }); p.piece("shade", { at: move(ux * k, uy * k), shadow: HIGH }); },
     };
   }),
   // the glass leans in, and there it is: the review everyone skipped, turning to face you
