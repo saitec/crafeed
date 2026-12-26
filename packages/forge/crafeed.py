@@ -199,8 +199,6 @@ def sorter():      # every ball is an ad; most fall to the sides, a few land in 
     for i,(n,c) in enumerate(B): t.add(ball(520+i*20,110,18,13),T.gloss(*c,rough=.12),'p:'+n)
     t.add(ball(550,592,18,13),dict(kind='gold'),'p:gold'); t.info['quiet']=[n for n,_ in B]+['gold']
     t.note(pegs=P,div=[[x,506,628] for x in X],gate=g,ball=[[520+i*20,110] for i in range(4)],gold=(550,592),funnel=[[310,84,504,176],[790,84,596,176]],wall=[58,58,1042,628]).save()
-def frame():       # an empty case; css stretches it round the real ads (border-image)
-    t=T.Toy('frame'); case(t,rr(40,40,472,472,46),'glass',wall=17,H=38,ledge=5,ledge_h=18,pr=24); t.save()
 def coin():        # every customer lives in one of these: white resin, a steel race, balls that run round it
     t=T.Toy('coin'); c=(256,256); W=T.gloss(.90,.905,.92)
     case(t,disc(*c,226),'glass',wall=12,H=38,ledge=2,ledge_h=12,pr=20)
@@ -208,4 +206,4 @@ def coin():        # every customer lives in one of these: white resin, a steel 
     t.solid(disc(*c,183),W,'fix',5,14,3); t.solid(ring(*c,183,171),W,'fix',11,31,5.6)
     b=(256,57.5); t.solid(disc(*b,11.4),T.STEEL,'p:ball',8,31,11.3); t.solid(disc(256,57.5,11.4),dict(kind='clear',rgb=[.98,.22,.01]),'p:gem',8,31,11.3)
     t.info['quiet']=['ball','gem']; t.note(c=c,r=198.5,floor=171,ball=b).save()
-OURS=("coin",'frame','creative','strategy','sales','mac','loupe','mark','chai','timer','flame','sorter')
+OURS=("coin",'creative','strategy','sales','mac','loupe','mark','chai','timer','flame','sorter')
