@@ -5,3 +5,4 @@ shapely
 scikit-image
 opencv-python-headless
 pillow
+fonttools[woff]
