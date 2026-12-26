@@ -81,7 +81,7 @@ def envelope():    # email and SMS: the letter sits on a spring, it wants to be 
     t.info['under']=dict(flap=['p:letter']); t.note(hinge=104,cx=256,a=308,b=372).save()
 def shop():        # Shopify: a shopfront. Pull the awning down and a bag pops up in the window
     t=T.Toy('shop'); case(t,rr(62,172,450,476,30),'green',wall=21,ribs=rib(((288,190),(288,462)),((288,214),(440,214)),((344,190),(344,214)),((396,190),(396,214))),bosses=((288,214,7,0),))
-    f=rr(300,226,404,440,12); t.add(plate(f.difference(rr(311,237,393,364,8)).difference(rr(311,375,393,429,8)),14,38,6),NY,'p:door'); t.solid(disc(310,369,7.5),ST,'p:door',36,48,4)
+    f=rr(298,222,408,454,13); t.add(plate(f.difference(rr(312,236,394,372,8)).difference(rr(312,386,394,440,8)),14,40,6),NY,'p:door'); t.solid(rr(304,228,402,448,9),T.gloss(.80,.93,.70,rough=.4),'p:door',16,22,2); t.solid(disc(312,379,9),ST,'p:door',36,50,5)   # a frosted pane, all the way down
     t.add(plate(rr(92,226,276,440,16).difference(rr(103,237,265,421,9)),14,34,6),NY,'fix')
     coil(t,(184,374),(184,410),25,'p:spring',20,4.4,3); nylon(t,rr(142,404,226,424,7),'fix',12,32,5)   # the bag's spring stands on a shelf
     t.add(tube([(184+27*math.cos(a),290-40*math.sin(a),20) for a in np.linspace(.0,math.pi,30)],4.6),ST,'p:pop'); t.solid(R(Polygon([(134,286),(234,286),(242,376),(126,376)]),8,0),RED,'p:pop',10,36,15); t.solid(R(Polygon([(147,298),(221,298),(222,305),(146,305)]),3,0),T.gloss(.40,.005,.006,rough=.3),'p:pop',34,37,1)
@@ -127,18 +127,19 @@ def piggy():       # feed: the ones that sell get more
     def coin(x,y,z,layer='fix',r=35,a=0,lean=0):
         k=lambda m: leaned(m,(x,y),lean,a+70); t.out.append(disc(x,y,r)); t.add(k(plate(disc(x,y,r),z,z+15,4.5,[(disc(x,y,r*.80),3.6,2.4)])),G,layer); t.add(k(plate(aff.rotate(rr(x-4.6,y-r*.44,x+4.6,y+r*.44,4),a,origin=(x,y)),z+6,z+16,2.6)),G,layer)
     for x,y,z,a in ((186,374,8,-24),(290,376,8,20),(238,350,27,6)): coin(x,y,z,a=a,lean=5,r=40)
-    c=(222,112); coin(*c,26,'p:coin',48); t.solid(rr(176,142,268,160,8),T.BLACK,'fix',8,24,3); nylon(t,rr(156,148,288,176,14),'cap',22,56,12)
+    c=(222,130); coin(*c,26,'p:coin',48); t.solid(rr(176,142,268,160,8),T.BLACK,'fix',8,24,3); nylon(t,rr(156,148,288,176,14),'cap',22,56,12)
     t.note(coin=c,tail=(74,266)).save()
 def switch():      # retire: it did its job. Slide it off, thank you, next
     t=T.Toy('switch'); O=rr(26,116,486,396,140); case(t,O,'blue',wall=21,H=46,screws=((338,176),(338,336)),r=17,ribs=rib(((338,176),(338,336)),((170,218),(420,218)),((170,294),(420,294)),((250,140),(250,218)),((250,294),(250,372))),bosses=((250,218,7,0),(250,294,7,0),(420,218,7,0),(420,294,7,0)))
     c=(156,256); t.add(rod((150,256),(414,256),9,24),ST,'fix'); t.solid(rr(402,196,434,316,15),NY,'fix',8,42,9); coil(t,(246,256),(408,256),25,'p:spring',30,4.8,5.6)
     t.add(plate(disc(*c,88),10,50,14,[(ring(*c,75,70),3,2),(disc(*c,62),8,7)]),NY,'p:knob'); t.solid(R(ring(*c,40,26).difference(Polygon([c,(c[0]-30,c[1]-60),(c[0]+30,c[1]-60)])),3,0),RED,'p:knob',42,54,5); t.solid(rr(c[0]-6.5,c[1]-44,c[0]+6.5,c[1]-2,6),RED,'p:knob',42,55,5)
     t.note(knob=c,on=(358,256),a=(246,256),b=(408,256)).save()
-def review():      # read: a glass over a star. The best headline is usually in a two-star review
+def review():      # read: a glass over what somebody said. The best headline is usually in a two-star review
     t=T.Toy('review'); g,p=turned_((206,206),-45); c=(206,206)
     case(t,soften(unary_union([disc(*c,180),g(rr(166,340,246,592,40))]),3,16),'violet',wall=21,r=16,screws=(p(206,552),),pale=(.80,.72,.95),ribs=rib(*[(T.around(c,70,a),T.around(c,152,a)) for a in [-math.pi/2+math.pi/5+i*2*math.pi/5 for i in range(5)]],r=4),bosses=((*c,74,0),))
     for i in range(4): cup(t,T.around(c,139,i*math.pi/2+.785),T.around(c,158,i*math.pi/2+.785),15,22)
-    q=[T.around(c,(104 if i%2==0 else 50),-math.pi/2+i*math.pi/5) for i in range(10)]; t.solid(R(Polygon(q),12,5),T.gloss(.96,.47,.012,rough=.36),'p:star',14,44,16); t.solid(disc(*c,19),NY,'p:star',38,53,7)
+    b=R(unary_union([rr(112,130,300,258,34),Polygon([(150,240),(208,250),(152,302)])]),9,4); t.solid(b,T.gloss(.96,.47,.012,rough=.36),'p:star',14,42,14)   # the review: a bubble with a star on it
+    q=[T.around((206,197),(52 if i%2==0 else 24),-math.pi/2+i*math.pi/5) for i in range(10)]; t.solid(R(Polygon(q),6,3),NY,'p:star',38,54,7)
     a,b=p(206,424),p(206,512); t.add(rod(p(206,404),p(206,530),7,24),ST,'fix'); coil(t,a,b,19,'p:spring',26,3.6,6); cup(t,p(206,398),a,25,27,'p:slug'); cup(t,b,p(206,528),23,26)
     d=math.radians(45); t.note(c=c,a=a,b=b,dir=(math.cos(d),math.sin(d))).save()
 ICONS=('megaphone','pencil','parcel','scooter','envelope','shop','clapper','flag','piggy','switch','review')
