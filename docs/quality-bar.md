@@ -18,4 +18,5 @@ One idea runs through it. Every ad has layers, so everything is see-through, and
 - Smoothness on real phones is not measured. The machine that built this draws without a graphics card.
 - Nobody has listened to the sounds on the page, only checked that they play.
 - Our own ads and the founder photos are small files from the old site, so they go soft on very large screens.
-- Petsy's shop now belongs to Zigly, so Petsy has our ads but no new product photo. Chaika, Parvati, StarStruck and Beco's old logo have no official files here either.
+- Petsy's shop now belongs to Zigly, so Petsy has our ads but no new product photo.
+- Parvati has no official logo file that we could find, so ours follows the tile on crafeed.com. Ketofy's comes from a photo of the pack. Some of the small print under Parvati, Ketofy, Sleepy Owl and McLeod Russel is set again in a close typeface. Please send the files if you have them.

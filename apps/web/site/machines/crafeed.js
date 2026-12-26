@@ -101,13 +101,14 @@ export const OURS = {
       },
     };
   }),
-  // wind it, let go, and it runs back to the top
-  timer: rig(0.42, (r, at) => {
-    const h = r.add(0, 30, 6), c = r.add(0, 600, 18), [n1, n2, n3] = at.n;
+  // turn the page, and it's Monday again. It's always Monday
+  calendar: rig(0.42, (r, at) => {
+    const f = r.add(1, 120, 9), g = r.add(0, 40, 7), [n1, n2] = at.n;
     return {
-      press() { c.target = 9; h.target = 2.5; },
-      release() { c.target = 0; c.v = -200; h.target = 0; h.v = -9; },
-            paint(p) { const a = h.x; p.piece("crown", { at: move(0, clamp(c.x, -5, 12)), shadow: S }); p.body(); const G = at.g; p.piece("g1", { ...turned(G[0], a, n1), shadow: S }); p.piece("g2", { ...turned(G[1], -a * n1 / n2, n2), shadow: S }); p.piece("g3", { ...turned(G[2], a * n1 / n3, n3), shadow: S }); p.piece("hand", { at: rotate(at.c, a), shadow: { x: 6, y: 9, a: 0.36 } }); p.piece("cap"); },
+      casts: () => [{ name: "page", y: (clamp(f.x, 0.12, 1.03) - 1) * 60 }],
+      press() { f.target = 0.88; g.target = -0.25; },
+      release() { f.target = 0.16; f.v = -3; g.target = 0; g.v = 9; r.cue.after(0.42, () => { f.target = 1; }); },
+      paint(p) { const q = clamp(f.x, 0.12, 1.03); p.body(); p.piece("g1", { ...turned(at.g[0], g.x, n1), shadow: S }); p.piece("g2", { ...turned(at.g[1], -g.x * n1 / n2, n2), shadow: S }); p.piece("page", { at: scale(at.hinge, 1, q), lit: (1 - q) * 0.12, shadow: { x: 4, y: 5 + (1 - q) * 10, a: 0.3 } }); p.piece("cap", { shadow: S }); },
     };
   }),
   // turn it up
