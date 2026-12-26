@@ -30,6 +30,12 @@ def cells(t):
 def cut(photo,at,cell,width,shape,K,mask):
     """one piece out of the photograph, laid back exactly where the render had it, or None if it came back a different shape"""
     s=photo.shape[1]/width; (x,y),(a,b,_,_)=at,cell; M=np.float32([[s/K,0,(x-a)*s],[0,s/K,(y-b)*s]]); out=cv2.warpAffine(photo,M,shape[1::-1],flags=cv2.INTER_AREA|cv2.WARP_INVERSE_MAP if s/K<1.3 else cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE); return out
+def hue(photo,drawn,mask,K):
+    """a brand keeps its own colour: turns the photograph's hue back to the render's, area by area. Light, shine and depth stay the photograph's"""
+    lab=lambda a:cv2.cvtColor(np.clip(a,0,1).astype(np.float32),cv2.COLOR_RGB2LAB); P,D=lab(photo),lab(drawn); z=lambda q:cv2.merge([cv2.GaussianBlur(q[...,i]*mask*(np.hypot(q[...,1],q[...,2])>14),(0,0),14*K) for i in (1,2)])
+    p,d=z(P),z(D); t=np.arctan2(d[...,1],d[...,0])-np.arctan2(p[...,1],p[...,0]); t=(t+np.pi)%(2*np.pi)-np.pi; t=np.where(np.minimum(np.hypot(p[...,0],p[...,1]),np.hypot(d[...,0],d[...,1]))>1,np.clip(t,-.9,.9)*np.where(np.abs(np.arctan2(d[...,1],d[...,0])-1.45)<.4,.3,1),0).astype(np.float32);   # a dark yellow is an amber, never an olive
+    c,s=np.cos(t),np.sin(t); u,v=P[...,1],P[...,2]
+    return np.clip(cv2.cvtColor(cv2.merge([P[...,0],c*u-s*v,s*u+c*v]),cv2.COLOR_LAB2RGB),0,1)
 if __name__=='__main__':
     import pack; os.makedirs(HERE+'/shells',exist_ok=True)
     for t in sys.argv[1:]:

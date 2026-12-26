@@ -54,7 +54,8 @@ def layers(t): look,S,b,K,_=looker(t); d=f'{HERE}/out/{t}'; return {n:(look(raw(
 def pack(t):
     look,S,b,K,mine=looker(t); d=f'{HERE}/out/{t}'; w,h=S['cell']; items={}; solo=S['solo']; bm=mask(d+'/m_body.png'); C=S.get('cases',[]); shot=f'{HERE}/photos/{t}.webp'
     if os.path.exists(shot):   # the photograph takes the place of the render, piece by piece
-        film=cv2.cvtColor(cv2.imread(shot),cv2.COLOR_BGR2RGB).astype(np.float32)/255; cell=shoot.cells(t); _,wide,at=shoot.layout(cell); drawn=look; look=lambda a,n,m: shoot.cut(film,at[n],cell[n],wide,a.shape,K,m) if n in cell else drawn(a,n,m)
+        film=cv2.cvtColor(cv2.imread(shot),cv2.COLOR_BGR2RGB).astype(np.float32)/255; cell=shoot.cells(t); _,wide,at=shoot.layout(cell); drawn=look; brand=f'def {t}(' in open(HERE+'/customers.py').read()
+        def look(a,n,m): q=drawn(a,n,m); f=shoot.cut(film,at[n],cell[n],wide,a.shape,K,m) if n in cell else q; return shoot.hue(f,q,m,K) if brand and n in cell else f
     body=look(b,'',bm); has=(bm>.004).any()
     if has: items['body']=crop(body,bm)
     if os.path.exists(d+'/m_cap.png'): items['cap']=crop(body,mask(d+'/m_cap.png'))
