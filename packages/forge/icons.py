@@ -29,7 +29,7 @@ def coil(t,a,b,R,layer,z=22,wire=3.2,turns=6): t.coil(a,b,R,layer,z,wire*.84,tur
 def oval(c,a,b): return aff.scale(disc(*c,1),a,b)
 def megaphone():   # paid ads: say it louder. The plunger pulls the bell back; let go and it shouts
     t=T.Toy('megaphone'); g,p=turned_((256,256),-18)
-    horn=Polygon(smooth([(92,186),(160,184),(232,166),(300,128),(352,84),(372,76),(372,402),(352,394),(300,350),(232,312),(160,294),(92,292)],14)[:,:2]).buffer(0); grip=Polygon([(136,270),(226,270),(248,452),(166,452)])
+    horn=Polygon(smooth([(92,186),(160,184),(232,166),(300,132),(350,94),(376,70),(398,70),(398,408),(376,408),(350,384),(300,346),(232,312),(160,294),(92,292)],14)[:,:2]).buffer(0); grip=Polygon([(136,270),(226,270),(248,452),(166,452)])
     case(t,g(R(unary_union([R(horn,12,8),grip]),18,14)),'blue',wall=21,screws=(p(203,404),p(317,167)),r=17)
     c=(388,239); t.add(plate(g(oval(c,46,177)),6,50,16,[(g(oval(c,31,158)),43,7)]),NY,'p:mouth')
     t.add(funnel(c,32,159,-7,42,10,-18),T.clear([.05,.27,.84]),'p:mouth')
@@ -112,7 +112,7 @@ def flag():        # race: everyone gets a fair start
     n,m=4,3; w=(486-128-60)/n; hh=(H-60)/m
     for i in range(n):
         for j in range(m):
-            x0=128+30+i*w; y0=30+j*hh; q=[(x,up(x)+y0+.8) for x in np.linspace(x0-.6,x0+w+.6,10)]; g=R(Polygon(q+[(x,y+hh+.2) for x,y in q[::-1]]),3.5,0); t.out.append(g); t.add(plate(g,8,30,9),NY if (i+j)%2 else T.clear([.022,.023,.03]),'p:cloth')
+            x0=128+30+i*w; y0=30+j*hh; q=[(x,up(x)+y0+.8) for x in np.linspace(x0-.6,x0+w+.6,10)]; g=R(Polygon(q+[(x,y+hh+.2) for x,y in q[::-1]]),3.5,0); t.out.append(g); t.add(plate(g,8,30,9),NY if (i+j)%2 else T.clear([.10,.105,.13]),'p:cloth')
     t.add(rod((100,56),(100,452),16,28),dict(kind='steel',rgb=[.40,.40,.41]),'fix'); t.add(ball(100,44,28,28),RED,'fix'); nylon(t,rr(5,434,195,484,24),'fix',5,50,16); t.screws((34,459),(166,459),r=11,z=48)
     for y in (92,268): cup(t,(100,y),(100,y+40),27,30,'p:cloth'); t.solid(rr(112,y+6,152,y+34,9),NY,'p:cloth',20,48,7)
     t.screws((140,112),(140,288),r=9.5,z=47,layer='p:cloth')
@@ -125,15 +125,11 @@ def piggy():       # feed: the ones that sell get more
     t.out.append(box(4,210,60,290))
     t.add(plate(aff.scale(disc(454,285,1),35,47),8,40,13),T.gloss(.84,.13,.26,rough=.16),'fix')
     for y in (270,300): t.solid(aff.scale(disc(452,y,1),7,8.5),T.BLACK,'fix',36,43,3)
-    for x in (181,263): nylon(t,rr(x-7,188,x+7,300,7),'fix',9,34,5)   # a chute: a coin has one way to go, down
-    low=oval((222,297),50,13); nylon(t,low.difference(aff.scale(low,.74,.5)),'fix',26,42,5)   # and a ring where it comes out, over the pile
     G=dict(kind='gold')
     def coin(x,y,z,layer='fix',r=35,a=0,lean=0):
         k=lambda m: leaned(m,(x,y),lean,a+70); t.out.append(disc(x,y,r)); t.add(k(plate(disc(x,y,r),z,z+15,4.5,[(disc(x,y,r*.80),3.6,2.4)])),G,layer); t.add(k(plate(aff.rotate(rr(x-4.6,y-r*.44,x+4.6,y+r*.44,4),a,origin=(x,y)),z+6,z+16,2.6)),G,layer)
-    for x,y,z,a in ((186,374,8,-24),(290,376,8,20),(238,362,27,6)): coin(x,y,z,a=a,lean=5,r=40)
-    coin(222,247,14,a=8,lean=4,r=31)
-    c=(222,147); lip=oval((222,182),62,17); nylon(t,lip,'p:slot',34,52,7); t.solid(oval((222,180),47,8),T.BLACK,'p:slot',48,53,2); t.out.append(lip)   # a slot you can see into, a little from above
-    coin(*c,40,'p:coin',46); nylon(t,R(lip.intersection(box(100,184,340,220)),4,0),'cap',50,64,6)
+    for x,y,z,a in ((168,366,8,-30),(312,366,8,26),(240,372,20,4),(204,306,32,-14),(276,308,32,16)): coin(x,y,z,a=a,lean=5,r=42)   # well fed
+    c=(236,126); coin(*c,30,'p:coin',46); nylon(t,rr(170,146,302,174,13),'cap',34,64,8)   # the slot on its back: a coin goes in, and you see it land
     t.note(coin=c,tail=(74,266)).save()
 def lounger():     # retire: an old ad, on a deck chair, under a parasol. It earned it
     t=T.Toy('lounger').solo('shade'); g,p=turned_((330,100),-8); C,R0,H0,Y=346,138,98,142; w=2*R0/5

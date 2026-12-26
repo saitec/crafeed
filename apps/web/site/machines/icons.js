@@ -88,12 +88,13 @@ export const ICONS = {
   }),
   // in goes the coin, wag goes the tail, up comes another one
   piggy: rig(0.26, (r, at) => {
-    const c = r.add(0, 240, 14), t = r.add(0, 260, 4);
+    const c = r.add(0, 90, 11), t = r.add(0, 260, 4), seen = (y) => (y < 0 ? clamp(1 + (y + 16) / 40) : clamp((192 - y) / 26));
     return {
-      casts: () => [{ name: "coin", y: clamp(c.x, -18, 81), a: 1 - clamp(c.x / 70) }],
+      casts: () => [{ name: "coin", y: clamp(c.x, -60, 194), a: clamp(1 - c.x / 40) * seen(c.x) }],
       press() { c.target = -14; },
-      release() { c.target = 80; c.v = 440; t.v = 9; r.cue.after(0.75, () => { c.target = 0; }); },
-      paint(p) { p.piece("tail", { at: rotate(at.tail, clamp(t.x, -0.5, 0.5)), shadow: S }); p.body(); p.piece("slot"); p.piece("coin", { at: move(0, clamp(c.x, -18, 81)), clip: [0, 0, 512, 189], shadow: { ...S, a: S.a * (1 - clamp(c.x / 24)) } }); p.piece("cap"); },
+      // in it goes, down onto the pile, and the next one comes in from above
+      release() { c.target = 200; c.v = 520; t.v = 9; r.cue.after(0.8, () => { c.x = -58; c.v = 0; c.target = 0; }); },
+      paint(p) { p.piece("tail", { at: rotate(at.tail, clamp(t.x, -0.5, 0.5)), shadow: S }); p.body(); p.piece("coin", { at: move(0, clamp(c.x, -60, 194)), alpha: seen(c.x), shadow: { ...S, a: S.a * seen(c.x) } }); p.piece("cap"); },
     };
   }),
   // press and the parasol dips. Let go: it pops up, and the old ad rocks back in its chair, in no hurry at all
