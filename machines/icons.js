@@ -58,10 +58,10 @@ export const ICONS = {
   shop: rig(0.28, (r, at) => {
     const a = r.add(1, 170, 9), d = r.add(1, 60, 8), y = r.add(0, 240, 7);
     return {
-      press() { a.target = 0.72; y.target = 7; },
+      press() { a.target = 0.88; y.target = 7; },
       release() { a.target = 1; a.v = 4.4; d.target = 0.62; r.cue.after(0.75, () => { d.target = 1; }); y.target = 0; y.v = -330; },
       paint(p) {
-        const k = clamp(y.x, -30, 9); p.body(); p.piece("spring", { at: coil([at.cx, at.b], [at.cx, at.a], down(k), O) }); p.piece("pop", { at: move(0, k), shadow: S });
+        const k = clamp(y.x, -30, 9); p.body(); p.piece("spring", { at: coil([at.cx, at.a], [at.cx, at.b], down(k), O) }); p.piece("pop", { at: move(0, k), shadow: S });
         p.piece("door", { at: scale([at.hinge, 350], clamp(d.x, 0.55, 1.02), 1), shadow: S }); p.piece("awn", { at: scale([256, at.top], 1, clamp(a.x, 0.6, 1.12)), shadow: HIGH }); p.piece("cap");
       },
     };
@@ -93,16 +93,16 @@ export const ICONS = {
       casts: () => [{ name: "coin", y: clamp(c.x, -18, 72), a: 1 - clamp(c.x / 50) }],
       press() { c.target = -14; },
       release() { c.target = 66; c.v = 420; t.v = 9; r.cue.after(0.75, () => { c.target = 0; }); },
-      paint(p) { p.piece("tail", { at: rotate(at.tail, clamp(t.x, -0.5, 0.5)), shadow: S }); p.piece("coin", { at: move(0, clamp(c.x, -18, 72)), shadow: S }); p.body(); p.piece("cap"); },
+      paint(p) { p.piece("tail", { at: rotate(at.tail, clamp(t.x, -0.5, 0.5)), shadow: S }); p.piece("slot"); p.piece("coin", { at: move(0, clamp(c.x, -18, 72)), shadow: S }); p.body(); p.piece("cap"); },
     };
   }),
-  // slide it: on for a second, and the spring brings it home to off
-  switch: rig(0.24, (r, at) => {
-    const k = r.add(0, 90, 11), full = at.on[0] - at.knob[0];
+  // one bar left. Press and it tries: one last run past the empty seats, a knock on the contact, and home. Let it rest
+  battery: rig(0.26, (r, at) => {
+    const k = r.add(0, 150, 13), n = r.add(0, 300, 9), far = at.step * 3;
     return {
-      press() { k.target = 18; },
-      release() { k.target = full * 0.86; k.v = 700; r.cue.after(0.8, () => { k.target = 0; }); },
-      paint(p) { const x = clamp(k.x, -5, full * 0.9); p.body(); p.piece("spring", { at: coil(at.a, at.b, [x, 0], O) }); p.piece("knob", { at: move(x, 0), shadow: HIGH, lit: clamp(x / full) * 0.5 }); },
+      press() { k.target = -4; },
+      release() { k.target = far; k.v = 900; r.cue.after(0.24, () => { n.v = 330; }); r.cue.after(0.4, () => { k.target = 0; }); },
+      paint(p) { const x = clamp(k.x, -5, far), q = clamp(n.x, -3, 15); p.body(); p.piece("spring", { at: coil(at.a, at.b, [q, 0], O) }); p.piece("pad", { at: move(q, 0), shadow: S }); p.piece("cell", { at: move(x, 0), shadow: S, lit: clamp(x / far) * 0.7 }); },
     };
   }),
   // the glass leans in, and there it is: the review everyone skipped, turning to face you
