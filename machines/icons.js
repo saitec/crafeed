@@ -47,11 +47,12 @@ export const ICONS = {
   }),
   // press the seal, the flap gives, the letter pops up to be read
   envelope: rig(0.3, (r, at) => {
-    const l = r.add(0, 260, 9), f = r.add(1, 210, 11);
+    const l = r.add(0, 230, 8), f = r.add(1, 260, 11);
     return {
-      press() { l.target = 13; f.target = 0.97; },
-      release() { l.target = 0; l.v = -520; f.target = 1; f.v = -7.5; },
-      paint(p) { const k = clamp(l.x, -30, 15), s = clamp(f.x, 0.42, 1.03); p.body(); p.piece("spring", { at: coil([at.cx, at.a], [at.cx, at.b], down(k), O) }); p.piece("letter", { at: move(0, k), shadow: S }); p.piece("flap", { at: scale([256, at.hinge], 1, s), shadow: { x: 5, y: 9, a: 0.24 } }); },
+      casts: () => [{ name: "letter", y: clamp(l.x, -44, 20) }],
+      press() { l.target = 20; f.target = 0.985; },
+      release() { l.target = 0; l.v = -640; f.target = 1; f.v = 0.7; },
+      paint(p) { p.body(); p.piece("letter", { at: move(0, clamp(l.x, -44, 20)), shadow: S }); p.piece("pocket", { at: scale([at.cx, at.floor], 1, clamp(f.x, 0.96, 1.04)), shadow: S }); },
     };
   }),
   // pull the awning, it rolls back out; the door opens and a bag pops up in the window. Come in

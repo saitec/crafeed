@@ -2,7 +2,6 @@
 // Crafeed adds cells of any shape and shadows that turn with their part.
 import { Program, loadTexture } from "./gl.js";
 import { ID, bounds, invert, move, mul } from "./math.js";
-import { LOOP } from "./rigs.js";
 import { QUAD_VS, SHADOW_FS, SPRITE_FS } from "./shaders.js";
 import SHEETS from "./sheets.js";
 import { CUSTOMERS } from "./customers.js";
@@ -12,7 +11,6 @@ const MAKE = { ...CUSTOMERS, ...OURS, ...ICONS };
 const sheets = SHEETS;
 const OWN = 0;
 const STEP = 1 / 240;
-const HOLD = 1;
 const EDGE = 64;
 const MAXPX = 1600;
 /** a cell plus room for its shadow */
@@ -22,13 +20,12 @@ const EVERYWHERE = [-1e5, -1e5, 1e5, 1e5];
 const ALPHA = [0, 0, 0, 1];
 export const NAMES = Object.keys(MAKE);
 export class Seat {
-  constructor(name, canvas, auto, onLive, onPlay) {
+  constructor(name, canvas, onLive) {
     this.name = name;
     this.canvas = canvas;
-    this.auto = auto;
     this.onLive = onLive;
-    this.onPlay = onPlay;
     this.rig = MAKE[name](sheets[name]?.at, sheets[name]);
+    this.rig.brand = name in CUSTOMERS;   // their black turns pale at night, or nobody could read it
     this.span = spanOf(name);
     { const b = sheets[name].bounds; this.rig.half = Math.max(200, (b[2] - b[0]) / 2); if (sheets[name].cell[0] !== 512 || sheets[name].cell[1] !== 512) { this.rig.cell = [0, 0, ...sheets[name].cell]; this.rig.centre = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; } }
     this.ctx = canvas.getContext("2d");
@@ -36,9 +33,7 @@ export class Seat {
   }
   name;
   canvas;
-  auto;
   onLive;
-  onPlay;
   rig;
   ctx;
   origin;
@@ -48,22 +43,16 @@ export class Seat {
   near = false;
   dirty = true;
   shown = false;
-  last = -99;
   debt = 0;
   time = 0;
   /** css width of the canvas */
   fit(width) {
-    const size = Math.min(MAXPX, Math.max(8, Math.round(width * Math.min(window.devicePixelRatio || 1, 2))));
+    const size = Math.min(MAXPX, Math.floor(1280 * this.span[0] / this.span[1]), Math.max(8, Math.round(width * Math.min(window.devicePixelRatio || 1, 2))));
     if (size === this.canvas.width) return;
     this.canvas.width = size;
     this.canvas.height = Math.round((size * this.span[1]) / this.span[0]);
     this.px = size / this.span[0];
     this.dirty = true;
-  }
-  /** css px inside the canvas box → photo px */
-  aim(x, y, width) {
-    const k = this.span[0] / width;
-    this.rig.pointer = [this.origin[0] + x * k, this.origin[1] + y * k];
   }
   advance(dt, calm) {
     this.debt += dt;
@@ -86,9 +75,6 @@ export class Workshop {
   jobs = [];
   raf = 0;
   last = 0;
-  clock = 0;
-  hold = HOLD;
-  nextTurn = 0.2;
   dark = 0;
   darkGoal = 0;
   calm = false;
@@ -150,7 +136,7 @@ export class Workshop {
       this.seats.delete(seat);
     };
   }
-  setDark(on, now = false) {
+  setDark(on, now = true) {
     this.darkGoal = on ? 1 : 0;
     if (now) this.dark = this.darkGoal;
     for (const s of this.seats) s.dirty = true;
@@ -213,29 +199,6 @@ export class Workshop {
     cancelAnimationFrame(this.raf);
     this.raf = 0;
   }
-  /** The toys on screen take turns, in reading order. */
-  turns(dt) {
-    if (this.calm) return;
-    if (this.hold > 0) {
-      this.hold -= dt;
-      return;
-    }
-    this.clock += dt;
-    if (this.clock < this.nextTurn) return;
-    const free = [...this.seats].filter((s) => s.auto && s.visible && s.shown && !s.rig.held && !s.rig.hover && this.clock - s.last >= LOOP);
-    if (!free.length) {
-      this.nextTurn = this.clock + 0.3;
-      return;
-    }
-    free.sort((a, b) => a.last - b.last || (a.canvas.compareDocumentPosition(b.canvas) & 4 ? -1 : 1));
-    free[0].last = this.clock;
-    free[0].rig.play();
-    free[0].onPlay?.();
-    this.nextTurn = this.clock + 1.1;
-  }
-  played(s) {
-    s.last = this.clock;
-  }
   frame(dt) {
     const gl = this.gl, t0 = performance.now();
     if (gl.isContextLost()) return;
@@ -245,19 +208,17 @@ export class Workshop {
       this.dark = Math.abs(d) < 4e-3 ? this.darkGoal : this.dark + d * Math.min(1, dt * 9);
       for (const s of this.seats) s.dirty = true;
     }
-    this.turns(dt);
     const list = [];
-    let alive = this.jobs.length > 0 || this.dark !== this.darkGoal || this.hold > 0;
+    let alive = this.jobs.length > 0 || this.dark !== this.darkGoal;
     for (const s of this.seats) {
       if (s.near && s.px) {
         if (!this.ready(s) && !this.tex.get(s.name)?.failed) alive = true;
       }
-      if (!s.visible || !s.px) continue;
-      alive = true;
+      // nothing moves before its picture is here, so a press is never missed. A machine at rest is not painted, and when all of them rest the clock stops
+      if (!s.visible || !s.px || !this.ready(s)) continue;
       const awake = s.rig.awake;
-      if (awake) s.advance(dt, this.calm);
-      // a coin that only drifts is painted every third frame
-      if ((awake && !(s.rig.slow && !s.dirty && this.stats.frames % 3) || s.dirty) && this.ready(s)) {
+      if (awake) { s.advance(dt, this.calm); alive = true; }
+      if (awake || s.dirty) {
         list.push(s);
         s.dirty = false;
       }
@@ -300,10 +261,9 @@ export class Workshop {
     }
   }
   pose(r) {
-    const l = r.lift.x;
     const arc = Math.sin(Math.min(Math.PI, Math.max(0, r.spin)));
     const z = r.zoom.x;
-    return { l: l + (z - 1) * 9, arc, full: z * (1 + 0.035 * l) + 0.05 * arc };
+    return { l: (z - 1) * 9, arc, full: z + 0.05 * arc };
   }
   squash(r) {
     return [1 - 0.6 * r.stretch.x, 1 + r.stretch.x];
@@ -346,11 +306,10 @@ export class Workshop {
   }
   paintRig(seat, uView) {
     const r = seat.rig, { sprite } = this.progs, c = r.centre, { l, full } = this.pose(r), uDark = this.dark, own = sheets[seat.name];
-    const uTilt = [r.tiltX.x, r.tiltY.x, r.x.x - 2 * l, r.y.x - 5 * l];
+    const uTilt = [0, 0, r.x.x - 2 * l, r.y.x - 5 * l];
     const uStretch = this.squash(r);
     const pose = (spin) => ({ uPose: [c[0], c[1], full, spin + r.turnBy.x], uTilt, uStretch, uView, uDark, uLit: r.lamp.x });
-    const plain = { uSoft: [0, 0, 0, 0], uSheen: [0, 0, 0, 0], uBlend: [0, 0], uMix: 0, uInvB: mat(ID), uClip: EVERYWHERE, uAlpha: 1 };
-    const sheen = [(r.pointer[0] - c[0]) * 0.9, Math.max(0, l) * 0.55, c[0], c[1]];
+    const plain = { uSoft: [0, 0, 0, 0], uBlend: [0, 0], uMix: 0, uInvB: mat(ID), uClip: EVERYWHERE, uAlpha: 1 };
     const place = (p, look, spin, alpha) => {
       const at = p.at ?? ID;
       let rect = bounds(p.src, at);
@@ -375,7 +334,7 @@ export class Workshop {
     const piece = (name, p = {}) => {
       const sp = own.sprites[name];
       if (!sp) return;
-      const look = { uChannel: ALPHA, uMap: this.map(own, sp), ...(name === "body" || own.solo?.includes(name) ? { uSheen: sheen } : null), uLit: r.lamp.x + (p.lit ?? 0) };
+      const look = { uChannel: ALPHA, uMap: this.map(own, sp), uInk: name === "ink" ? 1 : r.brand ? 0.8 : 0, uLit: r.lamp.x + (p.lit ?? 0) };
       place({ src: [sp[4], sp[5], sp[4] + sp[2], sp[5] + sp[3]], ...p }, look, 0, 1);
     };
     const painter = {

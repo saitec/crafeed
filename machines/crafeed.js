@@ -6,26 +6,35 @@ const S = { x: 3, y: 5, a: 0.28 }, D2 = Math.PI / 180;
 const row = (r, n, k, c) => Array.from({ length: n }, () => r.add(0, k, c));
 
 export const OURS = {
-  // what every customer sits in: a steel race with balls that never quite stop. Press and they fly round, then coast
-  coin: rig(0.2, (r, at) => {
-    const N = 26, [cx, cy] = at.c, R = at.r; let a = Math.random() * TAU, v = 0.1;
-    Object.defineProperty(r, "slow", { get: () => !r.hover && !r.held && Math.abs(v) < 0.3 && r.lamp.x < 0.01 });
+  // the whole business in one press: the button goes in, the wheels turn, the bag jumps, people like it, talk about it, send it on, and a coin drops
+  advert: rig(0.26, (r, at) => {
+    const k = r.add(0, 700, 20), g = r.add(0, 34, 6), b = r.add(0, 250, 8), pop = row(r, 3, 320, 9); for (const s of pop) s.x = s.target = 1;
+    let y = 0, v = 0, fall = false;
     return {
-      always: true,
-      press() { v = -0.9; },
-      release() { v = 9; },
-      update(h) { const rest = r.calm ? 0 : r.hover ? 0.9 : 0.1; v += (rest - v) * h * (r.held ? 0 : 1.25); a = (a + v * h) % TAU; },
-      paint(p) { p.body(); for (let i = 0; i < N; i++) { const t = a + i / N * TAU, at2 = move(cx + R * Math.sin(t) - at.ball[0], cy - R * Math.cos(t) - at.ball[1]); p.piece(i ? "ball" : "gem", { at: at2, shadow: { x: 3, y: 5, a: 0.5 }, lit: i ? 0 : r.lamp.x * 0.7 }); } },
+      press() { k.target = 1; b.target = 7; g.target -= 0.25; },
+      release() {
+        k.target = 0; k.v = -16; b.target = 0; b.v = -430; g.target += 0.25 + TAU; g.v = 11;
+        pop.forEach((s, i) => r.cue.after(0.28 + i * 0.16, () => { s.v = 6.5; })); r.cue.after(0.8, () => { y = -250; v = 0; fall = true; });
+      },
+      busy: () => fall,
+      update(dt) { if (!fall) return; v += 2400 * dt; y += v * dt; if (y > 0) { y = 0; if (v > 160) v *= -0.28; else { v = 0; fall = false; } } },
+      paint(p) {
+        p.body(); p.piece("gearA", { ...turned(at.A, g.x, 18), shadow: S }); p.piece("gearB", { ...turned(at.B, -g.x * 18 / 11, 11), shadow: S });
+        const h = clamp(b.x, -26, 9); p.piece("spring", { at: stretch([214, at.bag[1] + 1], [214, at.bag[1] + 1 + h], [214, at.floor]) }); p.piece("bag", { at: move(0, h), shadow: { x: 5, y: 9, a: 0.3 } });
+        p.piece("coin", { at: move(0, y), alpha: clamp((y + 256) / 24, 0, 1), shadow: { x: 3, y: 4, a: 0.24 } });
+        [["heart", at.heart], ["say", at.say], ["send", at.send]].forEach(([n, c], i) => { const s = clamp(pop[i].x, 0.7, 1.4); p.piece(n, { at: scale(c, s, s), shadow: S, lit: clamp((s - 1) * 1.6, 0, 0.5) }); });
+        const q = clamp(k.x, -0.3, 1); p.piece("key", { at: mul(move(q * 2, q * 4), scale(at.key, 1 - q * 0.022, 1 - q * 0.022)), shadow: { x: 6 - q * 4, y: 9 - q * 7, a: 0.34 } });
+      },
     };
   }),
-  // the tape is always about to play; press and it runs, then coasts
+  // press and the tape runs, then coasts
   creative: rig(0.24, (r, at) => {
-    const key = r.add(0, 700, 22); let a = 0, v = 0.35;
+    const key = r.add(0, 700, 22); let a = 0, v = 0;
     return {
       always: true,
       press() { key.target = 1; v = -1.6; },
       release() { key.target = 0; v = 15; },
-      update(h) { const rest = r.hover ? 2.4 : 0.35; v += (rest - v) * h * (r.held ? 0 : 1.1); a += v * h; },
+      update(h) { v += -v * h * (r.held ? 0 : 1.1); a += v * h; },
       paint(p) { p.body(); p.piece("reelL", { ...turned(at.L, a, 3), shadow: S }); p.piece("reelR", { ...turned(at.R, a * 1.35, 3), shadow: S }); const k = clamp(key.x, -0.2, 1); p.piece("key", { at: mul(move(k * 3, k * 4), scale(at.key, 1 - k * 0.05, 1 - k * 0.05)), shadow: { x: 7 - k * 5, y: 9 - k * 7, a: 0.36 }, lit: k * 0.5 }); },
     };
   }),
@@ -64,10 +73,6 @@ export const OURS = {
       paint(p) { p.body(); p.piece("disk", { at: move(0, clamp(-d.x, -26, 34)), shadow: { x: 4, y: 6, a: 0.3 } }); p.piece("cone", { at: scale(at.cone, c.x, c.x), shadow: S }); p.piece("led", { lit: 0.4 + l.x }); p.piece("wheelA", { ...turned(at.A, w.x, 13), shadow: S }); p.piece("wheelB", { ...turned(at.B, -w.x, 13), shadow: S }); p.piece("cap"); },
     };
   }),
-  loupe: rig(0.2, (r, at) => {
-    const s = r.add(0, 260, 12);
-    return { press() { s.target = 14; }, release() { s.target = 0; s.v = -260; }, paint(p) { p.body(); const k = clamp(s.x, -8, 20) * 0.7; p.piece("spring", { at: stretch(at.b, [at.a[0] + k, at.a[1] + k], at.a) }); } };
-  }),
   // the feed unfolds and folds
   mark: rig(0.4, (r, at) => {
     const o = r.add(0, 120, 8), t = r.add(0, 24, 5), dir = { a: [0.5, -0.8], b: [0.9, 0.35], c: [-0.8, 0.6] }, k = () => clamp(o.x, -7, 40);
@@ -85,7 +90,7 @@ export const OURS = {
       always: true,
       press() { lvl.target = 74; sl.target = 0.05; },
       release() { lvl.target = 0; sl.target = 0; sl.v = -1.5; },
-      update(h) { t += h; sl.v += (r.tiltX?.x ?? 0) * -2.2 * h * 10; },
+      update(h) { t += h; },
       paint(p) {
         const l = clamp(lvl.x, -6, 90), a = clamp(sl.x, -0.06, 0.06), y = l, w = 1 - l * 0.00085;
         for (let i = 0; i < 3; i++) { const q = (t * 0.22 + i / 3) % 1; p.piece(`steam${i + 1}`, { at: mul(move(Math.sin(t * 0.9 + i * 2) * 5, 14 - q * 26), scale([206 + i * 50, 78], 1, 0.8 + 0.3 * q)), alpha: smooth(0, 0.3, q) * smooth(1, 0.55, q) * 0.4 }); }
@@ -98,13 +103,11 @@ export const OURS = {
   }),
   // wind it, let go, and it runs back to the top
   timer: rig(0.42, (r, at) => {
-    const h = r.add(0, 30, 6), c = r.add(0, 600, 18), [n1, n2, n3] = at.n; let t = 0;
+    const h = r.add(0, 30, 6), c = r.add(0, 600, 18), [n1, n2, n3] = at.n;
     return {
-      always: true,
       press() { c.target = 9; h.target = 2.5; },
       release() { c.target = 0; c.v = -200; h.target = 0; h.v = -9; },
-      update(dt) { t += dt; if (!r.held && Math.abs(h.v) < 0.05 && Math.abs(h.x - h.target) < 0.05) h.target = (Math.floor(t * 1) % 30) * Math.PI / 30; },
-      paint(p) { const a = h.x; p.piece("crown", { at: move(0, clamp(c.x, -5, 12)), shadow: S }); p.body(); const G = at.g; p.piece("g1", { ...turned(G[0], a, n1), shadow: S }); p.piece("g2", { ...turned(G[1], -a * n1 / n2, n2), shadow: S }); p.piece("g3", { ...turned(G[2], a * n1 / n3, n3), shadow: S }); p.piece("hand", { at: rotate(at.c, a), shadow: { x: 6, y: 9, a: 0.36 } }); p.piece("cap"); },
+            paint(p) { const a = h.x; p.piece("crown", { at: move(0, clamp(c.x, -5, 12)), shadow: S }); p.body(); const G = at.g; p.piece("g1", { ...turned(G[0], a, n1), shadow: S }); p.piece("g2", { ...turned(G[1], -a * n1 / n2, n2), shadow: S }); p.piece("g3", { ...turned(G[2], a * n1 / n3, n3), shadow: S }); p.piece("hand", { at: rotate(at.c, a), shadow: { x: 6, y: 9, a: 0.36 } }); p.piece("cap"); },
     };
   }),
   // turn it up
@@ -115,7 +118,7 @@ export const OURS = {
       press() { k.target = -0.5; f.target = -0.2; },
       release() { k.target += 0.5 + TAU / 4; k.v = 10; f.target = 0; f.v = 4; },
       update(h) { t += h; },
-      paint(p) { p.body(); const w = (s, a) => Math.sin(t * s) * a + Math.sin(t * s * 1.73 + 1) * a * 0.6, g = clamp(f.x, -0.3, 0.12); p.piece("mid", { at: mul(rotate(at.base, w(4.3, 0.018)), scale(at.base, 1 + g * 0.3 + w(3.1, 0.012), 1 + g + w(5.7, 0.022))), lit: 0.25 }); p.piece("core", { at: mul(rotate(at.base, w(6.1, 0.03)), scale(at.base, 1 + g * 0.5, 1 + g * 1.3 + w(7.3, 0.04))), lit: 0.3 }); p.piece("knob", { ...turned(at.knob, k.x, 14), shadow: S }); },
+      paint(p) { p.body(); const f0 = r.fade(), w = (s, a) => (Math.sin(t * s) * a + Math.sin(t * s * 1.73 + 1) * a * 0.6) * f0, g = clamp(f.x, -0.3, 0.12); p.piece("mid", { at: mul(rotate(at.base, w(4.3, 0.018)), scale(at.base, 1 + g * 0.3 + w(3.1, 0.012), 1 + g + w(5.7, 0.022))), lit: 0.25 }); p.piece("core", { at: mul(rotate(at.base, w(6.1, 0.03)), scale(at.base, 1 + g * 0.5, 1 + g * 1.3 + w(7.3, 0.04))), lit: 0.3 }); p.piece("knob", { ...turned(at.knob, k.x, 14), shadow: S }); },
     };
   }),
   // pour, bounce, sort. Every ball is an ad.
@@ -140,6 +143,8 @@ export const OURS = {
         for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const a = B[i], b = B[j], dx = b.x - a.x, dy = b.y - a.y; if (Math.abs(dx) > 26 || Math.abs(dy) > 26) continue; const l = Math.hypot(dx, dy); if (l >= 2 * R || !l) continue; const ux = dx / l, uy = dy / l, o = (2 * R - l) / 2, v = (b.vx - a.vx) * ux + (b.vy - a.vy) * uy; a.x -= ux * o; a.y -= uy * o; b.x += ux * o; b.y += uy * o; if (v < 0) { const k = v * 0.6; a.vx += k * ux; a.vy += k * uy; b.vx -= k * ux; b.vy -= k * uy; } }
         for (let i = B.length - 1; i >= 0; i--) { const b = B[i]; b.still = Math.hypot(b.vx, b.vy) < 30 ? b.still + h : 0; if (b.out) { b.out += h * 2.4; if (b.out >= 1) B.splice(i, 1); } }
       };
+      // it comes with a few in it already. Same seed, same balls, so the picture and the live one agree
+      left = 22; for (let i = 0; i < 1100; i++) step(1 / 120); for (const b of B) { b.vx = b.vy = 0; b.still = 1; }
       return {
         press() { gate.target -= 0.4; },
         release() { gate.target += 0.4 + TAU / 4 * 2; gate.v = 9; r.pour(14); r.onpour?.(); },
@@ -150,4 +155,30 @@ export const OURS = {
     })(at, sheet);
     return r;
   },
+  // a steel rod. Nobody presses it
+  rail: rig(0, () => ({ paint(p) { p.body(); } })),
+  // the light switch, from merins-corner: the glowing wire warms up and cools down
+  bulb: rig(0.16, (r) => {
+    const heat = r.add(1, 130, 13), c = r.add(0, 420, 11); r.lit = true;
+    return {
+      press() { c.target = 9; },
+      release() { c.target = 0; c.v = -300; if (r.lit) heat.v = 9; },
+      update() { heat.target = r.lit ? 1 : 0; },
+      paint(p) { const at = stretch([307, 186], [307 - c.x, 186], [205, 186]); p.body(); p.piece("coil", { at }); if (heat.x > 0.01) p.piece("hot", { at, alpha: clamp(heat.x) }); },
+    };
+  }),
+  // sound on, sound off, also from merins-corner
+  speaker: rig(0.16, (r) => {
+    const cone = r.add(0, 520, 11), waves = row(r, 2, 260, 13), loud = r.add(1, 160, 17), c = [262, 256]; r.loud = true;
+    return {
+      press() { cone.target = -20; },
+      release() { cone.target = 0; cone.v = 560; waves.forEach((w, i) => r.cue.after(0.05 + i * 0.09, () => { w.v = 430; })); },
+      update() { loud.target = r.loud ? 1 : 0; },
+      casts: () => waves.map((w, i) => ({ name: `wave${i + 1}`, x: w.x, a: clamp(loud.x) })),
+      paint(p) {
+        const d = clamp(cone.x, -26, 16), k = 0.86 + 0.14 * loud.x; p.body(); p.piece("cone", { at: move(d, 0), shadow: S }); p.piece("spring", { at: stretch([196, 256], [196 + d, 256], [126, 256]) });
+        waves.forEach((w, i) => { if (loud.x > 0.01) p.piece(`wave${i + 1}`, { at: mul(move(w.x, 0), scale(c, k, k)), alpha: clamp(loud.x) }); });
+      },
+    };
+  }),
 };
