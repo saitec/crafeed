@@ -37,7 +37,7 @@ class Toy:
         return s
     def screws(s,*xy,r=7,z=6,layer='fix'):
         r*=1.14
-        for i,(x,y) in enumerate(xy): s.add(plate(disc(x,y,r*.8),z-.6,z+1.9,.3),BLACK,layer); s.add(screw(x,y,z,r,turn=.35+i*1.1),dict(kind='steel',rgb=[.74,.72,.69],rough=.27),layer)
+        for i,(x,y) in enumerate(xy): s.add(plate(disc(x,y,r*.8),z-.6,z+1.9,.3),BLACK,layer); s.add(screw(x,y,z,r,turn=.35+i*1.1),dict(kind='steel',rgb=[.60,.585,.56],rough=.36),layer)
         return s
     def collar(s,a,b,r,z,mat=WHITE,layer='fix'): return s.add(lathe(a,b,[(0,r-1.6),(.12,r),(.88,r),(1,r-1.6)],z),mat,layer)
     def coil(s,a,b,R,layer,z=16,wire=1.4,turns=None,tail=0,mat=STEEL): return s.add(spring(a,b,R,wire,turns or max(4,math.dist(a,b)/(wire*4.6)),z,tail),mat,layer)

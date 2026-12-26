@@ -30,7 +30,7 @@ def field(poly,W,H,K,x0=0,y0=0):
     """distance in from the outline and which way the wall faces, for every pixel"""
     X,Y=np.meshgrid(x0+(np.arange(W)+.5)/K,y0+(np.arange(H)+.5)/K); p=shapely.points(X.ravel(),Y.ravel()); b=poly.boundary; shapely.prepare(b); shapely.prepare(poly); d=shapely.distance(b,p); d=np.where(shapely.contains_xy(poly,X.ravel(),Y.ravel()),d,-d).reshape(H,W); return d,X,Y
 # how much of a wall's depth the light meets in the floor. The colour follows from that: thin is pale and bright, deep is saturated
-THIN=dict(red=.34,orange=.42,amber=.30,yellow=.4,green=.36,smoke=.24,caramel=.44,clear=.13,glass=.10,blue=.23,navy=.4,violet=.23,teal=.22,pink=.24)
+THIN=dict(red=.24,orange=.36,amber=.26,yellow=.3,green=.25,smoke=.18,caramel=.30,clear=.09,glass=.07,blue=.13,navy=.3,violet=.12,teal=.135,pink=.14)
 def dress(img,K,cases,cover=None,seed=0):
     """img: linear, paper = 1. cover: 1 where something solid lies on top of the plastic"""
     H,W=img.shape[:2]; out=img.copy(); L=np.array([.2126,.7152,.0722])
@@ -44,7 +44,7 @@ def dress(img,K,cases,cover=None,seed=0):
             if zone.sum()>200:
                 r=np.clip(lum/max(1e-3,np.median(lum[zone])),.02,4); soft_=cv2.GaussianBlur(r,(0,0),5*K); r=r*np.clip(r/np.maximum(soft_,.05),.4,2.2)**.9   # ribs and collars a bit crisper than they were filmed
                 far=((X-x0)/(x1-x0)*.45+(Y-y0)/(y1-y0)*.55); cloud=.5+.25*np.sin(X/38+1.7*np.sin(Y/53+seed))+.25*np.sin(Y/44+1.3*np.sin(X/61+2*seed))
-                t0=THIN[tone]; t=t0*(1.28-.62*far-.22*cloud)+.55*t0*np.exp(-np.clip(d-20*k,0,None)/(13*k)); T=np.array(DEEP[tone]); base=T**t[...,None]
+                t0=THIN[tone]; t=t0*(1.28-.62*far-.22*cloud)+1.1*t0*np.exp(-np.clip(d-20*k,0,None)/(11*k)); T=np.array(DEEP[tone]); base=T**t[...,None]
                 dk=np.clip(r,.03,1); f=T**(t*(1+1.5*(1/dk**.8-1)).clip(1,3.4))[...,None]*(dk**.34)[...,None]; f=f+(1-f)*(1-np.exp(-1.15*np.clip(r-1,0,None)))[...,None]   # shade is more colour, not more grey
                 m=(ss(16*k,24*k,d)*free*c['floor'])[...,None]; px=px*(1-m)+f*m
         w,_,_=wall(np.clip(d,0,None),th,k,tone); m=((1-ss(20.5*k,24.5*k,d))*(d>-1.5/K)*free)[...,None]; px=px*(1-m)+w*m

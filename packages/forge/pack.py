@@ -25,7 +25,7 @@ def shelves(items,w):
 def ground(m,W_,H_,x0,y0,x1,y1):
     """a little plain shade under the coloured light: one tight, one long"""
     w,h=x1-x0,y1-y0; c=np.zeros((h,w),np.float32); q=cv2.resize(m.astype(np.float32),(W_,H_),interpolation=cv2.INTER_AREA); a,b,cc,d=max(0,x0),max(0,y0),min(W_,x1),min(H_,y1); c[b-y0:d-y0,a-x0:cc-x0]=q[b:d,a:cc]; o=np.ones_like(c)
-    for dx,dy,sg,k in ((6,8,6,.08),(20,26,16,.15)): o*=1-k*cv2.GaussianBlur(cv2.warpAffine(c,np.float32([[1,0,dx],[0,1,dy]]),(w,h)),(0,0),sg)
+    for dx,dy,sg,k in ((5,7,6,.07),(24,32,20,.15)): o*=1-k*cv2.GaussianBlur(cv2.warpAffine(c,np.float32([[1,0,dx],[0,1,dy]]),(w,h)),(0,0),sg)
     return cv2.resize(o,(w//2,h//2),interpolation=cv2.INTER_AREA)[...,None]**np.array([1.04,1.02,.92],np.float32)
 def inner(c,m,K):
     """the top left wall shades the floor of the case"""
@@ -42,7 +42,7 @@ def pack(t):
     for n in S['boxes']: m=mask(d+f'/m_p_{n}.png'); q=look(raw(d+f'/l_p_{n}.png'),n,m); items[n]=crop(q,m)
     sh={}
     for n in ['']+solo:
-        x0,y0,x1,y1=S['cast'][n] if n else (-64,-64,w+64,h+64); s=raw(d+f'/l_shadow{"_"+n if n else ""}.png'); s=cv2.GaussianBlur(srgb(np.clip(s/paper_of(s),0,1)),(0,0),.7); q=s.min(-1,keepdims=True); s=s**(1-.38*(1-(s.max(-1,keepdims=True)-q)/np.maximum(1-q,.02))); M=[mask(d+f'/m_p_{n}.png')] if n else [bm]+[mask(d+f'/m_p_{k}.png') for k in S['boxes'] if k not in solo+S.get('quiet',[])]
+        x0,y0,x1,y1=S['cast'][n] if n else (-64,-64,w+64,h+64); s=raw(d+f'/l_shadow{"_"+n if n else ""}.png'); s=cv2.GaussianBlur(srgb(np.clip(s/paper_of(s),0,1)),(0,0),.7); q=s.min(-1,keepdims=True); s=s**(1-.60*(1-(s.max(-1,keepdims=True)-q)/np.maximum(1-q,.02))); far=cv2.GaussianBlur(cv2.warpAffine(s,np.float32([[1,0,11],[0,1,15]]),s.shape[1::-1],borderValue=(1,1,1)),(0,0),11); s=s**.62*far**.62; M=[mask(d+f'/m_p_{n}.png')] if n else [bm]+[mask(d+f'/m_p_{k}.png') for k in S['boxes'] if k not in solo+S.get('quiet',[])]
         s=np.clip(s*ground(np.maximum.reduce(M),w,h,x0,y0,x1,y1),0,1); sh[n]=(s,(x0,y0)); items['shadow'+('_'+n if n else '')]=(np.dstack([s,np.ones(s.shape[:2],np.float32)]),(x0*K,y0*K))
     least=max(a.shape[1] for a,_ in items.values()); (pos,H),WW=min(((shelves(items,x),x) for x in range(-(-least//64)*64,2049,64)),key=lambda q:(q[0][1]*q[1],q[1])); H+=H%2; A=np.zeros((H,WW,4),np.float32)
     for k,(a,_) in items.items(): x,y=pos[k]; A[y:y+a.shape[0],x:x+a.shape[1]]=a
