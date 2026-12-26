@@ -88,14 +88,14 @@ export const CUSTOMERS = {
       paint(p) { p.piece("rods"); p.body(); p.piece("neck", { at: move(0, neck.x) }); p.piece("dot", { at: move(0, clamp(dot.x, -40, 8)), shadow: S }); },
     };
   }),
-  // the lids drop, then it is wide awake, looks left, looks right, and gives up
-  sleepyowl: rig(0.5, (r, at) => {
-    const lid = r.add(0.42, 190, 13), ex = r.add(0, 90, 12), ey = r.add(0, 90, 12), R = at.r + 5;
+  // the lids drop, then it is wide awake: a look to the left, a look to the right
+  sleepyowl: rig(0.42, (r, at) => {
+    const lid = r.add(0, 190, 15), ex = r.add(0, 90, 12), R = at.r + 3;
     const L = (p, n, c) => { const k = clamp(lid.x, 0.02, 1); p.piece(n, { at: scale([c[0], c[1] - R], 1, k), alpha: smooth(0.03, 0.14, k) }); };
     return {
-      press() { lid.target = 1; },
-      release() { lid.target = 0; lid.v = -9; r.cue.after(0.35, () => { ex.target = -7; }); r.cue.after(0.95, () => { ex.target = 7; }); r.cue.after(1.55, () => { ex.target = 0; }); r.cue.after(1.9, () => { if (!r.held) lid.target = 0.42; }); },
-      paint(p) { p.body(); p.piece("ink"); const m = move(ex.x, ey.x); p.piece("eyeL", { at: m }); p.piece("eyeR", { at: m }); L(p, "lidL", at.L); L(p, "lidR", at.R); },
+      press() { lid.target = 1; ex.target = 0; },
+      release() { lid.target = 0; lid.v = -7; r.cue.after(0.35, () => { ex.target = -6; }); r.cue.after(0.95, () => { ex.target = 6; }); r.cue.after(1.55, () => { ex.target = 0; lid.v = 9; }); },
+      paint(p) { p.body(); const m = move(ex.x, 0); p.piece("eyeL", { at: m }); p.piece("eyeR", { at: m }); L(p, "lidL", at.L); L(p, "lidR", at.R); },
     };
   }),
   // three drops jump
@@ -107,7 +107,7 @@ export const CUSTOMERS = {
       paint(p) { p.piece("ink"); p.body(); d.forEach((s, i) => { const y = clamp(s.x, -44, 10), k = 1 - y * 0.006; p.piece(`drop${i + 1}`, { at: move(0, y), shadow: { x: 3 - y * 0.08, y: 5 - y * 0.3, a: 0.26 }, lit: clamp(-y / 40) * 0.6 * k }); }); },
     };
   }),
-  // the beans rattle
+  // little balls rattle in the letters, like beans in a jar
   countrybean: rig(0.34, (r, at) => {
     const n = at.bean.length, x = row(r, n, 380, 9), a = row(r, n, 90, 5);
     return {
@@ -132,7 +132,7 @@ export const CUSTOMERS = {
     return {
       press() { o.target = 0.3; m.target = 0.88; },
       release() { o.target = 0; o.v = -4.4; m.target = 1; m.v = 2.6; },
-      paint(p) { p.body(); p.piece("ink"); p.piece("left", { at: rotate(at.base, o.x), shadow: S }); p.piece("right", { at: rotate(at.base, -o.x), shadow: S }); p.piece("mid", { at: scale(at.base, 0.5 + 0.5 * m.x, m.x), shadow: S }); },
+      paint(p) { p.body(); p.piece("left", { at: rotate(at.base, o.x), shadow: S }); p.piece("right", { at: rotate(at.base, -o.x), shadow: S }); p.piece("mid", { at: scale(at.base, 0.5 + 0.5 * m.x, m.x), shadow: S }); },
     };
   }),
   // the motif turns a quarter and the corners fly out and back
@@ -191,7 +191,7 @@ export const CUSTOMERS = {
       press() { u.target = 9; },
       release() { u.target = 0; u.v = -300; w.v = 1.1; },
       casts: () => { const y = Math.min(12, u.x), a = 1 - 0.55 * smooth(0, 50, -y); return [{ name: "left", x: -y * 0.3, y: y - y * 0.5, a }, { name: "right", x: -y * 0.3, y: y - y * 0.5, a }]; },
-      paint(p) { p.piece("ink"); const y = Math.min(12, u.x), t = w.x * 0.05; p.piece("pole", { shadow: S }); p.piece("left", { at: mul(move(0, y), rotate([256, 190], t)) }); p.piece("right", { at: mul(move(0, y), rotate([256, 190], -t)) }); },
+      paint(p) { p.body(); const y = Math.min(12, u.x), t = w.x * 0.05; p.piece("pole", { shadow: S }); p.piece("left", { at: mul(move(0, y), rotate([256, 190], t)) }); p.piece("right", { at: mul(move(0, y), rotate([256, 190], -t)) }); },
     };
   }),
   // one big key
@@ -250,17 +250,17 @@ export const CUSTOMERS = {
       press() { o.target = 0.34; m.target = 0.9; },
       release() { o.target = 0; o.v = -3.6; m.target = 1; m.v = 2.2; },
       casts: () => [{ name: "left", turn: o.x, c: at.base }, { name: "right", turn: -o.x, c: at.base }, { name: "mid", sx: m.x, sy: m.x, c: at.base }],
-      paint(p) { p.piece("ink"); p.piece("left", { at: rotate(at.base, o.x) }); p.piece("right", { at: rotate(at.base, -o.x) }); p.piece("mid", { at: scale(at.base, m.x, m.x) }); },
+      paint(p) { p.body(); p.piece("left", { at: rotate(at.base, o.x) }); p.piece("right", { at: rotate(at.base, -o.x) }); p.piece("mid", { at: scale(at.base, m.x, m.x) }); },
     };
   }),
   // pop
   polkapop: rig(0.42, (r, at) => {
-    const z = r.add(1, 210, 8), s = r.add(0, 34, 5.5), l = r.add(0, 150, 5), f = r.add(0, 60, 4.5);
+    const z = r.add(1, 210, 8), l = r.add(0, 150, 5), f = r.add(0, 60, 4.5);
     return {
-      press() { z.target = 0.9; s.target -= 0.3; },
-      release() { z.target = 1; z.v = 4.4; s.target += 0.3 + TAU / 6 * 2; s.v = 5; l.v = -7; f.v = -260; },
+      press() { z.target = 0.92; },
+      release() { z.target = 1; z.v = 3.4; l.v = -7; f.v = -200; },
       casts: () => [{ name: "pop", sx: z.x, sy: z.x, c: at.c }],
-      paint(p) { p.body(); p.piece("pop", turned(at.c, s.x, 6, z.x)); p.piece("fizz", { at: mul(move(0, clamp(f.x, -30, 8)), scale(at.c, z.x, z.x)), shadow: S }); p.piece("leaf", { at: rotate(at.stem, l.x * 0.5), shadow: S }); },
+      paint(p) { const k = scale(at.c, z.x, z.x); p.body(); p.piece("pop", { at: k }); p.piece("fizz", { at: mul(move(0, clamp(f.x, -22, 6)), k) }); p.piece("leaf", { at: rotate(at.stem, l.x * 0.5), shadow: S }); },
     };
   }),
   // autumn: the leaf comes loose, turns and lands
@@ -274,13 +274,13 @@ export const CUSTOMERS = {
   }),
   // pull it apart and it snaps back
   sfhealth: rig(0.46, (r, at) => {
-    const d = r.add(0, 240, 9), k = () => clamp(d.x, -7, 34);
+    const d = r.add(0, 240, 9), k = () => clamp(d.x, -7, 20);
     return {
-      press() { d.target = 27; },
-      release() { d.target = 0; d.v = -620; },
+      press() { d.target = 16; },
+      release() { d.target = 0; d.v = -400; },
       update() { if (d.x < -7) { d.x = -7; d.v *= -0.45; r.x.v = 60; } },
       casts: () => [{ name: "top", x: -k() * 0.35, y: -k() }, { name: "bot", x: k() * 0.35, y: k() }],
-      paint(p) { p.piece("ink"); p.piece("coils", { at: scale(at.m, 1, 1 + k() / 60) }); p.piece("bot", { at: move(k() * 0.35, k()) }); p.piece("top", { at: move(-k() * 0.35, -k()) }); },
+      paint(p) { p.body(); p.piece("bot", { at: move(k() * 0.35, k()) }); p.piece("top", { at: move(-k() * 0.35, -k()) }); },
     };
   }),
   // a star is born
@@ -295,12 +295,12 @@ export const CUSTOMERS = {
   }),
   // up, up
   tuna: rig(0.34, (r) => {
-    const a = r.add(0, 210, 8.5), b = r.add(0, 210, 8.5), A = () => clamp(a.x, -46, 12), B = () => clamp(b.x, -34, 9);
+    const a = r.add(0, 210, 8), A = () => clamp(a.x, -34, 9);
     return {
-      press() { a.target = 10; b.target = 6; },
-      release() { a.target = b.target = 0; a.v = -780; r.cue.after(0.09, () => { b.v = -520; }); },
-      casts: () => [{ name: "low", y: B() }, { name: "up", y: A() }],
-      paint(p) { p.piece("ink"); p.piece("low", { at: move(0, B()) }); p.piece("up", { at: move(0, A()) }); },
+      press() { a.target = 7; },
+      release() { a.target = 0; a.v = -560; r.cue.after(0.32, () => { a.v -= 260; }); },
+      casts: () => [{ name: "up", y: A() }],
+      paint(p) { p.body(); p.piece("up", { at: move(0, A()) }); },
     };
   }),
   // steam: the S sways, the V nods
@@ -310,7 +310,7 @@ export const CUSTOMERS = {
       press() { s.target = 0.93; v.target = 5; },
       release() { s.target = 1; s.v = 1.9; t.v = 0.9; v.target = 0; v.v = -230; },
       casts: () => [{ name: "s", turn: t.x, sy: s.x, c: at.foot }, { name: "v", y: clamp(v.x, -18, 7) }],
-      paint(p) { p.piece("ink"); p.body(); p.piece("v", { at: move(0, clamp(v.x, -18, 7)) }); p.piece("s", { at: mul(rotate(at.foot, t.x), scale(at.foot, 1, s.x)) }); },
+      paint(p) { p.body(); p.piece("v", { at: move(0, clamp(v.x, -18, 7)) }); p.piece("s", { at: mul(rotate(at.foot, t.x), scale(at.foot, 1, s.x)) }); },
     };
   }),
 };

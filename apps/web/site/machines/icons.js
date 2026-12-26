@@ -14,7 +14,7 @@ export const ICONS = {
     return {
       press() { b.target = -17; c.target = 13; },
       release() { b.target = 0; b.v = 480; c.target = 0; c.v = -160; },
-      paint(p) { const k = clamp(b.x, -20, 20), m = [x * k, y * k], q = clamp(c.x, -4, 14); p.piece("push", { at: move(x * q, y * q), shadow: S }); p.body(); p.piece("spring", { at: coil(at.a, at.b, O, m) }); p.piece("mouth", { at: move(...m), shadow: HIGH }); },
+      paint(p) { const k = clamp(b.x, -20, 20), m = [x * k, y * k], q = clamp(c.x, -4, 14); p.piece("push", { at: move(x * q, y * q), shadow: S }); p.body(); p.piece("mouth", { at: move(...m), shadow: HIGH }); p.piece("spring", { at: coil(at.a, at.b, O, m) }); },
     };
   }),
   // it's a click pencil: click, and the lead is out and ready
@@ -23,7 +23,7 @@ export const ICONS = {
     return {
       press() { c.target = 15; l.target = 18; },
       release() { c.target = 0; c.v = -260; l.target = 0; l.v = 210; },
-      paint(p) { const k = clamp(l.x, -9, 21), q = clamp(c.x, -4, 21), m = [x * k, y * k]; p.piece("lead", { at: move(...m), shadow: S }); p.piece("click", { at: move(x * q, y * q), shadow: S }); p.body(); p.piece("spring", { at: coil(at.a, at.b, O, m) }); p.piece("lead", { at: move(...m), shadow: S }); p.piece("cap"); },
+      paint(p) { const k = clamp(l.x, -9, 21), q = clamp(c.x, -4, 21), m = [x * k, y * k]; p.piece("lead", { at: move(...m), shadow: S }); p.piece("click", { at: move(x * q, y * q), shadow: S }); p.body(); p.piece("lead", { at: move(...m), shadow: S }); p.piece("spring", { at: coil(at.a, at.b, O, m) }); p.piece("cap"); },
     };
   }),
   // the belt starts, the box rolls along a bit, hops, and comes back for the next one

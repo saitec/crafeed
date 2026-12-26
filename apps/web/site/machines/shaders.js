@@ -141,7 +141,7 @@ void main() {
   }
   { float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), grey = 1.0 - smoothstep(0.14, 0.34, hi - lo); c = mix(c, vec3(0.93, 0.93, 0.96) - 0.62 * vec3(hi) * vec3(1.0), uDark * uInk * grey * smoothstep(0.75, 0.30, hi)); }
   c = min(night(c), 1.0);
-  { float hi = max(c.r, max(c.g, c.b)); c = min(c * (1.0 + 0.75 * (1.0 - hi) * uDark * step(0.6, uInk) * step(uInk, 0.95)), 1.0); }   // a customer's name has to read at night, so its deep colours get more light
+  { float hi = max(c.r, max(c.g, c.b)); c = min(c * (1.0 + 1.25 * (1.0 - hi) * uDark * step(0.6, uInk) * step(uInk, 0.95)), 1.0); }   // a customer's name has to read at night, so its deep colours get more light
   o = vec4(c * a, a);
 }`
 );

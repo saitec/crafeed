@@ -11,11 +11,11 @@ srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,1)**(1/2.4)-.055)
 raw=lambda p:cv2.imread(p,-1)[...,:3][...,::-1].astype(np.float32)/65535
 mask=lambda p:cv2.imread(p,-1)[...,3].astype(np.float32)/65535
 def paper_of(a): n=max(8,min(a.shape[:2])//40); return np.median(np.concatenate([a[:n,:n].reshape(-1,3),a[-n:,:n].reshape(-1,3),a[:n,-n:].reshape(-1,3),a[-n:,-n:].reshape(-1,3)]),0)
-def bleed(rgb,m):
+def bleed(rgb,m,deep=1):
     """carry the plastic's own colour out past its edge, so no paper white rides along in dark mode"""
-    good=nd.binary_erosion(m>.985); good=good if good.any() else m>.5; i=nd.distance_transform_edt(~good,return_distances=False,return_indices=True); out=rgb[i[0],i[1]]; b=cv2.GaussianBlur(out,(0,0),1.2); return np.where(good[...,None],rgb,np.where((m>.02)[...,None],out,b))
-def crop(rgb,m,pad=6):
-    ys,xs=np.where(m>.004); x0,y0,x1,y1=max(0,xs.min()-pad),max(0,ys.min()-pad),min(m.shape[1],xs.max()+1+pad),min(m.shape[0],ys.max()+1+pad); x0-=x0%2; y0-=y0%2; x1+=x1%2; y1+=y1%2; r=rgb[y0:y1,x0:x1]; q=m[y0:y1,x0:x1]; return np.dstack([bleed(r,q),q]),(x0,y0)
+    good=nd.binary_erosion(m>.985,iterations=deep); good=good if good.any() else m>.5; i=nd.distance_transform_edt(~good,return_distances=False,return_indices=True); out=rgb[i[0],i[1]]; b=cv2.GaussianBlur(out,(0,0),1.2*deep); return np.where(good[...,None],rgb,np.where((m>.02)[...,None]&(deep==1),out,b))
+def crop(rgb,m,pad=6,deep=1):
+    ys,xs=np.where(m>.004); x0,y0,x1,y1=max(0,xs.min()-pad),max(0,ys.min()-pad),min(m.shape[1],xs.max()+1+pad),min(m.shape[0],ys.max()+1+pad); x0-=x0%2; y0-=y0%2; x1+=x1%2; y1+=y1%2; r=rgb[y0:y1,x0:x1]; q=m[y0:y1,x0:x1]; return np.dstack([bleed(r,q,deep),q]),(x0,y0)
 def shelves(items,w):
     x=y=h=0; pos={}
     for k in sorted(items,key=lambda k:-items[k][0].shape[0]):
@@ -64,14 +64,14 @@ def pack(t):
     if os.path.exists(shot):   # the photograph takes the place of the render, piece by piece
         film=cv2.cvtColor(cv2.imread(shot),cv2.COLOR_BGR2RGB).astype(np.float32)/255; cell=shoot.cells(t); _,wide,at=shoot.layout(cell); drawn=look; brand=f'def {t}(' in open(HERE+'/customers.py').read()
         def look(a,n,m): q=drawn(a,n,m); f=shoot.cut(film,at[n],cell[n],wide,a.shape,K,m) if n in cell else q; return shoot.hue(f,q,m,K) if brand and n in cell else f
-    body=look(b,'',bm); has=(bm>.004).any(); dusk=night(bm,K,t) if os.path.exists(shot) else None
-    if has: items['body']=crop(body,bm)
+    deep=3 if os.path.exists(shot) and not brand else 1; body=look(b,'',bm); has=(bm>.004).any(); dusk=night(bm,K,t) if os.path.exists(shot) else None
+    if has: items['body']=crop(body,bm,deep=deep)
     if dusk: items['night']=crop(*dusk)
-    if os.path.exists(d+'/m_cap.png'): items['cap']=crop(body,mask(d+'/m_cap.png'))
-    for n in S['boxes']: m=mask(d+f'/m_p_{n}.png'); q=look(raw(d+f'/l_p_{n}.png'),n,m); items[n]=crop(q,m)
+    if os.path.exists(d+'/m_cap.png'): items['cap']=crop(body,mask(d+'/m_cap.png'),deep=deep)
+    for n in S['boxes']: m=mask(d+f'/m_p_{n}.png'); q=look(raw(d+f'/l_p_{n}.png'),n,m); items[n]=crop(q,m,deep=deep)
     sh={}
     for n in ['']+solo:
-        x0,y0,x1,y1=S['cast'][n] if n else (-64,-64,w+64,h+64); s=raw(d+f'/l_shadow{"_"+n if n else ""}.png'); s=cv2.GaussianBlur(srgb(np.clip(s/paper_of(s),0,1)),(0,0),.7); q=s.min(-1,keepdims=True); s=s**(1-.60*(1-(s.max(-1,keepdims=True)-q)/np.maximum(1-q,.02))); far=cv2.GaussianBlur(cv2.warpAffine(s,np.float32([[1,0,11],[0,1,15]]),s.shape[1::-1],borderValue=(1,1,1)),(0,0),11); g=far.mean(-1,keepdims=True)*.72+far*.28; s=np.clip(s,0,1)**.92*g**.22; M=[mask(d+f'/m_p_{n}.png')] if n else [bm]+[mask(d+f'/m_p_{k}.png') for k in S['boxes'] if k not in solo+S.get('quiet',[])]
+        x0,y0,x1,y1=S['cast'][n] if n else (-64,-64,w+64,h+64); s=raw(d+f'/l_shadow{"_"+n if n else ""}.png'); s=cv2.GaussianBlur(srgb(np.clip(s/paper_of(s),0,1)),(0,0),.7); l=s.mean(-1,keepdims=True); c=cv2.GaussianBlur(s-l,(0,0),9); s=np.clip(l+c,0,1); q=s.min(-1,keepdims=True); s=s**(1-.60*(1-(s.max(-1,keepdims=True)-q)/np.maximum(1-q,.02))); far=cv2.GaussianBlur(cv2.warpAffine(s,np.float32([[1,0,11],[0,1,15]]),s.shape[1::-1],borderValue=(1,1,1)),(0,0),11); g=far.mean(-1,keepdims=True)*.72+far*.28; s=np.clip(s,0,1)**.92*g**.22; M=[mask(d+f'/m_p_{n}.png')] if n else [bm]+[mask(d+f'/m_p_{k}.png') for k in S['boxes'] if k not in solo+S.get('quiet',[])]
         s=np.clip(glow(s*ground(np.maximum.reduce(M),w,h,x0,y0,x1,y1),mine(n) if n else [c for c in C if c['layer'][2:] not in solo],x0,y0,x1,y1),0,1); sh[n]=(s,(x0,y0)); items['shadow'+('_'+n if n else '')]=(np.dstack([s,np.ones(s.shape[:2],np.float32)]),(x0*K,y0*K))
     least=max(a.shape[1] for a,_ in items.values()); (pos,H),WW=min(((shelves(items,x),x) for x in range(-(-least//64)*64,2049,64)),key=lambda q:(q[0][1]*q[1],q[1])); H+=H%2; A=np.zeros((H,WW,4),np.float32)
     for k,(a,_) in items.items(): x,y=pos[k]; A[y:y+a.shape[0],x:x+a.shape[1]]=a
