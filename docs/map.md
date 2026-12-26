@@ -1,6 +1,6 @@
 # The map
 
-Two drawings: every page and what's on it, and everything the site can be doing at any moment. If you add a page or a state, add it here too.
+Two drawings: every page and what's on it, and everything the site can be doing at any moment. If you add a page or a state, add it here too. The same drawings as pictures: [site map](site-map.png), [states](states.png).
 
 ## Every page
 
