@@ -1,4 +1,4 @@
-// From saitec/merins-corner, written there in TypeScript. Crafeed adds the lamp (uLit), words that turn white at night (uInk) and light that splits a little (bend).
+// From saitec/merins-corner, written there in TypeScript. Crafeed adds the lamp (uLit) and light that splits a little (bend).
 const POSE = (
   /* glsl */
   `
@@ -32,11 +32,9 @@ void main() {
 const DARK = (
   /* glsl */
   `
-uniform float uDark, uLit, uInk;
+uniform float uDark, uLit;
 vec3 night(vec3 c) {
   // deep colours (a navy, a dark green) are lifted so they still read on a dark page; greys stay
-  // words are black by day and white by night, with the same highlights
-  if (uInk > 0.5) { float k = dot(c, vec3(0.33)); return mix(c, vec3(0.90, 0.89, 0.93) - 0.16 * (1.0 - smoothstep(0.0, 0.5, k)) + 0.1 * k, uDark); }
   float hi = max(c.r, max(c.g, c.b)), sat = hi > 0.02 ? (hi - min(c.r, min(c.g, c.b))) / hi : 0.0;
   float up = uDark * smoothstep(0.35, 0.8, sat) * smoothstep(0.86, 0.55, hi) * smoothstep(0.0, 0.25, c.b - c.r);
   c = mix(c, c * 1.32 + vec3(0.09, 0.13, 0.10), up);

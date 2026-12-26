@@ -348,7 +348,7 @@ export class Workshop {
     const r = seat.rig, { sprite } = this.progs, c = r.centre, { l, full } = this.pose(r), uDark = this.dark, own = sheets[seat.name];
     const uTilt = [r.tiltX.x, r.tiltY.x, r.x.x - 2 * l, r.y.x - 5 * l];
     const uStretch = this.squash(r);
-    const pose = (spin) => ({ uPose: [c[0], c[1], full, spin + r.turnBy.x], uTilt, uStretch, uView, uDark, uLit: r.lamp.x, uInk: 0 });
+    const pose = (spin) => ({ uPose: [c[0], c[1], full, spin + r.turnBy.x], uTilt, uStretch, uView, uDark, uLit: r.lamp.x });
     const plain = { uSoft: [0, 0, 0, 0], uSheen: [0, 0, 0, 0], uBlend: [0, 0], uMix: 0, uInvB: mat(ID), uClip: EVERYWHERE, uAlpha: 1 };
     const sheen = [(r.pointer[0] - c[0]) * 0.9, Math.max(0, l) * 0.55, c[0], c[1]];
     const place = (p, look, spin, alpha) => {
@@ -375,7 +375,7 @@ export class Workshop {
     const piece = (name, p = {}) => {
       const sp = own.sprites[name];
       if (!sp) return;
-      const look = { uChannel: ALPHA, uMap: this.map(own, sp), ...(name === "body" || own.solo?.includes(name) ? { uSheen: sheen } : null), uInk: name === "ink" ? 1 : 0, uLit: r.lamp.x + (p.lit ?? 0) };
+      const look = { uChannel: ALPHA, uMap: this.map(own, sp), ...(name === "body" || own.solo?.includes(name) ? { uSheen: sheen } : null), uLit: r.lamp.x + (p.lit ?? 0) };
       place({ src: [sp[4], sp[5], sp[4] + sp[2], sp[5] + sp[3]], ...p }, look, 0, 1);
     };
     const painter = {
