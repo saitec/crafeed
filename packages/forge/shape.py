@@ -60,6 +60,14 @@ def gear(x, y, r, teeth, depth, hole=0, phase=0, duty=.5):
     g = soften(Polygon(pts), 1.2, 1.2)
     return g.difference(disc(x, y, hole)) if hole else g
 
+def cog(r, teeth, m=None, c=(0, 0), phase=0):
+    """A real moulded gear: teeth that lean in, round over at the tip and sit in a round valley. m is the size of a tooth; two gears with the same m mesh."""
+    m = m or 2 * r / teeth; ra, rf = r + m * .78, r - m * .86; pts = []; s = 2 * math.pi / teeth
+    for i in range(teeth):
+        a = (i + phase) * s
+        for rr, t in ((rf, -.35), (r, -.25), (ra, -.165), (ra, .165), (r, .25), (rf, .35)): pts.append((c[0] + rr * math.cos(a + t * s), c[1] + rr * math.sin(a + t * s)))
+    return soften(Polygon(pts), m * .26, m * .30)
+
 # ---------- signed distance ----------
 class Grid:
     def __init__(s, bounds, zmax, vox=VOX, pad=3, zmin=-2):
@@ -125,6 +133,19 @@ def shell(outline, wall=17, H=36, floor=7, ledge=5, ledge_h=17, ribs=(), bosses=
     for q, h in raise_: f = smin(f, slab(g, g.d2(q), 1, h, top=1.6, bottom=0), 3)
     for c in cuts: f = smax(f, -g.d2(c)[None], 3)
     return mesh(g, f)
+
+def tray(outline, k=1.0, H=44, floor=7, ribs=(), bosses=(), vox=None):
+    """The case of the original cursors: a fat round ridge, a softer one inside it, a thin floor that is never quite flat. k scales the wall, 21 units wide at 1.
+    ribs: bars across the floor, (a, b, half width, height). bosses: a collar round every screw. Its look comes from dress.py; this makes its shadow and everything seen through it"""
+    from scipy.ndimage import gaussian_filter
+    g = Grid(outline.bounds, H, vox=vox or .7); d = g.d2(outline); X, Y = g.X, g.Y
+    band = lambda c, w, z, r: slab(g, np.abs(d + c * k) - w * k, 0, z, top=r * k, bottom=0)
+    wavy = 1.1 * (np.sin(X / 47 + 1.3 * np.sin(Y / 61)) + np.sin(Y / 39 + 1.7 * np.sin(X / 53)))   # what cooling does to a moulded floor
+    f = np.maximum(np.maximum(d[None], g.Z - (floor + wavy)[None]), -g.Z); inner = d + 12 * k
+    for a, b, r, h in ribs: f = smin(f, np.maximum(slab(g, g.d2(bar(a, b, r)), 1, h, top=r * .9, bottom=0), inner[None]), 3)
+    for x, y, r, h in bosses: f = smin(f, slab(g, g.d2(disc(x, y, r)), 1, h, top=2.4, bottom=0), 2.5)
+    f = smin(f, band(7.6, 7.6, H, 7.2), 2); f = smin(f, band(17.0, 4.6, H * .55, 4.4), 4)
+    return mesh(g, gaussian_filter(np.maximum(f, d[None]), .55 / g.v, mode='nearest'))
 
 def plate(poly, z0, z1, top=3.0, dish=(), vox=.5):
     """A solid part. dish: [(polygon, depth, rounding)] pressed into its top."""

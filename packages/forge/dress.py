@@ -1,0 +1,48 @@
+"""The wall of the original cursors, measured and put round any outline.
+The magnifier in merins-corner is one round wall, so it shows how that plastic takes the light at every angle. `measure` unrolls it: angle by depth,
+split into how much plastic the light went through (t) and how much is plain mirror light (h). `dress` paints it back along an outline, in any colour."""
+import os, numpy as np, cv2, shapely
+from scipy import ndimage as nd
+HERE=os.path.dirname(os.path.abspath(__file__)); FILE=HERE+'/wall.npz'
+lin=lambda a:np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4); srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,1)**(1/2.4)-.055)
+# what one full wall of each plastic lets through, and what a thin floor of it looks like. Measured on the originals, linear light
+DEEP=dict(violet=(.105,.012,.42),teal=(.002,.13,.30),blue=(.004,.07,.52),navy=(.004,.028,.27),orange=(.72,.085,.002),caramel=(.52,.15,.012),amber=(.86,.33,.002),pink=(.62,.012,.07),red=(.62,.012,.006),green=(.16,.40,.002),yellow=(.92,.55,.02),clear=(.20,.215,.225),glass=(.24,.33,.38),smoke=(.02,.022,.03))
+N,M=720,96   # angles, depths; one depth step is .3 unit
+def split(c,T):
+    """linear colour -> (t,h) so that c = h + (1-h) * T**t"""
+    t=np.linspace(0,2.2,111); base=np.array(T)[None]**t[:,None]; x=c.reshape(-1,1,3); d=1-base; h=np.clip(((x-base)*d).sum(-1)/((d*d).sum(-1)+1e-6),0,1); e=((base+h[...,None]*d-x)**2).sum(-1)+2e-4*h; i=e.argmin(1); return t[i].reshape(c.shape[:-1]),np.take_along_axis(h,i[:,None],1).reshape(c.shape[:-1])
+def measure(body):
+    a=cv2.cvtColor(cv2.imread(body,-1)[...,:3],cv2.COLOR_BGR2RGB).astype(np.float32)/255; a=a[1024:2048,:1024]; sat=a.max(-1)-a.min(-1); th=np.arange(N)*2*np.pi/N; c0=np.array([454.,376.])
+    for _ in range(4):   # the true centre: where every direction meets the edge equally far away
+        r=np.linspace(280,360,321); X=c0[0]+r[None]*np.cos(th)[:,None]; Y=c0[1]+r[None]*np.sin(th)[:,None]; s=cv2.remap(sat,X.astype(np.float32),Y.astype(np.float32),1); R=np.array([r[np.where(q>.30)[0].max()] if (q>.30).any() else np.nan for q in s]); ok=(np.abs(np.degrees(th)-46)>24)&np.isfinite(R); A=np.stack([np.cos(th),np.sin(th),np.ones(N)],1); sol=np.linalg.lstsq(A[ok],R[ok],rcond=None)[0]; c0+=sol[:2]
+    ok&=np.abs(R-sol[2])<9; F=lambda q:np.stack([np.ones_like(q)]+[f(n*q) for n in (1,2,3) for f in (np.cos,np.sin)],1)   # the photo's ring is not a perfect circle: follow it, smoothly, and ignore the glare
+    for _ in range(4): co=np.linalg.lstsq(F(th[ok]),R[ok],rcond=None)[0]; e=np.abs(F(th)@co-R); ok&=e<max(1.2,2.2*np.nanmedian(e[ok]))
+    R=F(th)@co; print('centre',c0,'radius',sol[2],'used',ok.mean())
+    d=np.arange(M)*.6; X=c0[0]+(R[:,None]-1-d)*np.cos(th)[:,None]; Y=c0[1]+(R[:,None]-1-d)*np.sin(th)[:,None]; w=cv2.remap(a,X.astype(np.float32),Y.astype(np.float32),cv2.INTER_CUBIC); w=np.clip(w,0,1)
+    bad=np.abs(np.degrees(th)-46)<23; i=np.where(bad)[0]; p,q=i[0]-1,i[-1]+1; k=((i-p)/(q-p))[:,None,None]; w[i]=w[p]*(1-k)+w[q]*k
+    t,h=split(lin(w)/.93,DEEP['violet']); np.savez_compressed(FILE,t=t.astype(np.float32),h=h.astype(np.float32)); return w
+_L=None
+def wall(d,th,k,tone,seed=0,xy=None):
+    global _L
+    if _L is None: z=np.load(FILE); _L=(z['t'],z['h'])
+    u=np.clip(d/k/.3,0,M-1); v=(th%(2*np.pi))/(2*np.pi)*N; t,h=(nd.map_coordinates(np.concatenate([q,q[:2]]),[v,u],order=1,mode='nearest') for q in _L); T=np.array(DEEP[tone]); return h[...,None]+(1-h[...,None])*T**t[...,None],t,h
+def field(poly,W,H,K,x0=0,y0=0):
+    """distance in from the outline and which way the wall faces, for every pixel"""
+    X,Y=np.meshgrid(x0+(np.arange(W)+.5)/K,y0+(np.arange(H)+.5)/K); p=shapely.points(X.ravel(),Y.ravel()); b=poly.boundary; shapely.prepare(b); shapely.prepare(poly); d=shapely.distance(b,p); d=np.where(shapely.contains_xy(poly,X.ravel(),Y.ravel()),d,-d).reshape(H,W); return d,X,Y
+# what a thin floor of each plastic looks like, measured on the originals (linear, paper = 1)
+FLOOR=dict(violet=(.44,.25,.80),teal=(.20,.62,.70),blue=(.15,.44,.90),navy=(.07,.20,.66),orange=(.98,.33,.012),caramel=(.88,.44,.13),amber=(1.,.62,.05),pink=(.93,.23,.36),red=(.95,.11,.05),green=(.52,.78,.05),yellow=(1.,.84,.26),clear=(.80,.82,.84),glass=(.82,.88,.91),smoke=(.28,.30,.33))
+def dress(img,K,cases,cover=None,seed=0):
+    """img: linear, paper = 1. cover: 1 where something solid lies on top of the plastic"""
+    H,W=img.shape[:2]; out=img.copy(); L=np.array([.2126,.7152,.0722])
+    for c in cases:
+        poly=shapely.Polygon(c['poly'][0],c['poly'][1:]); tone,k=c['tone'],c['k']; x0,y0,x1,y1=poly.bounds; a,b,p,q=max(0,int((x0-2)*K)),max(0,int((y0-2)*K)),min(W,int((x1+2)*K)+1),min(H,int((y1+2)*K)+1)
+        d,X,Y=field(poly,p-a,q-b,K,a/K,b/K); s=cv2.GaussianBlur(d.astype(np.float32),(0,0),1.6*K*k); gy,gx=np.gradient(s); th=np.arctan2(-gy,-gx); th=th+.10*np.sin(X/61+Y/47+seed)+.05*np.sin(X/23-Y/31+2*seed)
+        free=1-(cover[b:q,a:p] if cover is not None else 0); px=out[b:q,a:p]; ss=lambda e0,e1,v:(lambda u:u*u*(3-2*u))(np.clip((v-e0)/(e1-e0),0,1))
+        if c.get('floor'):
+            # the floor keeps every shade, rib and glint of the render and takes the measured colour; light gathers towards the far corner, as it does in the originals
+            zone=(d>25*k)&(free>.98); lum=(px*L).sum(-1)
+            if zone.sum()>200:
+                T=np.array(FLOOR[tone],float); r=lum/max(1e-3,np.median(lum[zone])); g=((X-x0)/(x1-x0)*.45+(Y-y0)/(y1-y0)*.55-.5); r=r*(1+.30*g); dark=np.clip(r,.02,1)[...,None]**(.9+.5*(1-T)); f=T*dark+(1-T*dark)*(1-np.exp(-1.1*np.clip(r-1,0,None)))[...,None]; m=(ss(16*k,24*k,d)*free*c['floor'])[...,None]; px=px*(1-m)+f*m
+        w,_,_=wall(np.clip(d,0,None),th,k,tone); m=((1-ss(20.5*k,24.5*k,d))*(d>-1.5/K)*free)[...,None]; out[b:q,a:p]=px*(1-m)+w*m
+    return out
+if __name__=='__main__': measure(HERE+'/../../apps/web/site/machines/cursors/body.webp')

@@ -3,6 +3,7 @@ After merins-corner's pack.py, for cells of any shape."""
 import sys, os, json, glob, cv2, numpy as np
 from scipy import ndimage as nd
 from PIL import Image
+from dress import dress
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=HERE+'/../../apps/web/site/machines'; os.makedirs(OUT,exist_ok=True); LIST=OUT+'/sheets.json'
 W=np.array([.956,.947,.965],np.float32); PAGE=np.array([250,249,251])/255
 srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,1)**(1/2.4)-.055)
@@ -31,10 +32,14 @@ def inner(c,m,K):
     w=cv2.warpAffine(m.astype(np.float32),np.float32([[1,0,11*K],[0,1,14*K]]),m.shape[::-1]); w=cv2.GaussianBlur(w,(0,0),8*K); e=np.clip((cv2.distanceTransform((m>.5).astype(np.uint8),cv2.DIST_L2,5)/K-9)/9,0,1); return c*(1-.30*(1-w)*e)[...,None]**np.array([.8,1.15,1.05],np.float32)
 def save(a,p,q,aq): Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8),'RGBA').save(p,quality=q,method=6,exact=True,alpha_quality=aq)
 def pack(t):
-    d=f'{HERE}/out/{t}'; S=json.load(open(d+'/scene.json')); w,h=S['cell']; b=raw(d+'/l_body.png'); pa=paper_of(b); K=b.shape[1]/w; f=lambda a:np.clip(srgb(a/pa*W),0,1); items={}; solo=S['solo']; bm=mask(d+'/m_body.png'); body=inner(f(b),bm,K); has=(bm>.004).any()
+    d=f'{HERE}/out/{t}'; S=json.load(open(d+'/scene.json')); w,h=S['cell']; b=raw(d+'/l_body.png'); pa=paper_of(b); K=b.shape[1]/w; f=lambda a:np.clip(srgb(a/pa*W),0,1); items={}; solo=S['solo']; bm=mask(d+'/m_body.png'); C=S.get('cases',[]); mine=lambda n:[c for c in C if (c['layer']=='p:'+n if n else not c['layer'].startswith('p:'))]
+    def look(a,n,m):
+        """a render as it goes on the page: the walls and floors of its cases dressed, then the paper's white"""
+        q=mine(n); return np.clip(srgb(dress(a/pa,K,q,mask(d+f'/s_{"p_"+n if n else "body"}.png'),len(t))*W),0,1) if q else inner(f(a),m,K) if not n or n in solo else f(a)
+    body=look(b,'',bm); has=(bm>.004).any()
     if has: items['body']=crop(body,bm)
     if os.path.exists(d+'/m_cap.png'): items['cap']=crop(body,mask(d+'/m_cap.png'))
-    for n in S['boxes']: q,m=f(raw(d+f'/l_p_{n}.png')),mask(d+f'/m_p_{n}.png'); q=inner(q,m,K) if n in solo else q; items[n]=crop(q,m)
+    for n in S['boxes']: m=mask(d+f'/m_p_{n}.png'); q=look(raw(d+f'/l_p_{n}.png'),n,m); items[n]=crop(q,m)
     sh={}
     for n in ['']+solo:
         x0,y0,x1,y1=S['cast'][n] if n else (-64,-64,w+64,h+64); s=raw(d+f'/l_shadow{"_"+n if n else ""}.png'); s=cv2.GaussianBlur(srgb(np.clip(s/paper_of(s),0,1)),(0,0),.7); M=[mask(d+f'/m_p_{n}.png')] if n else [bm]+[mask(d+f'/m_p_{k}.png') for k in S['boxes'] if k not in solo+S.get('quiet',[])]
@@ -48,12 +53,14 @@ def pack(t):
     # the still: the machine at rest with its own coloured shadow, for first paint and for browsers without WebGL 2
     rgb,al=body.copy(),bm.copy()
     for n in S['boxes']: 
-        q,m=f(raw(d+f'/l_p_{n}.png')),mask(d+f'/m_p_{n}.png')[...,None]; m=m*S.get('faint',{}).get(n,1); rgb=rgb*(1-m)+q*m; al=np.maximum(al,m[...,0])
+        m=mask(d+f'/m_p_{n}.png'); q=look(raw(d+f'/l_p_{n}.png'),n,m); m=m[...,None]*S.get('faint',{}).get(n,1); rgb=rgb*(1-m)+q*m; al=np.maximum(al,m[...,0])
     if 'cap' in items: m=mask(d+'/m_cap.png')[...,None]; rgb=rgb*(1-m)+body*m; al=np.maximum(al,m[...,0])
     sw,shh=(w+128)//2,(h+128)//2; s=np.ones((shh,sw,3),np.float32)
     for q,(x0,y0) in sh.values(): 
         x,y=(x0+64)//2,(y0+64)//2; a0,b0=max(0,x),max(0,y); a1,b1=min(sw,x+q.shape[1]),min(shh,y+q.shape[0]); s[b0:b1,a0:a1]*=q[b0-y:b1-y,a0-x:a1-x]
     yy,xx=np.mgrid[0:shh,0:sw]*2.; fd=np.clip(np.minimum.reduce([xx,yy,w+127-xx,h+127-yy])/54,0,1); s=np.clip(s*1.02,0,1)**((fd*fd*(3-2*fd))[...,None]); k=min(1,(480 if w==h else 760)/(w+128)); N=(round((w+128)*k),round((h+128)*k))
+    if os.environ.get('BIG'):   # the same picture, as big as it was filmed, to look at closely
+        g=cv2.resize(s,None,fx=2*K,fy=2*K,interpolation=cv2.INTER_CUBIC)*PAGE; e=round(64*K); u=g[e:e+rgb.shape[0],e:e+rgb.shape[1]]; u[:]=u*(1-al[...,None])+rgb*al[...,None]; Image.fromarray((np.clip(g,0,1)*255).astype(np.uint8)).save(d+'/big.png')
     s=cv2.resize(s,N,interpolation=cv2.INTER_CUBIC); mn=s.min(-1,keepdims=True); sa=np.clip(1-mn,0,1); sp=(s-mn)*PAGE; can=np.zeros((h+128,w+128,4),np.float32); can[64:64+h,64:64+w]=cv2.resize(np.dstack([rgb*al[...,None],al]).astype(np.float32),(w,h),interpolation=cv2.INTER_AREA); can=cv2.resize(can,N,interpolation=cv2.INTER_AREA)
     P=can[...,:3]+sp*(1-can[...,3:]); a=can[...,3:]+sa*(1-can[...,3:]); save(np.dstack([P/np.maximum(a,1e-4),a]),f'{OUT}/{t}.still.webp',82,85); print(t,WW,H,[os.path.getsize(f'{OUT}/{t}{x}.webp')//1024 for x in ('','.s','.still')],'KB',flush=True); return man
 if __name__=='__main__':

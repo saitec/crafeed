@@ -19,7 +19,7 @@ def env(kind):
         return (f > 0) * s(-w - edge, -w, x) * (1 - s(w, w + edge, x)) * s(-h - edge, -h, y) * (1 - s(h, h + edge, y))
     z = d[..., 2]
     if kind == 'lamp':                            # what lights the table
-        L = .30 + .42 * s(.3, .95, z) + 9 * soft(-.75, .8, 1.25, .30, .24)
+        L = .10 + .16 * s(.3, .95, z) + 12 * soft(-.75, .8, 1.25, .30, .24)
     else:                                         # what the metal mirrors, and what light bends through the plastic
         L = (.05 + .16 * s(.6, .97, z)) if kind == 'metal' else (.05 + .75 * s(.80, .99, z))
         L += 26 * soft(-.62, .72, 1.25, .34, .16, roll=.0)
@@ -63,6 +63,10 @@ def material(spec):
         t.links.new(ge.outputs['Backfacing'], iv.inputs[1]); t.links.new(iv.outputs[0], ml.inputs[0]); t.links.new(fr.outputs[0], ml.inputs[1])
         t.links.new(ml.outputs[0], m2.inputs[0]); t.links.new(g.outputs[0], m2.inputs[1]); t.links.new(gl.outputs[0], m2.inputs[2]); t.links.new(m2.outputs[0], mx.inputs[1])
         t.links.new(mx.outputs[0], o.inputs['Surface'])
+        # tint is the colour the floor of a case shows. Light meets four faces on its way there and back, so each face takes a quarter of it: thick or thin, the hue stays put
+        if 'tint' in spec:
+            q=[max(1e-3,float(c))**.25 for c in spec['tint']]; g.inputs['Color'].default_value=(*q,1); k2=[c**1.0 for c in q]
+            cr.inputs[6].default_value=(*[.95*c for c in k2],1); cr.inputs[7].default_value=(*[.22*c for c in k2],1)
         # rgb is what is left of white light after 34 px of plastic
         a = -np.log(np.clip(rgb, 1e-4, .9999)) / .34; den = float(a.max()); col = 1 - a / den
         v = node(t, 'ShaderNodeVolumeAbsorption', Density=den); v.inputs['Color'].default_value = (*[float(c) for c in col], 1)
@@ -124,7 +128,7 @@ def build(folder):
         me.polygons.foreach_set('loop_start', np.arange(0, T.size, 3, dtype=np.int32)); me.update(calc_edges=True)
         me.polygons.foreach_set('use_smooth', np.ones(len(T), bool)); me.normals_split_custom_set_from_vertices(N.astype(np.float32))
         k = json.dumps(o['mat'], sort_keys=True); mats[k] = mats.get(k) or material(o['mat']); me.materials.append(mats[k])
-        ob = bpy.data.objects.new(o['layer'] + str(i), me); ob['layer'] = o['layer']; sc.collection.objects.link(ob); objs.append(ob)
+        ob = bpy.data.objects.new(o['layer'] + str(i), me); ob['layer'] = o['layer']; ob['clear'] = o['mat']['kind'] == 'clear'; sc.collection.objects.link(ob); objs.append(ob)
         if o['mat']['kind'] == 'clear': ob.location.z = .015
     bpy.ops.mesh.primitive_plane_add(size=60); pl = bpy.context.object; pl.name = 'paper'
     m = principled('paper', (.035, .033, .04) if D else (.88, .88, .885), Roughness=1, **{'Specular IOR Level': 0})[0]; pl.data.materials.append(m)
@@ -169,5 +173,9 @@ for folder in A[0].split(','):
         sc.view_layers[0].material_override = em; pl.hide_render = True; sc.render.film_transparent = True; sc.cycles.use_denoising = False; sc.cycles.use_adaptive_sampling = False
         show(lambda l: not moving(l)); shoot(sc, folder + '/m_body.png', 24)
         if any(o['layer'] == 'cap' for o in objs): show(lambda l: l == 'cap'); shoot(sc, folder + '/m_cap.png', 24)
+        for L_, nm in [(None, 'body')] + [('p:' + n, 'p_' + n) for n in names]:   # what is solid, so the dressing of the plastic leaves it alone
+            if not any((c['layer'] == L_) if L_ else not moving(c['layer']) for c in S.get('cases', [])): continue
+            for o in objs: o.hide_render = o['clear'] or not (o['layer'] == L_ if L_ else not moving(o['layer']))
+            shoot(sc, folder + '/s_' + nm + '.png', 16)
         for n in names: show(lambda l: l == 'p:' + n); border(sc, S, S['boxes'][n]); shoot(sc, folder + '/m_p_' + n + '.png', 24)
         border(sc, S, None)

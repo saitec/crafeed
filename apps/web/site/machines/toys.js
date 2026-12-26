@@ -1,4 +1,4 @@
-// From saitec/merins-corner, written there in TypeScript. Meta, the lamp, the letter, the speaker and the play key.
+// From saitec/merins-corner, written there in TypeScript. Meta, the speaker and the play key.
 import { Spring, apply, clamp, move, mul, rotate, scale, smooth, stretch } from "./math.js";
 import { LOOP, Rig } from "./rigs.js";
 import ROAD from "./road.js";
@@ -69,84 +69,6 @@ class Meta extends Toy {
       const [x, y] = road(this.at - i * this.gap.x);
       p.piece(`ball${i + 1}`, { at: move(x - 70 - i * 40, y - 256), shadow: { x: 4, y: 6, a: 0.42 } });
     }
-  }
-}
-export class Bulb extends Toy {
-  sheet = "bulb";
-  lit = true;
-  heat = this.add(1, 130, 13);
-  coil = this.add(0, 420, 11);
-  windup = 0.16;
-  press() {
-    super.press();
-    this.coil.target = 9;
-    this.zoom.target = 0.96;
-    this.y.target = 5;
-  }
-  release() {
-    super.release();
-    this.coil.target = 0;
-    this.coil.v = -300;
-    this.zoom.target = 1;
-    this.zoom.v = 1;
-    this.y.target = 0;
-    this.y.v = -230;
-    this.turnBy.v = 1;
-    if (this.lit) this.heat.v = 9;
-  }
-  update() {
-    this.heat.target = this.lit ? 1 : 0;
-  }
-  paint(p) {
-    const at = stretch([307, 186], [307 - this.coil.x, 186], [205, 186]);
-    p.body();
-    p.piece("coil", { at });
-    if (this.heat.x > 0.01) p.piece("hot", { at, alpha: clamp(this.heat.x) });
-  }
-}
-export class Envelope extends Toy {
-  sheet = "envelope";
-  open = false;
-  flap = this.add(0, 90, 13);
-  letter = this.add(0, 190, 13);
-  windup = 0.26;
-  press() {
-    super.press();
-    if (!this.open) this.letter.target = 16;
-    this.zoom.target = 0.985;
-  }
-  release() {
-    super.release();
-    this.zoom.target = 1;
-    this.zoom.v = 0.6;
-    this.y.v = -200;
-    this.flap.target = Math.PI;
-    this.cue.after(0.16, () => {
-      this.letter.target = -104;
-      this.letter.v = -700;
-    });
-    this.cue.after(1.7, () => this.settle());
-  }
-  settle() {
-    if (this.open || this.held) return;
-    this.letter.target = 0;
-    this.cue.after(0.3, () => {
-      if (!this.open) this.flap.target = 0;
-    });
-  }
-  casts() {
-    return [{ name: "flapup_", a: smooth(0.1, 1, -Math.cos(this.flap.x)) }];
-  }
-  paint(p) {
-    const y = clamp(this.letter.x, -132, 22), c = Math.cos(clamp(this.flap.x, -0.12, Math.PI + 0.12)), D = 128;
-    p.body();
-    if (c < -0.02) p.piece("flapup_", { at: scale([256, D], 1, -c) });
-    const s = Math.max(-26, Math.min(22, y));
-    p.piece("spring1", { at: stretch([146, 300], [146, 300 + s], [146, 366]) });
-    p.piece("spring2", { at: stretch([366, 300], [366, 300 + s], [366, 366]) });
-    p.piece("letter", { at: move(0, y), shadow: { x: 3, y: 5, a: 0.22 } });
-    p.piece("cap");
-    if (c > 0.02) p.piece("flap", { at: scale([256, D], 1, c), alpha: y < -4 ? 0.9 : 1 });
   }
 }
 export class Speaker extends Toy {
@@ -225,4 +147,4 @@ class Play extends Toy {
     p.piece("cap");
     p.piece("key", { at: scale(c, s, s), shadow: { x: 4 * s, y: 7 * s, a: 0.32 } });
   }
-}export const TOYS = { meta: () => new Meta(), bulb: () => new Bulb(), envelope: () => new Envelope(), speaker: () => new Speaker(), play: () => new Play() };
+}export const TOYS = { meta: () => new Meta(), speaker: () => new Speaker(), play: () => new Play() };

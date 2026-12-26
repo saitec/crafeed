@@ -46,10 +46,10 @@ export const OURS = {
     const drop = () => { count = count >= 4 ? 1 : count + 1; y = -240; v = 0; fall = true; };
     return {
       press() { h.target = 0.3; g.target -= 0.2; },
-      release() { h.target = 0; h.v = -7; g.target += 0.2 + TAU / 11 * 3; g.v = 5; r.cue.after(0.09, () => { b.v = 190; }); drop(); },
+      release() { h.target = 0; h.v = -7; g.target += 0.2 + TAU / 10 * 3; g.v = 5; r.cue.after(0.09, () => { b.v = 190; }); drop(); },
       update(dt) { if (!fall) return; v += 2600 * dt; y += v * dt; const floor = -(count - 1) * at.step; if (y > floor) { y = floor; if (v > 160) { v *= -0.26; } else { v = 0; fall = false; } } },
       paint(p) {
-        p.body(); p.piece("gearA", { ...turned(at.A, g.x, 22), shadow: S }); p.piece("gearB", { ...turned(at.B, -g.x * 22 / 14, 14), shadow: S }); p.piece("cap");
+        p.body(); p.piece("gearA", { ...turned(at.A, g.x, 20), shadow: S }); p.piece("gearB", { ...turned(at.B, -g.x * 20 / 13, 13), shadow: S }); p.piece("cap");
         const s = clamp(b.x, -12, 12) * 0.35; p.piece("bell", { at: move(s, -s * 0.5), shadow: { x: 6, y: 9, a: 0.34 }, lit: Math.min(0.5, Math.abs(s) * 0.12) }); p.piece("hammer", { at: rotate(at.hinge, h.x), shadow: S });
         for (let i = 0; i < Math.max(1, count); i++) p.piece("coin", { at: move([0, -1.6, 1.4, -0.6][i % 4], i === count - 1 ? y : -i * at.step), shadow: { x: 3, y: 4, a: 0.22 } });
       },
@@ -61,7 +61,7 @@ export const OURS = {
     return {
       press() { d.target = 22; l.target = 1; },
       release() { d.target = 0; d.v = -520; w.target += TAU / 3; w.v = 7; c.v = 5; r.cue.after(0.5, () => { l.target = 0; }); },
-      paint(p) { p.body(); p.piece("disk", { at: move(0, clamp(-d.x, -26, 34)), shadow: { x: 4, y: 6, a: 0.3 } }); p.piece("cone", { at: scale(at.cone, c.x, c.x), shadow: S }); p.piece("led", { lit: 0.4 + l.x }); p.piece("wheelA", { ...turned(at.A, w.x, 12), shadow: S }); p.piece("wheelB", { ...turned(at.B, -w.x, 12), shadow: S }); p.piece("cap"); },
+      paint(p) { p.body(); p.piece("disk", { at: move(0, clamp(-d.x, -26, 34)), shadow: { x: 4, y: 6, a: 0.3 } }); p.piece("cone", { at: scale(at.cone, c.x, c.x), shadow: S }); p.piece("led", { lit: 0.4 + l.x }); p.piece("wheelA", { ...turned(at.A, w.x, 13), shadow: S }); p.piece("wheelB", { ...turned(at.B, -w.x, 13), shadow: S }); p.piece("cap"); },
     };
   }),
   loupe: rig(0.2, (r, at) => {
@@ -104,7 +104,7 @@ export const OURS = {
       press() { c.target = 9; h.target = 2.5; },
       release() { c.target = 0; c.v = -200; h.target = 0; h.v = -9; },
       update(dt) { t += dt; if (!r.held && Math.abs(h.v) < 0.05 && Math.abs(h.x - h.target) < 0.05) h.target = (Math.floor(t * 1) % 30) * Math.PI / 30; },
-      paint(p) { const a = h.x; p.piece("crown", { at: move(0, clamp(c.x, -5, 12)), shadow: S }); p.body(); const G = at.g; p.piece("g1", { ...turned(G[0], a * 3, n1), shadow: S }); p.piece("g2", { ...turned(G[1], -a * 3 * n1 / n2, n2), shadow: S }); p.piece("g3", { ...turned(G[2], a * 5, n3), shadow: S }); p.piece("hand", { at: rotate(at.c, a), shadow: { x: 6, y: 9, a: 0.36 } }); p.piece("cap"); },
+      paint(p) { const a = h.x; p.piece("crown", { at: move(0, clamp(c.x, -5, 12)), shadow: S }); p.body(); const G = at.g; p.piece("g1", { ...turned(G[0], a, n1), shadow: S }); p.piece("g2", { ...turned(G[1], -a * n1 / n2, n2), shadow: S }); p.piece("g3", { ...turned(G[2], a * n1 / n3, n3), shadow: S }); p.piece("hand", { at: rotate(at.c, a), shadow: { x: 6, y: 9, a: 0.36 } }); p.piece("cap"); },
     };
   }),
   // turn it up

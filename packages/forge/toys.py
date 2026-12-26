@@ -33,7 +33,7 @@ class Toy:
         for g in polys: s.out.append(g); s.solid(g,INK,'p:ink',0,z1,1.6,.4)
         return s
     def screws(s,*xy,r=7,z=6,layer='fix'):
-        for i,(x,y) in enumerate(xy): s.add(plate(disc(x,y,r*.8),z-.6,z+.9,.3),BLACK,layer); s.add(screw(x,y,z,r,turn=.35+i*1.1),STEEL,layer)
+        for i,(x,y) in enumerate(xy): s.add(plate(disc(x,y,r*.8),z-.6,z+.9,.3),BLACK,layer); s.add(screw(x,y,z,r,turn=.35+i*1.1),dict(kind='steel',rgb=[.52,.51,.50],rough=.34),layer)
         return s
     def collar(s,a,b,r,z,mat=WHITE,layer='fix'): return s.add(lathe(a,b,[(0,r-1.6),(.12,r),(.88,r),(1,r-1.6)],z),mat,layer)
     def coil(s,a,b,R,layer,z=16,wire=1.4,turns=None,tail=0,mat=STEEL): return s.add(spring(a,b,R,wire,turns or max(4,math.dist(a,b)/(wire*4.6)),z,tail),mat,layer)
@@ -59,5 +59,6 @@ mid=lambda g:(g.centroid.x,g.centroid.y)
 def box_of(g): return g.bounds
 from customers import *
 from crafeed import *
+from icons import *
 if __name__=='__main__':
     for n in sys.argv[1:]: globals()[n]()
