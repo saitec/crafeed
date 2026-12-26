@@ -4,6 +4,7 @@ import sys, os, json, glob, cv2, numpy as np
 from scipy import ndimage as nd
 from PIL import Image
 from dress import dress, FLOORC, screws
+import shoot
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=HERE+'/../../apps/web/site/machines'; os.makedirs(OUT,exist_ok=True); LIST=OUT+'/sheets.json'
 W=np.array([.956,.947,.965],np.float32); PAGE=np.array([250,249,251])/255
 srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,1)**(1/2.4)-.055)
@@ -43,11 +44,17 @@ def inner(c,m,K):
     """the top left wall shades the floor of the case"""
     w=cv2.warpAffine(m.astype(np.float32),np.float32([[1,0,11*K],[0,1,14*K]]),m.shape[::-1]); w=cv2.GaussianBlur(w,(0,0),8*K); e=np.clip((cv2.distanceTransform((m>.5).astype(np.uint8),cv2.DIST_L2,5)/K-9)/9,0,1); return c*(1-.30*(1-w)*e)[...,None]**np.array([.8,1.15,1.05],np.float32)
 def save(a,p,q,aq): Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8),'RGBA').save(p,quality=q,method=6,exact=True,alpha_quality=aq)
-def pack(t):
-    d=f'{HERE}/out/{t}'; S=json.load(open(d+'/scene.json')); w,h=S['cell']; b=raw(d+'/l_body.png'); pa=paper_of(b); K=b.shape[1]/w; f=lambda a:np.clip(srgb(a/pa*W),0,1); items={}; solo=S['solo']; bm=mask(d+'/m_body.png'); C=S.get('cases',[]); mine=lambda n:[c for c in C if (c['layer']=='p:'+n if n else not c['layer'].startswith('p:'))]
+def looker(t):
+    """gives look(render, name, mask): a piece as it goes on the page. The walls and floors of its cases dressed, then the paper's white"""
+    d=f'{HERE}/out/{t}'; S=json.load(open(d+'/scene.json')); b=raw(d+'/l_body.png'); pa=paper_of(b); K=b.shape[1]/S['cell'][0]; C=S.get('cases',[]); mine=lambda n:[c for c in C if (c['layer']=='p:'+n if n else not c['layer'].startswith('p:'))]
     def look(a,n,m):
-        """a render as it goes on the page: the walls and floors of its cases dressed, then the paper's white"""
-        q=mine(n); return screws(np.clip(srgb(dress(a/pa,K,q,mask(d+f'/s_{"p_"+n if n else "body"}.png'),len(t))*W),0,1) if q else inner(f(a),m,K) if not n or n in solo else f(a),K,[z[1:] for z in S.get('screws',[]) if (z[0]=='p:'+n if n else not z[0].startswith('p:'))])
+        q=mine(n); return screws(np.clip(srgb(dress(a/pa,K,q,mask(d+f'/s_{"p_"+n if n else "body"}.png'),len(t))*W),0,1) if q else inner(np.clip(srgb(a/pa*W),0,1),m,K) if not n or n in S['solo'] else np.clip(srgb(a/pa*W),0,1),K,[z[1:] for z in S.get('screws',[]) if (z[0]=='p:'+n if n else not z[0].startswith('p:'))])
+    return look,S,b,K,mine
+def layers(t): look,S,b,K,_=looker(t); d=f'{HERE}/out/{t}'; return {n:(look(raw(d+f'/l_{"p_"+n if n else "body"}.png'),n,m),m,K) for n in ['']+list(S['boxes']) for m in [mask(d+f'/m_{"p_"+n if n else "body"}.png')]}
+def pack(t):
+    look,S,b,K,mine=looker(t); d=f'{HERE}/out/{t}'; w,h=S['cell']; items={}; solo=S['solo']; bm=mask(d+'/m_body.png'); C=S.get('cases',[]); shot=f'{HERE}/photos/{t}.webp'
+    if os.path.exists(shot):   # the photograph takes the place of the render, piece by piece
+        film=cv2.cvtColor(cv2.imread(shot),cv2.COLOR_BGR2RGB).astype(np.float32)/255; cell=shoot.cells(t); _,wide,at=shoot.layout(cell); drawn=look; look=lambda a,n,m: shoot.cut(film,at[n],cell[n],wide,a.shape,K,m) if n in cell else drawn(a,n,m)
     body=look(b,'',bm); has=(bm>.004).any()
     if has: items['body']=crop(body,bm)
     if os.path.exists(d+'/m_cap.png'): items['cap']=crop(body,mask(d+'/m_cap.png'))
