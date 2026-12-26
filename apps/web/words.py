@@ -47,7 +47,7 @@ LIFE=[('Read','We read your reviews, your numbers and what your customers actual
 ('Make','Hooks, stills, reels, UGC. Lots of them, each for one kind of person. Some are weird. We like those.','clapper'),
 ('Race','Every ad gets a small budget and a fair chance. The agents watch all of them, all night, without coffee.','flag'),
 ('Feed','The ones that sell get more money and a few cousins that look suspiciously like them.','piggy'),
-('Retire','Every ad gets tired. We retire it before your customers do, and what it taught us feeds the next one.','battery')]
+('Retire','Every ad gets tired. We retire it before your customers do, and what it taught us feeds the next one.','lounger')]
 AGENTS=['Try every hook, format and audience.','Sort every ad by who it was for and why it worked.','Notice when an ad is getting tired.','Work through Diwali.','Have never once asked for biscuits.']
 HUMANS=['Have taste.','Decide what to make next, and what to kill.',"Argue about headlines, sometimes loudly.","Know your brand like it's theirs.",'Eat all the biscuits.']
 MONDAY=[("What's flying?",'These get more money.'),("What's getting tired?",'These get a rest. Thank you for your service.'),('What do we make next?',"This is the fun part. It's also why the call runs over.")]
