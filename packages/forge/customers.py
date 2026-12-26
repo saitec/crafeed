@@ -107,7 +107,7 @@ def animall():     # a cattle market on your phone: the ears flap
     t=T.Toy('animall'); G=T.logo('animall',h=280,c=(256,176),ref=[0,1,2,3,4]); g=[.008,.38,.14]
     for n,i in (('left',0),('right',3)): t.shell(T.S_(G[i],2,1.6),g,'p:'+n,wall=10,H=36,ledge=3); b=G[i].bounds; q=G[i].buffer(-24); q=max(getattr(q,'geoms',[q]),key=lambda g:g.area); t.screws((q.centroid.x,q.centroid.y),r=9,z=8,layer='p:'+n)
     for n,i in (('eyes',1),('eyes',4),('nose',2)): t.solid(T.S_(G[i],2,1),T.gloss(.05,.035,.03),'p:'+n,2,20,6)
-    t.words([T.S_(g,.6,.5) for g in T.put(G[5:],w=330,c=(256,410))]); t.note(L=(G[0].bounds[2],G[0].bounds[3]-6),R=(G[3].bounds[0],G[3].bounds[3]-6)).solo('left','right').save()
+    dot=lambda g: T.disc(*T.mid(g),3.6) if g.bounds[3]-g.bounds[1]<9 else T.S_(g,.6,.5); t.words([dot(g) for g in T.put(G[5:],w=330,c=(256,410))]); t.note(L=(G[0].bounds[2],G[0].bounds[3]-6),R=(G[3].bounds[0],G[3].bounds[3]-6)).solo('left','right').save()
 def chaika():      # every letter is a key
     from drawn import chaika_faces, chaika as base
     t=T.Toy('chaika',1024,320); A=base()+chaika_faces(); A=T.put(A,w=940,c=(512,158)); t.shell(T.S_(A[0],2,1),[.004,.14,.66],wall=6,H=18,floor=5,ledge=2,ledge_h=9)
@@ -200,7 +200,7 @@ def sfhealth():    # gym gear: the S pulls apart like a chest expander
 def starstuck():   # make-up: a star is born
     t=T.Toy('starstuck'); G=T.logo('starstuck',h=280,c=(256,164),ref=[0,1,2,3,4]); c=[.82,.008,.24]; m=T.mid(G[2])
     for i in (0,1,3,4): q=T.mid(G[i]); n='abcd'[(q[0]>m[0])+2*(q[1]>m[1])]; t.shell(T.S_(G[i],2.4,1.6),c,'p:'+n,wall=8,H=32,ledge=2)
-    t.solid(T.S_(aff.scale(G[2],1.12,1.12),2.4,1),T.BRASS,'p:star',16,34,8); W=T.put(G[5:],w=400,c=(256,402)); y=min(g.bounds[1] for g in W); t.words([T.S_(g,.5,.4) if g.bounds[1]<y+40 else g.buffer(.55) for g in W],8); t.note(c=m).solo('a','b','c','d').save()
+    t.solid(T.S_(aff.scale(G[2],1.12,1.12),2.4,1),T.BRASS,'p:star',16,34,8); W=T.put(G[5:],w=400,c=(256,402)); y=min(g.bounds[1] for g in W); t.words([T.S_(g,.5,.4) for g in W if g.bounds[1]<y+40],8); t.note(c=m).solo('a','b','c','d').save()
 def tuna():        # fashion: the arrows shoot up
     from drawn import st
     t=T.Toy('tuna'); G=T.logo('tuna',h=290,c=(256,170),ref=[0]); c=T.SMOKE; A=T.put([st(41,(12,179),(144.5,27),(277,179)),unary_union([st(41,(53.5,271),(190,115)),st(41,(235.5,271),(99,115))])],h=272,c=(256,166))
