@@ -380,7 +380,7 @@ export class Workshop {
     };
     const painter = {
       piece,
-      body: (_, alpha = 1) => piece("body", { alpha })
+      body: (_, alpha = 1) => { piece("body", { alpha }); if (uDark > 0) piece("night", { alpha: alpha * uDark }); }   // by night the clear floors let the dark in
     };
     r.paint(painter);
   }
