@@ -1,6 +1,6 @@
 # For agents
 
-The Crafeed website: one static page full of see-through plastic machines, painted with WebGL 2. `main` publishes itself, so a merge is a release.
+The Crafeed website: one static page full of see-through plastic machines. They are pictures until you touch one, then WebGL 2 paints it live. `main` publishes itself, so a merge is a release.
 
 ## Commands
 
@@ -14,10 +14,10 @@ The Crafeed website: one static page full of see-through plastic machines, paint
 ## Where things are
 
 - `apps/web/words.py`: every word, number, quote and customer. `reading/`: blog posts, privacy, terms.
-- `apps/web/build.py`: the markup. `M('petsy')` is a machine, `coin('petsy')` is a customer's logo in its coin. The page is one f-string, so literal braces are doubled (`{{ }}`).
-- `apps/web/site/app.js`: pages (`.view` elements switched by the address hash), the ad you look inside, every choice and switch. `machine.js`: ties each `.m` element to the painter.
+- `apps/web/build.py`: the markup. `M('petsy')` is a machine, `logo('petsy')` is a customer's logo at a fair size. The page is one f-string, so literal braces are doubled (`{{ }}`).
+- `apps/web/site/app.js`: pages (`.view` elements switched by the address hash), the layers, the table you can throw things on, every choice and switch. `machine.js`: swaps a picture for a live machine when you touch it.
 - `apps/web/site/machines/`: `workshop.js` is the one shared WebGL canvas, `customers.js`, `crafeed.js` and `icons.js` say how each machine moves, `sheets.json` is written by `packages/forge/pack.py`. Do not edit that one.
-- `packages/forge`: where the machines are moulded and filmed. Read its README before making one.
+- `packages/forge`: where the machines are moulded and filmed. Read its README before making one. After any change to a sheet or to how a machine looks at rest, run `NODE_PATH=$(npm root -g) node packages/forge/stills.cjs name`, or the page keeps showing the old picture.
 - `docs/map.md`: every page and every state.
 - `apps/web/dist`: generated. Do not edit or commit.
 
@@ -34,9 +34,11 @@ The Crafeed website: one static page full of see-through plastic machines, paint
 ## How the machines behave
 
 - Press winds it up, letting go overshoots, then it settles. Every machine does something of its own.
-- A machine at rest, off screen or covered costs nothing. Keep it that way.
-- Every machine has a still picture under it with the same framing. It shows on slow connections, without WebGL and when the graphics card is lost.
-- Customers' logos always sit in the white coin, so none gets cropped and dark ones stay readable in the dark. The plastic is the brand's real colour, taken from its own site. If the logo is black, use `T.SMOKE`.
+- Nothing runs until somebody touches it, nothing follows the scroll or the pointer, and a machine that has settled costs nothing. `check.cjs rest` holds you to that.
+- Everything is screwed to the page: a case never floats, tilts or drifts. Only the parts inside move.
+- Every machine has a day picture and a night picture, painted by the same code as the live one, so waking it up shifts nothing. They are what you see on slow connections, without WebGL and when the graphics card is lost.
+- A customer's logo is the brand's own current one, in its real colour, from its own site. No tile and no coin round it. Black logos use `T.SMOKE`; the painter turns them pale at night so they stay readable.
+- Metal is silver. Gold only if it is a brand's own colour.
 - Never change the page's height while someone scrolls. Respect `prefers-reduced-motion`.
 - Look: one light from the top left, coloured light through the plastic onto the page, small flaws. In the dark the plastic glows, the page doesn't.
 

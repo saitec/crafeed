@@ -6,9 +6,9 @@ Every picture here is the real site, photographed by `npm run shots`. Laptop fir
 
 <img src="screenshots/laptop-home-top.jpg" alt="You land here, on a laptop" width="74%"> <img src="screenshots/phone-home-top.jpg" alt="You land here, on a phone" width="21.5%">
 
-## Press the glass, go one deeper
+## Slide a layer out
 
-<img src="screenshots/laptop-home-inside.jpg" alt="Press the glass, go one deeper, on a laptop" width="74%"> <img src="screenshots/phone-home-inside.jpg" alt="Press the glass, go one deeper, on a phone" width="21.5%">
+<img src="screenshots/laptop-home-inside.jpg" alt="Slide a layer out, on a laptop" width="74%"> <img src="screenshots/phone-home-inside.jpg" alt="Slide a layer out, on a phone" width="21.5%">
 
 ## Every ad has layers
 
@@ -18,9 +18,9 @@ Every picture here is the real site, photographed by `npm run shots`. Laptop fir
 
 <img src="screenshots/laptop-home-ways.jpg" alt="How we do it, on a laptop" width="74%"> <img src="screenshots/phone-home-ways.jpg" alt="How we do it, on a phone" width="21.5%">
 
-## You be the strategist
+## One coin, two ads
 
-<img src="screenshots/laptop-home-score.jpg" alt="You be the strategist, on a laptop" width="74%"> <img src="screenshots/phone-home-score.jpg" alt="You be the strategist, on a phone" width="21.5%">
+<img src="screenshots/laptop-home-score.jpg" alt="One coin, two ads, on a laptop" width="74%"> <img src="screenshots/phone-home-score.jpg" alt="One coin, two ads, on a phone" width="21.5%">
 
 ## Machines make plenty, people pick
 
@@ -38,13 +38,9 @@ Every picture here is the real site, photographed by `npm run shots`. Laptop fir
 
 <img src="screenshots/laptop-home-founders.jpg" alt="Founders, on a laptop" width="74%"> <img src="screenshots/phone-home-founders.jpg" alt="Founders, on a phone" width="21.5%">
 
-## Their products
+## Every customer, on one table
 
-<img src="screenshots/laptop-home-shelf.jpg" alt="Their products, on a laptop" width="74%"> <img src="screenshots/phone-home-shelf.jpg" alt="Their products, on a phone" width="21.5%">
-
-## Every customer, in a coin
-
-<img src="screenshots/laptop-home-customers.jpg" alt="Every customer, in a coin, on a laptop" width="74%"> <img src="screenshots/phone-home-customers.jpg" alt="Every customer, in a coin, on a phone" width="21.5%">
+<img src="screenshots/laptop-home-customers.jpg" alt="Every customer, on one table, on a laptop" width="74%"> <img src="screenshots/phone-home-customers.jpg" alt="Every customer, on one table, on a phone" width="21.5%">
 
 ## Monday
 
@@ -66,6 +62,10 @@ Every picture here is the real site, photographed by `npm run shots`. Laptop fir
 
 <img src="screenshots/laptop-dark-top.jpg" alt="Lights off, on a laptop" width="74%"> <img src="screenshots/phone-dark-top.jpg" alt="Lights off, on a phone" width="21.5%">
 
+## The layers, glowing
+
+<img src="screenshots/laptop-dark-layers.jpg" alt="The layers, glowing, on a laptop" width="74%"> <img src="screenshots/phone-dark-layers.jpg" alt="The layers, glowing, on a phone" width="21.5%">
+
 ## The machine, glowing
 
 <img src="screenshots/laptop-dark-sorter.jpg" alt="The machine, glowing, on a laptop" width="74%"> <img src="screenshots/phone-dark-sorter.jpg" alt="The machine, glowing, on a phone" width="21.5%">
@@ -78,9 +78,9 @@ Every picture here is the real site, photographed by `npm run shots`. Laptop fir
 
 <img src="screenshots/laptop-dark-results.jpg" alt="Results in the dark, on a laptop" width="74%"> <img src="screenshots/phone-dark-results.jpg" alt="Results in the dark, on a phone" width="21.5%">
 
-## Coins in the dark
+## Customers in the dark
 
-<img src="screenshots/laptop-dark-customers.jpg" alt="Coins in the dark, on a laptop" width="74%"> <img src="screenshots/phone-dark-customers.jpg" alt="Coins in the dark, on a phone" width="21.5%">
+<img src="screenshots/laptop-dark-customers.jpg" alt="Customers in the dark, on a laptop" width="74%"> <img src="screenshots/phone-dark-customers.jpg" alt="Customers in the dark, on a phone" width="21.5%">
 
 ## Chai in the dark
 

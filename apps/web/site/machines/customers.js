@@ -7,13 +7,15 @@ import { TAU, Toy, turned } from "./toys.js";
 export const rig = (windup, f) => (at, sheet) => {
   const r = new Toy(), o = f(r, at, sheet), press = r.press, release = r.release;
   r.windup = windup;
-  r.press = () => { press.call(r); r.zoom.target = 0.982; r.y.target = 4; o.press?.(); };
-  r.release = () => { release.call(r); r.zoom.target = 1; r.zoom.v = 0.55; r.y.target = 0; r.y.v = -170; o.release?.(); };
+  // the case is screwed down: what moves is inside it
+  let left = 0;   // how long the ones that keep running (tape, steam, a flame) run on after you let go
+  r.press = () => { press.call(r); left = 7; o.press?.(); };
+  r.release = () => { release.call(r); left = 7; o.release?.(); };
+  r.fade = () => Math.min(1, left / 2);
   r.paint = o.paint;
   if (o.casts) r.casts = o.casts;
-  if (o.update) r.update = o.update;
-  // a few never quite stand still, unless you asked for less motion
-  if (o.always || o.busy) { const rests = () => Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Object.getPrototypeOf(r)), "awake").get.call(r); Object.defineProperty(r, "awake", { get: () => (o.busy?.() ?? !r.calm) || rests() }); }
+  r.update = (h) => { left = Math.max(0, left - h); o.update?.(h); };
+  if (o.always || o.busy) { const rests = () => Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Object.getPrototypeOf(r)), "awake").get.call(r); Object.defineProperty(r, "awake", { get: () => (o.busy?.() ?? left > 0) || rests() }); }
   return r;
 };
 const S = { x: 3, y: 5, a: 0.26 }, far = { x: 6, y: 9, a: 0.24 };
@@ -86,14 +88,13 @@ export const CUSTOMERS = {
       paint(p) { p.piece("rods"); p.body(); p.piece("neck", { at: move(0, neck.x) }); p.piece("dot", { at: move(0, clamp(dot.x, -40, 8)), shadow: S }); },
     };
   }),
-  // the lids drop, then it is wide awake; the eyes follow your pointer
+  // the lids drop, then it is wide awake, looks left, looks right, and gives up
   sleepyowl: rig(0.5, (r, at) => {
     const lid = r.add(0.42, 190, 13), ex = r.add(0, 90, 12), ey = r.add(0, 90, 12), R = at.r + 5;
     const L = (p, n, c) => { const k = clamp(lid.x, 0.02, 1); p.piece(n, { at: scale([c[0], c[1] - R], 1, k), alpha: smooth(0.03, 0.14, k) }); };
     return {
       press() { lid.target = 1; },
-      release() { lid.target = 0; lid.v = -9; r.cue.after(1.5, () => { if (!r.held && !r.hover) lid.target = 0.42; }); },
-      update() { const on = r.hover ? 1 : 0, dx = r.pointer[0] - 256, dy = r.pointer[1] - at.L[1], d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 120) * 7 * on; ex.target = (dx / d) * k; ey.target = (dy / d) * k; if (!r.held && !r.cue.busy) lid.target = r.hover ? 0.12 : 0.42; },
+      release() { lid.target = 0; lid.v = -9; r.cue.after(0.35, () => { ex.target = -7; }); r.cue.after(0.95, () => { ex.target = 7; }); r.cue.after(1.55, () => { ex.target = 0; }); r.cue.after(1.9, () => { if (!r.held) lid.target = 0.42; }); },
       paint(p) { p.body(); p.piece("ink"); const m = move(ex.x, ey.x); p.piece("eyeL", { at: m }); p.piece("eyeR", { at: m }); L(p, "lidL", at.L); L(p, "lidR", at.R); },
     };
   }),
@@ -159,7 +160,7 @@ export const CUSTOMERS = {
     const k = row(r, 6, 700, 22), c = k.map((_, i) => { const s = sheet.sprites[`k${i + 1}`]; return [s[4] + s[2] / 2, s[5] + s[3] / 2]; });
     // under your finger, the nearest key goes down first
     return {
-      press() { const x = r.hover ? r.pointer[0] : c[0][0], n = c.reduce((b, q, i) => (Math.abs(q[0] - x) < Math.abs(c[b][0] - x) ? i : b), 0); k[n].target = 1; r.first = n; },
+      press() { const x = r.pointer?.[0] ?? c[0][0], n = c.reduce((b, q, i) => (Math.abs(q[0] - x) < Math.abs(c[b][0] - x) ? i : b), 0); k[n].target = 1; r.first = n; },
       release() { k.forEach((s, i) => { s.target = 0; r.cue.after(0.05 + Math.abs(i - r.first) * 0.075, () => { s.target = 1; r.cue.after(0.11, () => { s.target = 0; s.v = -9; }); }); }); },
       paint(p) { p.body(); k.forEach((s, i) => { const d = clamp(s.x, -0.35, 1); p.piece(`k${i + 1}`, { at: mul(move(d * 5, d * 5), scale(c[i], 1 - d * 0.03, 1 - d * 0.03)), shadow: { x: 5 - d * 4, y: 6 - d * 5, a: 0.34 } }); }); },
     };
@@ -206,7 +207,7 @@ export const CUSTOMERS = {
   wellversed: rig(0.34, (r, at) => {
     const t = r.add(0, 150, 4.6), legs = at.legs;
     return {
-      press() { const left = r.hover && r.pointer[0] < 256; t.target = left ? -0.16 : 0.16; },
+      press() { const left = r.pointer && r.pointer[0] < 256; t.target = left ? -0.16 : 0.16; },
       release() { const a = Math.sign(t.target) || 1; t.target = 0; t.v = -3.6 * a; },
       paint(p) { p.body(); p.piece("ink"); const a = clamp(t.x, -0.3, 0.3); legs.forEach(([x, y0, y1], i) => p.piece(i ? "sb" : "sa", { at: stretch([x, y0], [x, y0 + (x - at.c[0]) * Math.sin(a)], [x, y1]) })); p.piece("cap"); p.piece("w", { at: rotate(at.c, a), shadow: { x: 6, y: 9, a: 0.32 } }); },
     };

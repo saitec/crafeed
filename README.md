@@ -1,8 +1,8 @@
 # Crafeed
 
-The Crafeed website. Every ad has layers, so everything here is see-through: an ad you can look inside with a magnifying glass, a computer with a disk in it, a machine full of balls, and every customer's logo rebuilt in clear plastic. Press things. They all do something.
+The Crafeed website. Every ad has layers, so everything here is see-through: an ad cast in clear plastic whose layers slide apart, a computer with a disk in it, a machine full of balls, and every customer's logo rebuilt in clear plastic. Press things. They all do something.
 
-![The home page, with an ad you can look inside](docs/screenshots/laptop-home-top.jpg)
+![The home page, with an ad cast in clear plastic](docs/screenshots/laptop-home-top.jpg)
 
 **It's live at [saitec.github.io/crafeed](https://saitec.github.io/crafeed/).** Change a line, push it, and it's live a few minutes later. That's the whole idea of this repo. The rest of this page is how to keep it that way.
 
@@ -76,7 +76,7 @@ There's no framework. The build is one Python file that writes one HTML page. Th
 | Colours, spacing, type | the top of `apps/web/site/site.css` |
 | How a machine moves | `customers.js`, `crafeed.js` or `icons.js` in `apps/web/site/machines` |
 
-![Every customer in a coin with a ball race round it](docs/screenshots/laptop-home-customers.jpg)
+![Every customer's logo in clear plastic, loose on one table](docs/screenshots/laptop-home-customers.jpg)
 
 ## How it goes live
 
@@ -143,7 +143,7 @@ node packages/site-checks/check.cjs scroll weight
 
 Agents like Claude Code open `AGENTS.md` first (`CLAUDE.md` just points to it). It tells them where things are, what they must never do, and how to prove a change works. A few habits get much better work out of them:
 
-- **Say what you want to see, not which file to edit.** "Make the balls in the coins roll slower" is enough.
+- **Say what you want to see, not which file to edit.** "Make the gears in the ad turn slower" is enough.
 - **Ask for a screenshot.** `npm run shots` takes every picture in this repo again. An agent that hasn't looked at the page is guessing.
 - **Let the checks argue for you.** An agent that says "done" with a failing check isn't done.
 - **When you correct it twice, write it down.** Put the rule in `AGENTS.md`, in one line. That's how it learns for good.

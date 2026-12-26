@@ -7,7 +7,7 @@ Two drawings: every page and what's on it, and everything the site can be doing 
 ```mermaid
 flowchart LR
   home(["Home"])
-  home --> h1["The ad you can look inside"] --> h2["Every ad has layers"] --> h8["Better ways to sell than hoping: the leak, the score, Monday, the second order"] --> h3["Machines make plenty, people pick"] --> h4["What we do"] --> h5["It worked for them"] --> h6["Founders"] --> h7["Their products, and every customer"] --> h9["Questions"] --> note{{"The note: chai, or roast my ads"}}
+  home --> h1["An ad cast in clear plastic"] --> h2["Every ad has layers"] --> h3["Machines make plenty, people pick"] --> h8["The leak, the score, Monday, the second order"] --> h4["What we do"] --> h5["It worked for them"] --> h6["Founders"] --> h7["Every customer, on one table"] --> h9["Questions"] --> note{{"The note: chai, or roast my ads"}}
 
   home --> work["Work"]
   work --> cosmix["Cosmix, 7x"] & necesera["NeceSera, 2x"] & dressfolk["Dressfolk, 3x"] & countrybean["Country Bean, 124%"] & oddgiraffe["Odd Giraffe, 120%"] & myavni["My Avni, 40%"] & petsy["Petsy, lower CAC"]
@@ -18,6 +18,7 @@ flowchart LR
   customers --> quotes["Founders, in full"]
   customers --> again["What keeps coming up"]
   customers --> aisles["Every customer, by shelf"]
+  customers --> stock["The actual products"]
 
   home --> services["Services"]
   services --> six["Paid ads, creative, Amazon, quick commerce, email and SMS, Shopify"]
@@ -27,7 +28,6 @@ flowchart LR
   how --> aims["What we're trying to do"]
   how --> life["How an ad grows up"]
   how --> who["Agents and humans"]
-  how --> monday["The better ways, again"]
 
   home --> about["About"]
   about --> offices["Pune, Bangalore, Dubai"]
@@ -39,56 +39,54 @@ flowchart LR
   home -. footer .-> terms["Terms"]
 ```
 
-The note and the footer are at the bottom of every page. Old addresses still work: `#story` goes to How we work, `#results` goes to Work.
+The note and the footer are at the bottom of every page. Old addresses still work: `#story` goes to How we work, `#results` goes to Work, `#look` and `#stack` go to the layers.
 
 ## Everything it can be doing
 
 ```mermaid
 stateDiagram-v2
   direction LR
-  [*] --> Still: page arrives
-  Still --> Live: WebGL is there and the parts have loaded
-  Still --> Still: no WebGL, the picture stays and everything still works
-  Live --> Still: graphics card lost
+  [*] --> Pictures: page arrives
+  Pictures --> Pictures: no WebGL, everything still works
+  Pictures --> Live: you touch a machine
+  Live --> Pictures: graphics card lost
   Live --> [*]
 
   state Live {
     state "One machine" as M {
-      [*] --> Resting
-      Resting --> Lit: pointer comes near, or keyboard focus
+      [*] --> Picture
+      Picture --> Lit: pointer on it
       Lit --> Resting: pointer leaves
       Lit --> Held: press, it winds up and glows
-      Resting --> Held: touch
+      Picture --> Held: touch
       Held --> Loose: let go, it overshoots
-      Loose --> Resting: springs settle
-      Resting --> Loose: its turn to play, one at a time
-      Resting --> Asleep: off screen or covered
-      Asleep --> Resting: back in view
+      Loose --> Resting: springs settle, it costs nothing again
+      Resting --> Held: press
+      Resting --> Picture: out of view and others were touched since
     }
     --
-    state "The ad" as A {
+    state "The layers" as A {
       [*] --> Ad
-      Ad --> Creative: press
-      Creative --> Strategy: press
-      Strategy --> Sales: press
-      Sales --> Ad: press
-      note right of Creative: the four keys under it jump to any layer
+      Ad --> Creative: slides out
+      Creative --> Strategy: slides out
+      Strategy --> Sales: slides out
+      Sales --> Ad: slides back
+      note right of Creative: press any layer, or its name, in any order
     }
     --
-    state "The magnifying glass" as G {
-      [*] --> Wandering
-      Wandering --> Following: pointer or finger
-      Following --> Wandering: left alone for a moment
-      Wandering --> Parked: less motion asked for
-    }
-    --
-    state "You be the strategist" as B {
+    state "One coin, two ads" as B {
       [*] --> Undecided
-      Undecided --> Fed: Feed it
-      Undecided --> Fixed: Fix it
-      Fed --> Fixed
-      Fixed --> Fed
-      note right of Fed: says what the real call was that Monday
+      Undecided --> Dramatic: press
+      Undecided --> Tiramisu: press
+      Dramatic --> Tiramisu
+      Tiramisu --> Dramatic
+      note right of Dramatic: says what the real call was
+    }
+    --
+    state "The table" as T {
+      [*] --> Tidy
+      Tidy --> Thrown: drag a logo, or arrow keys
+      Thrown --> Tidy: put them back
     }
     --
     state "The room" as R {
