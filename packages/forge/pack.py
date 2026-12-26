@@ -51,7 +51,7 @@ def looker(t):
         q=mine(n); return screws(np.clip(srgb(dress(a/pa,K,q,mask(d+f'/s_{"p_"+n if n else "body"}.png'),len(t))*W),0,1) if q else inner(np.clip(srgb(a/pa*W),0,1),m,K) if not n or n in S['solo'] else np.clip(srgb(a/pa*W),0,1),K,[z[1:] for z in S.get('screws',[]) if (z[0]=='p:'+n if n else not z[0].startswith('p:'))])
     return look,S,b,K,mine
 def layers(t): look,S,b,K,_=looker(t); d=f'{HERE}/out/{t}'; return {n:(look(raw(d+f'/l_{"p_"+n if n else "body"}.png'),n,m),m,K) for n in ['']+list(S['boxes']) for m in [mask(d+f'/m_{"p_"+n if n else "body"}.png')]}
-CLEAR={'review':([(206,206,149),(320,320,17)],(.52,.34,1.))}   # glass with no colour of its own: circles, in units of the machine, and the colour it takes from its rim
+CLEAR={'review':([(206,206,149),(320,320,17)],(.20,.17,.32))}   # glass with no colour of its own: circles, in units of the machine, and the colour the night has in it: hardly any
 SOLID={'piggy':[(454,285,40,52),(346,238,34,34)]}   # parts of a case that are not floor
 ROOM={'shop':(311,223,415,449)}   # somebody left the light on in there
 LIT=('scooter','pencil')   # hardly any clear floor, and better left bright
@@ -68,7 +68,7 @@ def night(c,m,K,t):
         f=f*(1-.9*np.clip((hi-.925)/.05,0,1))   # the window still shines in it
     e=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*round(3.5*K)+1,)*2); f=cv2.morphologyEx(cv2.morphologyEx(f.astype(np.float32),cv2.MORPH_CLOSE,e),cv2.MORPH_OPEN,e); n,ids,st,_=cv2.connectedComponentsWithStats((f>.35).astype(np.uint8)); f=f*np.isin(ids,[i for i in range(1,n) if st[i,4]>3000*K*K]); f=cv2.GaussianBlur(f.astype(np.float32),(0,0),2*K)
     if (f>.5).sum()<1200*K*K: return None
-    q=(c*(f>.6)[...,None]).sum((0,1))/(f>.6).sum(); q=np.array(tint) if tint else q-.93*q.min(); return np.broadcast_to((q/q.max()*.50).astype(np.float32),c.shape),f*.74
+    q=(c*(f>.6)[...,None]).sum((0,1))/(f>.6).sum(); q=np.array(tint) if tint else q-.93*q.min(); return np.broadcast_to((q/q.max()*(.20 if tint else .50)).astype(np.float32),c.shape),f*(.86 if tint else .74)
 def pack(t):
     look,S,b,K,mine=looker(t); d=f'{HERE}/out/{t}'; w,h=S['cell']; items={}; solo=S['solo']; bm=mask(d+'/m_body.png'); C=S.get('cases',[]); shot=f'{HERE}/photos/{t}.webp'
     if os.path.exists(shot):   # the photograph takes the place of the render, piece by piece
