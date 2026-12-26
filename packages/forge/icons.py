@@ -138,8 +138,8 @@ def review():      # read: a glass over what somebody said. The best headline is
     t=T.Toy('review'); g,p=turned_((206,206),-45); c=(206,206)
     case(t,soften(unary_union([disc(*c,180),g(rr(166,340,246,592,40))]),3,16),'violet',wall=21,r=16,screws=(p(206,552),),pale=(.80,.72,.95),ribs=rib(*[(T.around(c,70,a),T.around(c,152,a)) for a in [-math.pi/2+math.pi/5+i*2*math.pi/5 for i in range(5)]],r=4),bosses=((*c,74,0),))
     for i in range(4): cup(t,T.around(c,139,i*math.pi/2+.785),T.around(c,158,i*math.pi/2+.785),15,22)
-    b=R(unary_union([rr(112,130,300,258,34),Polygon([(150,240),(208,250),(152,302)])]),9,4); t.solid(b,T.gloss(.96,.47,.012,rough=.36),'p:star',14,42,14)   # the review: a bubble with a star on it
-    q=[T.around((206,197),(52 if i%2==0 else 24),-math.pi/2+i*math.pi/5) for i in range(10)]; t.solid(R(Polygon(q),6,3),NY,'p:star',38,54,7)
+    b=R(unary_union([rr(112,130,300,258,34),Polygon([(150,240),(208,250),(152,302)])]),9,4); grow=lambda g: aff.translate(aff.scale(g,1.2,1.2,origin=(206,206)),0,-9); t.solid(grow(b),T.gloss(.96,.47,.012,rough=.36),'p:star',14,42,14)   # the review: a bubble with a star on it
+    q=[T.around((206,197),(52 if i%2==0 else 24),-math.pi/2+i*math.pi/5) for i in range(10)]; t.solid(grow(R(Polygon(q),6,3)),NY,'p:star',38,54,7)
     a,b=p(206,424),p(206,512); t.add(rod(p(206,404),p(206,530),7,24),ST,'fix'); coil(t,a,b,19,'p:spring',26,3.6,6); cup(t,p(206,398),a,25,27,'p:slug'); cup(t,b,p(206,528),23,26)
     d=math.radians(45); t.note(c=c,a=a,b=b,dir=(math.cos(d),math.sin(d))).save()
 ICONS=('megaphone','pencil','parcel','scooter','envelope','shop','clapper','flag','piggy','switch','review')

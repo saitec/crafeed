@@ -200,7 +200,7 @@ def sfhealth():    # gym gear: the S pulls apart like a chest expander
 def starstuck():   # make-up: a star is born
     t=T.Toy('starstuck'); G=T.logo('starstuck',h=280,c=(256,164),ref=[0,1,2,3,4]); c=[.82,.008,.24]; m=T.mid(G[2])
     for i in (0,1,3,4): q=T.mid(G[i]); n='abcd'[(q[0]>m[0])+2*(q[1]>m[1])]; t.shell(T.S_(G[i],2.4,1.6),c,'p:'+n,wall=8,H=32,ledge=2)
-    t.solid(T.S_(aff.scale(G[2],1.12,1.12),2.4,1),T.BRASS,'p:star',16,34,8); t.words([T.S_(g,.5,.4) for g in T.put(G[5:],w=400,c=(256,402))],8); t.note(c=m).solo('a','b','c','d').save()
+    t.solid(T.S_(aff.scale(G[2],1.12,1.12),2.4,1),T.BRASS,'p:star',16,34,8); W=T.put(G[5:],w=400,c=(256,402)); y=min(g.bounds[1] for g in W); t.words([T.S_(g,.5,.4) if g.bounds[1]<y+40 else g.buffer(.55) for g in W],8); t.note(c=m).solo('a','b','c','d').save()
 def tuna():        # fashion: the arrows shoot up
     from drawn import st
     t=T.Toy('tuna'); G=T.logo('tuna',h=290,c=(256,170),ref=[0]); c=T.SMOKE; A=T.put([st(41,(12,179),(144.5,27),(277,179)),unary_union([st(41,(53.5,271),(190,115)),st(41,(235.5,271),(99,115))])],h=272,c=(256,166))
