@@ -6,7 +6,7 @@ from scipy import ndimage as nd
 HERE=os.path.dirname(os.path.abspath(__file__)); FILE=HERE+'/wall.npz'
 lin=lambda a:np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4); srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,0,1)**(1/2.4)-.055)
 # what one full wall of each plastic lets through, and what a thin floor of it looks like. Measured on the originals, linear light
-DEEP=dict(violet=(.105,.012,.42),teal=(.002,.17,.37),blue=(.004,.07,.52),navy=(.004,.028,.27),orange=(.80,.10,.002),caramel=(.88,.17,.004),amber=(.95,.30,.002),pink=(.62,.012,.07),red=(.80,.020,.010),green=(.16,.40,.002),yellow=(.92,.55,.02),clear=(.115,.13,.145),glass=(.17,.27,.32),smoke=(.02,.022,.03))
+DEEP=dict(violet=(.105,.012,.42),teal=(.002,.17,.37),blue=(.004,.07,.52),navy=(.004,.028,.27),orange=(.80,.10,.002),caramel=(.88,.17,.004),amber=(.95,.30,.002),pink=(.62,.012,.07),red=(.80,.020,.010),green=(.16,.40,.002),yellow=(.92,.55,.02),clear=(.115,.13,.145),glass=(.17,.27,.32),smoke=(.02,.022,.03),grey=(.15,.165,.195))
 N,M=720,96   # angles, depths; one depth step is .3 unit
 def split(c,T):
     """linear colour -> (t,h) so that c = h + (1-h) * T**t"""
@@ -27,7 +27,7 @@ def wall(d,th,k,tone,seed=0,xy=None):
     if _L is None:   # the big teal arrow has broader, calmer bands than the magnifier the wall was measured on: soften the finest lines, deepen the dark band
         z=np.load(FILE); t,h=(np.pad(z[q],((40,40),(0,0)),'wrap') for q in 'th'); t=.35*t+.65*nd.gaussian_filter(t,(9,2.6),mode='nearest'); h=.62*h+.48*nd.gaussian_filter(h,(14,2.2),mode='nearest'); t=t+.42*np.clip(t-.95,0,None); _L=(t[40:-40],h[40:-40])
     if xy is not None: n1=np.sin(xy[0]/47+1.9*np.sin(xy[1]/71+seed))*np.sin(xy[1]/53-xy[0]/89+seed*1.7); d=d+k*.75*n1*np.clip(d/(9*k),0,1)*np.clip((24*k-d)/(8*k),0,1)   # no wall is poured perfectly even
-    u=np.clip(d/k/.3,0,M-1); v=(th%(2*np.pi))/(2*np.pi)*N; t,h=(nd.map_coordinates(np.concatenate([q,q[:2]]),[v,u],order=1,mode='nearest') for q in _L); h=h**1.12 if tone in ('violet','clear','glass','smoke') else .82*h**1.35; T=np.clip(DEEP[tone] if isinstance(tone,str) else tone,.003,.97); return h[...,None]+(1-h[...,None])*T**t[...,None],t,h
+    u=np.clip(d/k/.3,0,M-1); v=(th%(2*np.pi))/(2*np.pi)*N; t,h=(nd.map_coordinates(np.concatenate([q,q[:2]]),[v,u],order=1,mode='nearest') for q in _L); h=h**1.12 if tone in ('violet','clear','glass','smoke','grey') else .82*h**1.35; T=np.clip(DEEP[tone] if isinstance(tone,str) else tone,.003,.97); return h[...,None]+(1-h[...,None])*T**t[...,None],t,h
 def field(poly,W,H,K,x0=0,y0=0):
     """distance in from the outline and which way the wall faces, for every pixel"""
     X,Y=np.meshgrid(x0+(np.arange(W)+.5)/K,y0+(np.arange(H)+.5)/K); p=shapely.points(X.ravel(),Y.ravel()); b=poly.boundary; shapely.prepare(b); shapely.prepare(poly); d=shapely.distance(b,p); d=np.where(shapely.contains_xy(poly,X.ravel(),Y.ravel()),d,-d).reshape(H,W); return d,X,Y
@@ -79,6 +79,8 @@ def dress(img,K,cases,cover=None,seed=0):
                 dk=np.clip(r,.03,1); f=T**(t*(1+1.5*(1/dk**.8-1)).clip(1,3.4))[...,None]*(dk**.34)[...,None]; f=f+(1-f)*(1-np.exp(-1.15*np.clip(r-1,0,None)))[...,None]   # shade is more colour, not more grey
                 m=(ss(16*k,24*k,d)*free*c['floor'])[...,None]; px=px*(1-m)+f*m
         w,_,_=wall(np.clip(d,0,None),th,k,tone,seed,(X,Y)); m=((1-ss(20.5*k,24.5*k,d))*(d>-1.5/K)*free)[...,None]; px=px*(1-m)+w*m
+        if c.get('fringe'):   # light splits a little where the plastic is thin: blue on the outer edge, fainter on the inner one
+            hole=shapely.distance(shapely.MultiPolygon([shapely.Polygon(q) for q in c['poly'][1:]]),shapely.points(X.ravel(),Y.ravel())).reshape(X.shape); f=c['fringe']*(.92*np.exp(-(np.clip(d,0,None)/5.4)**2)*(hole>d+2)+.5*np.exp(-(hole/3.6)**2))*(d>-1.5/K)*free; px=px*(1-f[...,None])+np.array([.008,.20,1.])*(.55+.9*(px*L).sum(-1)[...,None])*f[...,None]
         if c.get('floor'):   # the step between wall and floor: a fine bright edge, a soft shade behind it
             g=lambda at,w_:np.exp(-((d-at*k)/(w_*k))**2)*free; face=np.clip(np.cos(th-np.pi*.25),0,1); px=px*(1-(.16*g(29.5,2.2))[...,None]); rim=np.array(FL.get(tone,(.9,.9,.92)) if isinstance(tone,str) else tone)**.45; px=px+(rim-px)*((.10+.42*face)*(.6+.4*np.sin(X/29+Y/37+seed))*g(26.6,1.1))[...,None]
             if d.max()>74*k:   # a second, lower step inside the wall

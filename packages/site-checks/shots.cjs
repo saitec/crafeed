@@ -15,6 +15,6 @@ const STOPS = { ...Object.fromEntries(Object.entries(HOME).map(([n, at]) => ['ho
       await p.waitForTimeout(3000)
       if (first) await p.evaluate(first)
       await p.evaluate(([v, at]) => { const e = typeof at === 'string' && document.querySelector(`[data-view="${v}"] ${at}, main > ${at}, body > ${at}`); if (e) scrollTo({ top: e.getBoundingClientRect().top + scrollY - Math.max(90, (innerHeight + 76 - e.offsetHeight) / 2), behavior: 'instant' }) }, [v, at])
-      await p.waitForTimeout(5000); const f = `${phone ? 'phone' : 'laptop'}-${name}.jpg`; await p.screenshot({ path: path.join(OUT, f), type: 'jpeg', quality: 84, timeout: 90000 }); console.log(f) }, { phone, hash: '#' + v, init: `localStorage.setItem('crafeed-lamp','${dark ? 'dark' : 'light'}')`, context: { deviceScaleFactor: 2 } }) } }
+      await p.waitForTimeout(5000); const f = `${phone ? 'phone' : 'laptop'}-${name}.jpg`; await p.screenshot({ path: path.join(OUT, f), type: 'jpeg', quality: 84, timeout: 90000 }); console.log(f) }, { phone, hash: '#' + v, dark, context: { deviceScaleFactor: 2 } }) } }
   await Promise.all([worker(), worker()])
 })().catch((e) => { console.error(e.message); process.exit(1) })

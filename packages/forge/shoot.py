@@ -39,7 +39,7 @@ def hue(photo,drawn,mask,K):
 if __name__=='__main__':
     import pack; os.makedirs(HERE+'/shells',exist_ok=True)
     for t in sys.argv[1:]:
-        c=cells(t); R,W,at=layout(c); N=2880 if t in ('bag','play','knight','tag','sorter') else 2048; S=N/max(R)*R[0]/W; s=N/(W*max(1,R[1]/R[0])); w,h=round(W*s),round(W*s*R[1]/R[0]); im=np.ones((h,w,3),np.float32)*pack.PAGE
+        c=cells(t); R,W,at=layout(c); N=2880 if t in ('feed','play','knight','tag','sorter') else 2048; S=N/max(R)*R[0]/W; s=N/(W*max(1,R[1]/R[0])); w,h=round(W*s),round(W*s*R[1]/R[0]); im=np.ones((h,w,3),np.float32)*pack.PAGE
         for n,(q,m,K) in pack.layers(t).items():
             if n not in c: continue
             (x,y),(a,b,x1,y1)=at[n],c[n]; M=np.float32([[K/s,0,(a-x)*K],[0,K/s,(b-y)*K]]); g=lambda v:cv2.warpAffine(v,M,(w,h),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP); mm=np.clip(g(m),0,1)[...,None]; box=np.zeros((h,w,1)); box[int((y-4)*s):int((y+y1-b+4)*s),int((x-4)*s):int((x+x1-a+4)*s)]=1; mm=mm*box; im=im*(1-mm)+np.clip(g(q.astype(np.float32)),0,1)*mm

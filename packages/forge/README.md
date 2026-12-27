@@ -7,7 +7,7 @@ toys.py        the kit: shells, solids, screws, springs, wires, letters
 kit.py         one look for everything: the plastics, white nylon, steel, gears that mesh
 icons.py       the small ones beside words: megaphone, pencil, parcel, scooter, piggy bank and friends
 customers.py   every customer's logo and what's inside it
-big.py         the big ones at the top of the page: shopping bag, knight, play button, price tag
+big.py         the big ones at the top of the page: the feed, knight, play button, price tag
 crafeed.py     our own: the computer, the ball machine, the calendar, chai
 trace.py       turns a logo file into clean outlines
 drawn.py       the ones that had to be redrawn by hand

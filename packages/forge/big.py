@@ -8,15 +8,12 @@ from kit import *
 from crafeed import smooth, rr, wire
 AXIS=330
 def curve(p,n=16): return [tuple(q) for q in np.asarray(smooth([*p],n))[:,:2]]
-def bag_():
-    loop=LineString([(232,320),(232,182)]+[T.around((360,182),128,a) for a in np.linspace(math.pi,2*math.pi,60)]+[(488,182),(488,320)]).buffer(33,32)
-    return R(R(Polygon([(84,232),(636,232),(684,800),(36,800)]),56,0).union(loop),0,18)
 def play_(): return R(Polygon([(40,0),(40,660),(612,330)]),54,0)
 def knight_():
     head=Polygon([(150,560)]+curve([(150,540),(160,476),(200,418),(240,364),(246,330),(214,330),(172,352),(134,374),(96,364),(66,326),(64,288),(92,246),(124,200),(150,150),(186,112)])+[(206,30),(262,88)]+curve([(262,88),(336,108),(404,164),(446,240),(460,328),(452,424),(440,500),(440,560)]))
     return R(R(head,11,16).union(rr(84,528,500,632,36)),0,18)
 def tag_(): return R(Polygon([(160,84),(320,84),(444,206),(444,632),(36,632),(36,206)]),46,0)
-SHAPES=dict(bag=(bag_,720,840),play=(play_,640,660),knight=(knight_,560,660),tag=(tag_,480,660))
+SHAPES=dict(play=(play_,640,660),knight=(knight_,560,660),tag=(tag_,480,660))
 WIDE=30   # the wall: fatter than on the small ones, because here you look at it from close by
 def toy(n,c,screws): f,w,h=SHAPES[n]; t=T.Toy(n,w,h); case(t,f(),c,wall=WIDE,H=58,screws=screws,r=19); return t
 def rodded(t,a,b,r,z=22,ends=(),layer='fix'): t.add(rod(a,b,r,z),ST,layer); [cup(t,p,q,k,z,layer) for p,q,k in ends]
@@ -26,26 +23,45 @@ def rupee():       # drawn, because the site's typeface has none
     return R(unary_union([L((-32,-46),(34,-46)),L((-32,-23),(34,-23)),bowl,L((-16,0),(22,50))]),2,2)
 def brand():       # the Crafeed mark, straight from the logo: the arrow's three planes
     import re; return [path_poly(d,.02) for d in re.findall(r'<path class="cls-[275]" d="([^"]+)"',open(T.HERE+'/../../apps/web/site/img/logo.svg').read())]+[Polygon([(172.96,46.55),(108.03,111.47),(0,3.45),(129.83,3.45)])]
-def bag():         # the whole business in one bag. Press the ad, the wheels turn, a coin goes up in the lift and rolls home
-    t=toy('bag','blue',((134,286),(586,286),(92,742),(628,742))); m=8.8; k=(166,372); a=(286,366); b,q=meshed(a,14,m,10,-14); c,u=meshed(b,10,m,14,14,q)
-    # the ad: a pink key with a play sign on it
-    t.solid(ring(*k,55,46),ST,'fix',10,30,5); t.add(plate(disc(*k,44),12,46,12),T.gloss(.95,.06,.33,rough=.1),'p:key'); t.solid(R(Polygon([(k[0]-13,k[1]-19),(k[0]-13,k[1]+19),(k[0]+20,k[1])]),4,0),NY,'p:key',40,50,3)
-    wheel(t,a,m*7,14,'p:gearA',z0=12,z1=36,m=m); wheel(t,b,m*5,10,'p:gearB',z0=12,z1=36,m=m,phase=q); wheel(t,c,m*7,14,'p:gearC',z0=12,z1=36,m=m,phase=u)
-    # the lift, on its own rod
-    L=(576,700); rodded(t,(576,452),(576,756),6,20,[((576,440),(576,462),15),((576,742),(576,762),15)])
-    nylon(t,R(rr(L[0]-44,L[1]+24,L[0]+44,L[1]+50,12).difference(disc(L[0],L[1],39)),3,0),'p:cup',14,44,6)
-    # two steel rails, and the bend in between
-    r=38; A=((528,524),(206,572)); B=((132,712),(526,748))
-    for p,e in (A,B): t.add(rod(p,e,6.5,24),ST,'fix'); [t.solid(disc(*q_,13),NY,'fix',8,38,5) for q_ in (p,e)]
-    t.solid(R(LineString(curve([(104,556),(92,610),(88,668)],20)).buffer(8),2,0),NY,'fix',8,40,5)
-    # the coin: a turned disc, and the sign on it, which is the part that rolls
-    c0=(L[0],L[1]); t.add(plate(disc(*c0,r),14,42,5,[(ring(*c0,33,-1).intersection(disc(*c0,32)),4,3)]),T.spun(*c0),'p:coin'); t.solid(aff.translate(aff.scale(rupee(),.40,.40,origin=(0,0)),*c0),ST,'p:sign',36,45,1.6)
-    # who made it: the mark, in nylon, with a steel rim
-    P=T.put(brand(),h=66,c=(318,611)); out=unary_union([g.buffer(.6) for g in P]).buffer(-.6); t.solid(out.buffer(5),ST,'fix',8,17,3)
-    for g in P: t.solid(R(g.buffer(-1.2),1,1),NY,'fix',15,26,4)
-    # a bell where the coin comes down
-    d=(133,474); t.solid(disc(*d,33),NY,'fix',8,15,3); t.add(plate(disc(*d,29),13,34,18),T.spun(*d),'p:bell'); t.solid(disc(*d,6),ST,'p:bell',32,38,2)
-    t.note(bell=d,key=k,A=a,B=b,C=c,lift=L,top=(576,476),rail1=A,rail2=B,r=r,coin=c0).save()
+def heart(c,w):    # from the well known curve, so both halves agree
+    P=[(16*math.sin(a)**3,-(13*math.cos(a)-5*math.cos(2*a)-2*math.cos(3*a)-math.cos(4*a))) for a in np.linspace(0,2*math.pi,200,endpoint=False)]
+    return R(aff.translate(aff.scale(Polygon(P).buffer(0),w/32,w/32,origin=(0,-2.5)),c[0],c[1]+2.5),2,1)
+def outline(p,w=6.4): return p.difference(p.buffer(-w,48))
+def bubble(c,r): x,y=c; return R(disc(x,y,r).union(Polygon([(x-r*.98,y+r*1.02),(x-r*.86,y),(x,y+r*.9)])),2,3)
+def ribbon(c,w,h): x,y=c; return R(Polygon([(x-w/2,y-h/2),(x+w/2,y-h/2),(x+w/2,y+h/2),(x,y+h*.2),(x-w/2,y+h/2)]),3,1)
+SLATE=T.gloss(.085,.092,.112,rough=.16)   # the phone, and everything in it that is only an outline
+def marks():       # customers small enough to sit in a ring: only the symbol of each logo, in the brand's own colour
+    G=[T.S_(g.buffer(1.6),2.5,1.4) for g in T.logo('cosmix',w=930,c=(512,142))]; s=G[0]; b=s.bounds; r=(b[3]-b[1])/2; inn=s.intersection(disc(b[2]-r,(b[1]+b[3])/2,r)); swirl=[max(getattr(inn,'geoms',[inn]),key=lambda g:g.area)]
+    n=T.logo('necesera',w=930,c=(512,122),exact=True)[:2]; d=T.logo('dressfolk',h=300,c=(256,180),ref=[0,1,2,3],W=9000)[:4]
+    m=T.logo('myavni',w=410,c=(262,262),ref=range(16),exact=True); o=T.logo('sleepyowl',w=900,c=(516,198)); k=T.logo('knya',w=930,c=(512,172),exact=True)[:4]
+    return [(swirl,[.016,.15,.010],50),(n,T.SMOKE,44),(d,[.84,.40,.03],52),([m[i].buffer(1.6) for i in (5,10,7,9)],[.010,.072,.036],46),(o[:3],[.007,.007,.009],52),(k,[.098,.032,.38],46)]
+def feed():        # a timeline you can play with, in a phone with nothing in it but the timeline. The page shows right through
+    t=T.Toy('feed',700,1000); O=rr(40,40,600,960,104); x0,x1=104,536; X=(x0+x1)/2
+    case(t,O.difference(rr(70,70,570,930,76)),'grey',wall=13.5,H=44,floor=0,fringe=1)
+    for y0,y1 in ((236,292),(312,412)): t.solid(rr(31,y0,41,y1,4),ST,'fix',10,26,3)     # the buttons on its side
+    # stories: a grey ring each, a pink one over it until you have looked, and a customer in the middle
+    SX=(154,320,486); SY=152; s=lambda i:(SX[i%3],SY)
+    for i in range(3): t.solid(ring(*s(i),50,43.5),SLATE,'fix',8,18,3)
+    t.solid(ring(*s(0),52,42),T.gloss(.95,.06,.33,rough=.12),'p:new',10,26,4.5)
+    for i,(G,c,h) in enumerate(marks()):
+        G=T.put([T.S_(g,1,.6) for g in G],h=h,c=s(i)); w=unary_union(G).bounds
+        if w[2]-w[0]>58: G=T.put(G,w=58,c=s(i))
+        for g in G: t.solid(g,T.gloss(*c,rough=.14),f'p:s{i+1}',8,22,3)
+    TOP,END=234,945; t.add(rod((66,TOP),(574,TOP),3.2,24),ST,'p:rod')     # the posts go in under this, and out under the frame
+    # one post, in outline: who, the picture, what you can do with it, and a line about it
+    y=292; av=(130,y); t.solid(ring(*av,25,20.5),SLATE,'p:who',8,16,2); t.solid(rr(172,y-6,300,y+6,6),SLATE,'p:who',8,16,3)
+    P=(x0,342,x1,742); t.solid(outline(rr(*P,40),6),SLATE,'p:pic',8,18,3)
+    y=796; h,c,b=(130,y),(210,y-1),(512,y)
+    t.solid(outline(heart(h,54),6),SLATE,'p:heart',8,18,3); t.solid(outline(bubble(c,23),6),SLATE,'p:talk',8,18,3); t.solid(outline(ribbon(b,36,48),6),SLATE,'p:save',8,18,3); t.solid(ribbon(b,38,50),T.gloss(.98,.50,.012,rough=.12),'p:saved',10,26,6)
+    t.solid(rr(x0,850,400,862,6),SLATE,'p:line',8,16,3)
+    L=(X,542); t.solid(heart(L,132),T.gloss(.95,.05,.27,rough=.10),'p:love',14,52,17)
+    # the wheel you roll it with, half out of the case
+    G=(600,560); wheel(t,G,63,16,'p:roll',z0=46,z1=78,m=7.6)
+    # what is in the pictures: three toys that are on the site already. pack.py brings their pieces over
+    k=.68; put=lambda n,c,**at: (t.info.setdefault('borrow',{}).update({n:[k,X-k*c[0],L[1]-k*c[1]]}),t.note(**{n+'_'+q:(X+k*(v[0]-c[0]),L[1]+k*(v[1]-c[1])) for q,v in at.items()}))
+    put('clapper',(251,255),hinge=(88,194)); put('shop',(256,263),awn=(256,74),door=(418,350)); put('piggy',(255,277),tail=(74,266))
+    t.info['quiet']=[n for n in t.box if n!='roll']; t.info['faint']={n:0 for n in 's4 s5 s6 saved love'.split()}
+    t.note(story=[s(i) for i in range(3)],who=av,heart=h,talk=c,save=b,love=L,win=(TOP,END),pic=P,roll=G,line=(x0,856)).save()
 def play():        # creative: one reel, and an arm that keeps the tape tight
     t=toy('play','pink',((100,118),(100,542),(494,330))); c=(226,330)
     tape=T.gloss(.10,.035,.012,rough=.3); hub=disc(*c,74)
@@ -70,4 +86,4 @@ def tag():         # sales: a bell, and a hammer that can't wait
     t.note(bell=b,hinge=h).save()
 def bead():        # what runs along the shaft from one to the next
     t=T.Toy('bead',120,120); p=rr(30,24,90,96,17); t.out.append(p); t.add(lathe((30,60),(90,60),[(0,28),(.06,33),(.16,36),(.84,36),(.94,33),(1,28)],36),RED,'fix'); t.save()
-BIGONES=('bag','play','knight','tag','bead')
+BIGONES=('feed','play','knight','tag','bead')

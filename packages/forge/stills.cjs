@@ -2,7 +2,7 @@
 // They are painted by the very code that runs the live ones, so nothing shifts when a machine wakes up. Run it after pack.py.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), { serve, WEB } = require('../site-checks/serve.cjs')
 const OUT = path.join(WEB, 'site/machines'), SHEETS = JSON.parse(fs.readFileSync(path.join(OUT, 'sheets.json'))), want = process.argv.slice(2), names = Object.keys(SHEETS).filter((n) => n !== 'frame' && (!want.length || want.includes(n)))
-const BIG = 'bag play knight tag mac sorter calendar chai flame mark'.split(' '), width = (n) => { const w = SHEETS[n].cell[0] + 128; return Math.round(w * ('bag play knight tag'.split(' ').includes(n) ? 2 : BIG.includes(n) ? 1.5 : w > 700 ? 1 : 1.2)) }
+const BIG = 'feed play knight tag mac sorter calendar chai flame mark'.split(' '), width = (n) => { const w = SHEETS[n].cell[0] + 128; return Math.round(w * ('feed play knight tag'.split(' ').includes(n) ? 2 : BIG.includes(n) ? 1.5 : w > 700 ? 1 : 1.2)) }
 ;(async () => {
   fs.cpSync(path.join(WEB, 'site'), path.join(WEB, 'dist'), { recursive: true }); fs.writeFileSync(path.join(WEB, 'dist/machines/sheets.js'), 'export default ' + JSON.stringify(SHEETS)); const s = await serve(), b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(), tmp = fs.mkdtempSync('/tmp/stills-')
   p.on('pageerror', (e) => console.error(e.message)); await p.route('**/blank', (r) => r.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html>' })); await p.goto(s.url + 'blank')
@@ -10,7 +10,7 @@ const BIG = 'bag play knight tag mac sorter calendar chai flame mark'.split(' ')
     const got = await p.evaluate(async ([n, w]) => {
       const { Seat, Workshop } = await import('/machines/workshop.js'), shop = Workshop.shared; shop.boot(); shop.stop(); const o = []
       for (const [dark, size] of [[0, w], [1, w], [0, 340], [1, 340]]) {
-        const c = document.createElement('canvas'), q = new Seat(n, c, () => {}); q.fit(size); shop.dark = shop.darkGoal = dark; if (n === 'bulb') { q.rig.lit = !dark; q.advance(2, true) }
+        const c = document.createElement('canvas'), q = new Seat(n, c, () => {}); q.fit(size); shop.dark = shop.darkGoal = dark;
         for (let i = 0; i < 400 && !(shop.fetchSheet(n, 'big'), shop.tex.get(n).big); i++) { await new Promise((r) => setTimeout(r, 20)); shop.jobs.splice(0).forEach((j) => j()) }
         shop.paint([q]); o.push(c.toDataURL('image/png').split(',')[1])
       } return o }, [n, width(n)])

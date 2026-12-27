@@ -1,12 +1,12 @@
 # Crafeed
 
-The Crafeed website. Crafeed is a performance marketing agency, and everything here is see-through: a shopping bag with a whole business running inside it, a computer with a disk in it, a machine full of balls, and every customer's logo rebuilt in clear plastic. Press things. They all do something.
+The Crafeed website. Crafeed is a performance marketing agency, and everything here is see-through: a phone with a feed you can roll and like, a computer with a disk in it, a machine full of balls, and every customer's logo rebuilt in clear plastic. Press things. They all do something.
 
-![Somebody presses the bag. Wheels turn, a coin goes up in a lift and rolls home](docs/gifs/laptop-top.gif)
+![Somebody likes a post, saves it and rolls the feed on to the next one](docs/gifs/laptop-top.gif)
 
 **Hosted version: [saitec.github.io/crafeed](https://saitec.github.io/crafeed/).** Change a line, push it, and it's live a few minutes later. That's the whole idea of this repo. The rest of this page is how to keep it that way.
 
-**Rather watch?** [The tour](https://saitec.github.io/crafeed/tour/) has the films, on a laptop and on a phone. No sound.
+**Rather watch?** [The tour](https://saitec.github.io/crafeed/tour/) has the films, on a laptop and on a phone.
 
 | Read this | If you are |
 |---|---|
@@ -57,7 +57,7 @@ apps/web/                     the website
   words.py                    every word, number and quote on the site
   reading/                    the blog posts, privacy, terms
   build.py                    turns those into one page
-  site/                       styles, pictures, sounds, and the code that runs
+  site/                       styles, pictures, and the code that runs
     machines/                 every machine: how it's painted, how it moves
   dist/                       what gets published (made by the build, never edited)
 packages/
@@ -122,7 +122,8 @@ The checks open the site in a real browser on a phone-sized and a laptop-sized s
 | `weightPhone`, `weightLaptop` | too much has to load before the first machine runs |
 | `machines` | a machine is missing, comes up empty, or never settles after a press |
 | `layers` | a push on the first of the three machines stops reaching the others |
-| `dark` | the site forgets you like it dark |
+| `dark` | the site ignores that your device is set to dark |
+| `turns` | going from page to page gets stuck, or back forgets where you were |
 | `pagesPhone`, `pagesLaptop` | anything scrolls sideways, text is tiny, a button is too small, or a link goes nowhere |
 | `form` | the form stops writing the right email |
 | `noWebGL` | a browser without 3D sees empty boxes |
@@ -142,7 +143,7 @@ node packages/site-checks/check.cjs scroll weight
 
 **Weight is the one to watch.** The first machine runs after about 608 KB on a phone and 710 KB on a laptop. The limits are 700 KB and 1,100 KB. The rest arrives as you scroll near it. One careless picture can undo that, so when the weight check fails, make the picture smaller. Don't raise the limit.
 
-**What the checks can't tell you.** They run on a machine without a graphics card. They'll catch a broken page, never a choppy one. After any change to a machine, scroll the page on a real phone, ideally an old one. Nobody can hear the button sounds from here either.
+**What the checks can't tell you.** They run on a machine without a graphics card. They'll catch a broken page, never a choppy one. After any change to a machine, scroll the page on a real phone, ideally an old one.
 
 ![The same page in the dark](docs/screenshots/laptop-dark-top.jpg)
 
@@ -150,7 +151,7 @@ node packages/site-checks/check.cjs scroll weight
 
 Agents like Claude Code open `AGENTS.md` first (`CLAUDE.md` just points to it). It tells them where things are, what they must never do, and how to prove a change works. A few habits get much better work out of them:
 
-- **Say what you want to see, not which file to edit.** "Make the gears in the bag turn slower" is enough.
+- **Say what you want to see, not which file to edit.** "Make the gears in the feed turn slower" is enough.
 - **Ask for a screenshot.** `npm run shots` takes every picture in this repo again. An agent that hasn't looked at the page is guessing.
 - **Let the checks argue for you.** An agent that says "done" with a failing check isn't done.
 - **When you correct it twice, write it down.** Put the rule in `AGENTS.md`, in one line. That's how it learns for good.
@@ -171,7 +172,7 @@ Agents like Claude Code open `AGENTS.md` first (`CLAUDE.md` just points to it). 
 4. **Pictures are WebP.** They stay under 600 KB each.
 5. **Don't edit `dist/`.** It's thrown away on every build.
 6. **Don't edit `sheets.json` by hand.** It says where every small part sits. The forge writes it.
-7. **The site must work without the magic.** No 3D, no motion, no sound: it should still read well and still be able to take an email.
+7. **The site must work without the magic.** No 3D, no motion: it should still read well and still be able to take an email.
 
 ## A little care, now and then
 
@@ -210,7 +211,6 @@ The way this repo is set up is a skill you can reuse. It lives in [skills/go-liv
 ## Still not perfect
 
 - Nobody has measured how smooth it is on real phones.
-- The film has no sound, and nobody has listened to the page itself.
 - Several logos were rebuilt from small files from the old site. If a brand has a better file, put it in `packages/forge/logos` and mould it again.
 - The ads and portraits are small files from the old site too. They go a bit soft on very large screens.
 - "We promise outcomes" is a promise. Make sure the contracts say the same.
