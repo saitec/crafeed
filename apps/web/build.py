@@ -58,18 +58,18 @@ sorter=B_(f"""<section class="sort wrap" id="sort">
 </section>""")
 W=WAYS
 def bet(f,name,fact,v,call): return f'<button class="bet" type="button" data-v="{v}" data-call="{E(call)}">{shot(f,name+", a Country Bean ad")}<img class="coin" src="img/coin.webp" alt="" width="108" height="108" loading="lazy"><b>{name}</b><span>{fact}</span></button>'
-ways=B_(f"""<section class="way wrap" id="ways"><div class="words"><h2>{W['leak'][0]}</h2><p>{W['leak'][1]}</p>{proof('cosmix',W['leak'][3])}</div>{reel(C['cosmix'][7],'Cosmix ads')}</section>
+ways=B_(f"""<section class="way wrap" id="ways"><div class="words"><h2>{W['leak'][0]}</h2><div><p>{W['leak'][1]}</p>{proof('cosmix',W['leak'][3])}</div></div>{reel(C['cosmix'][7],'Cosmix ads')}</section>
 <section class="bets wrap" id="score"><div class="words"><h2>{W['score'][0]}</h2><p>{W['score'][1]}</p></div>
   <div class="game"><p class="big">Your turn. Two coffee ads from Country Bean, and *one coin*. Press the ad that should get it.</p>
     <div class="pair">{bet('ad_w3','Dramatic Coffee','Lowest cost per sale of the fortnight, ₹272.','feed',"Same call we made. *It sells, so it gets more money.* The other one gets a new hook.")}{bet('ad_g7','Tiramisu Glass','Convert score of 61, the weakest of the four.','fix',"Brave. We gave it to Dramatic Coffee. *This one doesn't get money, it gets a new hook.*")}</div>
     <p class="call" aria-live="polite">Go on. It's not your money.</p></div>
   {proof('countrybean','More jars out the door.')}</section>
-<section class="way flip wrap" id="monday">{M('calendar','A desk calendar in clear plastic. Press to turn the page','toy')}<div class="words"><h2>{W['monday'][0]}</h2><p>{W['monday'][1]}</p><dl>{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a,b in MONDAY)}</dl></div></section>
-<section class="way wrap" id="second"><div class="words"><h2>{W['second'][0]}</h2><p>{W['second'][1]}</p>{proof('myavni',W['second'][3])}</div>{reel(['b_myavni','a1'],'My Avni')}</section>""")
+<section class="way wrap" id="monday">{M('calendar','A desk calendar in clear plastic. Press to turn the page','toy')}<div class="words"><h2>{W['monday'][0]}</h2><div><p>{W['monday'][1]}</p><dl>{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a,b in MONDAY)}</dl></div></div></section>
+<section class="way wrap" id="second"><div class="words"><h2>{W['second'][0]}</h2><div><p>{W['second'][1]}</p>{proof('myavni',W['second'][3])}</div></div>{reel(['b_myavni','a1'],'My Avni')}</section>""")
 low=lambda n:n if n in ('Amazon','Shopify') else n[0].lower()+n[1:]
 def tool(i): k,n,s,l,p=DO[i]; return f'<button class="tool" type="button" aria-pressed="{"true" if i==0 else "false"}">{M(k,small=True)}<span>{low(n)}</span></button>'
 services=B_(f"""<section class="do wrap" id="do">
-  <h2 class="huge">We do {' '.join(f'<i class=nb>{tool(i)}{x}</i>' for i,x in enumerate((',',',',',',',',' and','.')))}</h2>
+  <h2>We do *all of this*.</h2><div class="tools">{''.join(tool(i) for i in range(len(DO)))}</div>
   <div class="tell" aria-live="polite">{''.join(f'<p class="big"{" hidden" if i else ""}>{s} <a href="#services" data-to="do-{k}">More on {low(n)}</a></p>' for i,(k,n,s,*_) in enumerate(DO))}</div>
 </section>""")
 def slide(c,i): k,num,what,tr,did,got,u,im,line,col=c; f=pic(im[0] if k=="petsy" else "b_"+k); return f'<div class="slide"{" hidden" if i else ""}><img {"data-src" if i else "src"}="{f}" alt="From {E(NAMES[k])}" loading="lazy"><div><strong>{num}</strong><em>{what}</em></div></div>'
@@ -149,7 +149,7 @@ out=f'''<!DOCTYPE html>
 <meta property="og:title" content="Crafeed. We own the outcome."><meta property="og:type" content="website"><meta property="og:url" content="{LIVE}"><meta property="og:description" content="Go on, press the bag."><meta property="og:image" content="{LIVE}img/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
 <script>{{let t;try{{t=localStorage.getItem('crafeed-lamp')}}catch{{}}document.documentElement.dataset.theme=t==='dark'?'dark':'light';document.documentElement.classList.add('js')}}</script>
-<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
