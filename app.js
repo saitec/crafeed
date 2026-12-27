@@ -1,5 +1,6 @@
 // Starts everything. Pages are .view elements switched by the address hash; every machine is a .m element (machine.js).
 import { play, relight, seat, wake } from './machine.js'
+import { Sound } from './sound.js'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)')
 const press = (list, on) => list.forEach((b) => b.setAttribute('aria-pressed', b === on))
 const show = (list, on) => list.forEach((e) => { e.hidden = e !== on })
@@ -8,9 +9,17 @@ const fetchPic = (i) => { if (i?.dataset.src) { i.src = i.dataset.src; i.removeA
 /** a row of choices: f(index, was) runs when another one is picked */
 const choice = (list, f) => { let at = 0; const go = (i) => { if (i === at) return; const was = at; at = i; press(list, list[i]); f(i, was) }; list.forEach((b, i) => b.addEventListener('click', () => go(i))); return { go, next: () => go((at + 1) % list.length) } }
 
-// ---- light and dark: whatever the device is set to
-{ const dusk = matchMedia('(prefers-color-scheme: dark)'), paint = () => { root.dataset.theme = dusk.matches ? 'dark' : 'light'; $('meta[name=theme-color]').content = dusk.matches ? '#141317' : '#faf9fb'; relight() }
-  paint(); dusk.addEventListener('change', paint) }
+// ---- the lights, and the sound with them: lights on, the buttons click. Lights off, all quiet. Until somebody presses it, the device decides
+{ const dusk = matchMedia('(prefers-color-scheme: dark)'), lights = $('#lights'), sound = new Sound(), saved = () => { try { return localStorage.getItem('crafeed-lights') } catch { return null } }
+  const paint = () => { const dark = root.dataset.theme === 'dark'; $('meta[name=theme-color]').content = dark ? '#141317' : '#faf9fb'; lights.setAttribute('aria-pressed', !dark); sound.set(!dark); relight() }
+  const turnTo = async (dark) => {
+    // the other pictures are fetched and unpacked first, so nothing blinks. Half a second is as long as anybody waits
+    const soon = $$(`.m img.${dark ? 'dusk' : 'day'}`).filter((i) => { const r = i.closest('.m').getBoundingClientRect(); return r.width && r.bottom > -200 && r.top < innerHeight + 200 })
+    await Promise.race([Promise.all(soon.map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}) })), new Promise((r) => setTimeout(r, 500))])
+    root.classList.add('dimming'); root.dataset.theme = dark ? 'dark' : 'light'; paint(); setTimeout(() => root.classList.remove('dimming'), 420)
+  }
+  paint(); sound.wire(); dusk.addEventListener('change', () => { if (!saved()) turnTo(dusk.matches) })
+  lights.addEventListener('click', () => { const dark = root.dataset.theme !== 'dark'; try { localStorage.setItem('crafeed-lights', dark ? 'off' : 'on') } catch {} turnTo(dark) }) }
 
 // ---- pages
 const views = $$('.view'), burger = $('#burger'), menu = (on) => { root.classList.toggle('menu', on); burger.setAttribute('aria-expanded', on) }
