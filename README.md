@@ -161,7 +161,7 @@ Agents like Claude Code open `AGENTS.md` first (`CLAUDE.md` just points to it). 
 
 - **`main` is the live site.** Treat a merge like pressing publish, because it is.
 - **Small pull requests.** One idea each. They're easy to read and easy to undo.
-- **Look at it.** Open the page on your phone before you merge. The pictures are the product.
+- **Look at it.** Open the page on your phone before you open the pull request. It merges itself when the checks pass, unless it's a draft. The pictures are the product.
 - **The words matter as much as the plastic.** Short, casual, true. If you wouldn't say it over chai, don't put it on the site.
 
 ## Keep these in mind

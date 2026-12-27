@@ -8,7 +8,7 @@ You don't have to be a developer to change this site. Here's the easy way and th
 2. Find the sentence (Ctrl or Cmd + F) and change it. Leave the quotes, commas and brackets around it alone. If your sentence has an apostrophe, copy how a nearby line does it.
 3. Press **Commit changes**, choose **Create a new branch**, and open the pull request.
 4. Wait for the green tick. A red cross means something needs a look, and nothing has gone live.
-5. Merge. It's live a few minutes later. Look at it on your phone.
+5. That's it. A green pull request merges itself if you can push to this repo, and it's live a few minutes later. Look at it on your phone. Not ready? Open it as a draft.
 
 ## Change anything else
 
