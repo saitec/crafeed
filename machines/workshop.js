@@ -335,7 +335,7 @@ export class Workshop {
     const piece = (name, p = {}) => {
       const sp = own.sprites[name];
       if (!sp) return;
-      const look = { uChannel: ALPHA, uMap: this.map(own, sp), uInk: name === "ink" ? 1 : r.brand ? 0.8 : 0, uLit: r.lamp.x + (p.lit ?? 0) };
+      const look = { uChannel: ALPHA, uMap: this.map(own, sp), uInk: p.ink ?? (name === "ink" ? 1 : r.brand ? 0.8 : 0), uLit: r.lamp.x + (p.lit ?? 0) };
       place({ src: [sp[4], sp[5], sp[4] + sp[2], sp[5] + sp[3]], ...p }, look, 0, 1);
     };
     const painter = {
