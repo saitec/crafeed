@@ -5,7 +5,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from shapely.geometry import Polygon
 import shapely.affinity as aff, numpy as np
-FONT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../apps/web/site/fonts/gabarito.woff2')
+FONT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'fonts/gabarito.woff2')
 def words(s,size,c,weight=600,n=10):
     """the letters of s, size units tall (cap to baseline is about .7 of it), centred on c"""
     f=TTFont(FONT); f=instantiateVariableFont(f,{'wght':weight}) if 'fvar' in f else f; G=f.getGlyphSet(); C=f.getBestCmap(); x=0; out=[]

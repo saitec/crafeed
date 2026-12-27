@@ -42,6 +42,7 @@ The Crafeed website: one static page full of see-through plastic machines. They 
 - A customer's logo is the brand's own current one, in its real colour, from its own site. No tile and no coin round it. Black logos use `T.SMOKE`; the painter turns them pale at night so they stay readable.
 - Metal is silver. Gold only if it is a brand's own colour.
 - Never change the page's height while someone scrolls. Respect `prefers-reduced-motion`.
+- Type is Inter Tight: headings at 250 and lowercase on screen, words at 370, a hairline above every section, and title, words, picture side by side on a laptop. On a phone the words come first, then the machine.
 - Look: one light from the top left, coloured light through the plastic onto the page, small flaws. In the dark the plastic glows, the page doesn't.
 
 ## Words
