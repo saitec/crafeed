@@ -139,7 +139,7 @@ foot=f'''<footer class="wrap"><p class="huge">Let us create brands that will <b>
 icon=lambda p:f'<svg viewBox="0 0 24 24" aria-hidden="true">{p}</svg>'
 head=f'''<header id="top"><div class="bar"><a class="brand" href="#home" aria-label="Crafeed, home">{brand}</a>
   <nav id="nav" aria-label="Main"><a href="#work">Work</a><a href="#customers">Customers</a><a href="#services">Services</a><a href="#how">How we work</a><a href="#about">About</a></nav>
-  <div class="ends"><a class="key small" id="up" href="#contact" data-pick="k-call">Let's grab chai</a><button class="ico" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">{icon('<path class="a" d="M4 8.500h16"/><path class="b" d="M4 15.500h16"/>')}</button></div></div></header>'''
+  <div class="ends"><button id="lights" type="button" aria-pressed="true" aria-label="Lights and sound" title="Lights and sound">{icon('<circle cx="12" cy="12" r="8.250"/><path d="M12 3.750a8.250 8.250 0 0 1 0 16.500z"/>')}</button><a class="key small" id="up" href="#contact" data-pick="k-call">Let's grab chai</a><button class="ico" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">{icon('<path class="a" d="M4 8.500h16"/><path class="b" d="M4 15.500h16"/>')}</button></div></div></header>'''
 out=f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -150,7 +150,7 @@ out=f'''<!DOCTYPE html>
 <meta name="description" content="Performance ads for D2C brands. We set up the system, own the outcome, get it done. Frontier AI agents do the fast part, some incredible humans do the tasteful part."><meta name="theme-color" content="#faf9fb">
 <meta property="og:title" content="Crafeed. Performance ads."><meta property="og:type" content="website"><meta property="og:url" content="{LIVE}"><meta property="og:description" content="Go on, like something."><meta property="og:image" content="{LIVE}img/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
-<script>document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.classList.add('js','wait')</script>
+<script>let t;try{{t=localStorage.getItem('crafeed-lights')}}catch{{}}document.documentElement.dataset.theme=(t?t==='off':matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.classList.add('js','wait')</script>
 <link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
