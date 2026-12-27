@@ -36,11 +36,11 @@ def proof(k,line): c=C[k]; return f'<a class="proof-line" href="#{k}"><b>{c[1]} 
 # like a post and it pays out: a real result, from a real customer. The first one is there before anybody presses
 def paid(c,i): k,num,what=c[:3]; return f'<a href="#{k}"{" hidden" if i else ""}>{M(k,small=True,style=f"--w:{min(4.4,1.75*ratio(k)**.5):.2f}")}<span><b>{num}</b> {what}</span></a>'
 fx0,fy0,fx1,fy1=bound('feed'); at=SHEETS['feed']['at']['roll']   # the wheel is the one part a finger can turn without the page scrolling along
+ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg>'
 hero=f"""<section class="hello wrap" id="hello">
   <h1><span class="line-of">{TOP[0]} </span><span class="line-of">{TOP[1]} </span><span class="sr">{', '.join(TOP[2][:-1])} and {TOP[2][-1]}</span><b class="types" id="types" aria-hidden="true" data-words="{' '.join(TOP[2])}">{TOP[2][0]}</b></h1>
   <div class="start"><p>{TOP[3]}</p>
-    <form class="hi" id="hi" novalidate><button class="key" type="button" id="hi-open">Grab some chai</button>
-      <div class="hi-mail" hidden><input id="hi-mail" name="email" type="email" placeholder="you@brand.com" aria-label="Your email" autocomplete="email" required><button class="key" type="submit">Start chatting</button></div>
+    <form class="hi" id="hi" novalidate><div class="key grow"><button type="button" id="hi-open" aria-expanded="false" aria-controls="hi-mail">Grab some chai</button><input id="hi-mail" name="email" type="email" placeholder="you@brand.com" aria-label="Your email" autocomplete="email" required tabindex="-1"><button type="submit" id="hi-send" aria-label="Start chatting" tabindex="-1">{ARROW}</button></div>
       <p class="msg" id="hi-msg" role="status"></p></form>
     <div class="paid" id="paid" aria-live="polite">{''.join(paid(c,i) for i,c in enumerate(CASES))}</div></div>
   <div class="ad">{M('feed','A see-through phone with a feed inside. Press to like a post, use the left and right arrows for the next one',eager=True,wide='(max-width: 900px) 76vw, 36vw').replace('</button>',f'<i class="grab" style="left:{(at[0]-88-fx0)/(fx1-fx0)*100:.1f}%;top:{(at[1]-92-fy0)/(fy1-fy0)*100:.1f}%;width:{176/(fx1-fx0)*100:.1f}%;height:{184/(fy1-fy0)*100:.1f}%"></i></button>')}</div>
@@ -139,24 +139,25 @@ foot=f'''<footer class="wrap"><p class="huge">Let us create brands that will <b>
 icon=lambda p:f'<svg viewBox="0 0 24 24" aria-hidden="true">{p}</svg>'
 head=f'''<header id="top"><div class="bar"><a class="brand" href="#home" aria-label="Crafeed, home">{brand}</a>
   <nav id="nav" aria-label="Main"><a href="#work">Work</a><a href="#customers">Customers</a><a href="#services">Services</a><a href="#how">How we work</a><a href="#about">About</a></nav>
-  <div class="ends"><button class="tool-top" id="lamp" type="button" aria-pressed="false" aria-label="Dark mode">{M('bulb',small=True,eager=True)}</button><button class="tool-top" id="snd" type="button" aria-pressed="true" aria-label="Sound">{M('speaker',small=True,eager=True)}</button><a class="key small" id="up" href="#contact" data-pick="k-call">Let's grab chai</a><button class="ico" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">{icon('<path class="a" d="M4 8.500h16"/><path class="b" d="M4 15.500h16"/>')}</button></div></div></header>'''
+  <div class="ends"><a class="key small" id="up" href="#contact" data-pick="k-call">Let's grab chai</a><button class="ico" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">{icon('<path class="a" d="M4 8.500h16"/><path class="b" d="M4 15.500h16"/>')}</button></div></div></header>'''
 out=f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Crafeed</title>
-<meta name="claude:search" content="Crafeed website. A performance marketing agency for D2C brands that signs up for sales, run on frontier AI agents and some incredible humans. Everything is see-through: a blue phone with a feed you can roll, like and save, a play button, a chess knight and a price tag on one steel shaft, a ball machine, a clear computer with seven case studies, and every customer logo rebuilt as a clear plastic machine you can press. Light and dark. Chai and a chat, or Roast My Ads.">
+<meta name="claude:search" content="Crafeed website. A performance marketing agency for D2C brands that signs up for sales, run on frontier AI agents and some incredible humans. Everything is see-through: a hollow gray phone with a feed you can roll, like and save, a play button, a chess knight and a price tag on one steel shaft, a ball machine, a clear computer with seven case studies, and every customer logo rebuilt as a clear plastic machine you can press. Light and dark. Chai and a chat, or Roast My Ads.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Performance ads for D2C brands. We set up the system, own the outcome, get it done. Frontier AI agents do the fast part, some incredible humans do the tasteful part."><meta name="theme-color" content="#faf9fb">
 <meta property="og:title" content="Crafeed. Performance ads."><meta property="og:type" content="website"><meta property="og:url" content="{LIVE}"><meta property="og:description" content="Go on, like something."><meta property="og:image" content="{LIVE}img/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
-<script>{{let t;try{{t=localStorage.getItem('crafeed-lamp')}}catch{{}}document.documentElement.dataset.theme=t==='dark'?'dark':'light';document.documentElement.classList.add('js')}}</script>
+<script>document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.classList.add('js','wait')</script>
 <link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 {head}
+<div id="veil" aria-hidden="true"><i class="tint"></i><i class="sheet"></i><div class="ride"><img src="machines/mark.still.i.webp" alt="" width="64" height="64"><i></i></div></div>
 <main id="main" tabindex="-1">
 {pages}{contact}
 </main>

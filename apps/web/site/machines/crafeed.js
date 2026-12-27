@@ -6,45 +6,46 @@ const S = { x: 3, y: 5, a: 0.28 }, D2 = Math.PI / 180;
 const row = (r, n, k, c) => Array.from({ length: n }, () => r.add(0, k, c));
 
 export const OURS = {
-  // a timeline you can play with. Roll it, like it, save it, send it. rig.tell(what) lets the page know
+  // a timeline you can play with. Roll it, like it, save it, talk back. rig.tell(what) lets the page know about it
   feed: rig(0.16, (r, at) => {
-    const N = 3, PITCH = 556, [T0, T1] = at.win, [px0, py0, px1, py1] = at.pic, WIN = [40, T0, 600, T1], ROLL = 63, sh = { x: 3, y: 5, a: 0.3 }, low = { x: 5, y: 8, a: 0.3 };
-    const wrap = (n) => ((n % N) + N) % N, dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-    // the roll: s is how far it has gone, in posts. Post 0 is the film, 1 the jar, 2 the numbers
-    let s = 0, v = 0, goal = 0, run = 0, film = 0, turn = 0, hit = null, from = null, last = null, slid = 0, looked = [0, 0, 0, 0], hearts = [], seed = 5, start = 0;
+    const N = 3, PITCH = 680, [T0, T1] = at.win, [px0, py0, px1, py1] = at.pic, WIN = [62, T0, 578, T1], ROLL = 63, sh = { x: 3, y: 5, a: 0.24 }, thin = { x: 2, y: 3, a: 0.16 }, ink = 0.8, low = { x: 6, y: 10, a: 0.28 };
+    const wrap = (n) => ((n % N) + N) % N, dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), WHO = [0, 4, 2], row3 = (f) => [0, 1, 2].map(f);
+    // the roll: s is how far it has gone, in posts. Post 0 is a film, 1 a shop, 2 the savings
+    let s = 0, v = 0, goal = 0, start = 0, turn = 0, hit = null, from = null, last = null, slid = 0, hearts = [], seed = 5;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const post = () => ({ liked: 0, saved: 0, pop: r.add(0, 260, 13), flag: r.add(0, 300, 15), talk: r.add(0, 240, 9), say: r.add(1, 70, 12), fly: -1, last: -9 }), P = [post(), post(), post()];
-    const push = r.add(0, 520, 22), spin = at.story.map(() => r.add(0, 60, 9)), jar = r.add(0, 260, 9), price = r.add(0, 60, 2.6), bars = row(r, 4, 170, 7), home = r.add(0, 300, 9), find = r.add(0, 90, 6), more = r.add(0, 90, 10);
-    const kick = (k) => { if (k === 0) run = run > 0.2 ? 0 : 5; else if (k === 1) { jar.v = -520; price.v = 5; } else bars.forEach((b, i) => r.cue.after(i * 0.07, () => { b.v = 5.5; })); };
+    const P = row3(() => ({ liked: 0, saved: 0, pop: r.add(0, 260, 13), flag: r.add(0, 300, 15), talk: r.add(0, 240, 9), say: r.add(1, 70, 12), last: -9, big: 0 })), push = r.add(0, 520, 22);
+    // the stories: three rings, and behind each customer there is another one
+    const ring = row3((i) => ({ n: i, seen: 0, flip: 0, spin: r.add(0, 60, 9) }));
+    const stick = r.add(0, 420, 17), key = r.add(0, 260, 7), awn = r.add(1, 170, 9), door = r.add(1, 60, 8), bag = r.add(0, 240, 7), coin = r.add(0, 90, 11), tail = r.add(0, 260, 4), inn = (y) => (y < 0 ? clamp(1 + (y + 11) / 27) : clamp((131 - y) / 18));
+    const kick = (k) => {
+      if (k === 0) { stick.target = 0.235; stick.v = 5; r.cue.after(0.09, () => { key.v = -300; }); r.cue.after(0.5, () => { stick.target = 0; }); }
+      else if (k === 1) { awn.v = 4.4; door.target = 0.62; r.cue.after(0.75, () => { door.target = 1; }); bag.v = -230; }
+      else { coin.target = 136; coin.v = 350; tail.v = 9; r.cue.after(0.8, () => { coin.x = -39; coin.v = 0; coin.target = 0; }); }
+    };
     const like = (k, on = !P[k].liked) => {
-      const p = P[k]; p.pop.v = on ? 11 : -3; if (on) for (let i = 0; i < 9; i++) hearts.push({ x: at.heart[0], y: at.heart[1], k, vx: (rnd() - 0.4) * 230, vy: -330 - rnd() * 300, t: -i * 0.035, z: 0.13 + rnd() * 0.14, a: (rnd() - 0.5) * 0.7 });
+      const p = P[k]; p.pop.v = on ? 11 : -3; if (on) for (let i = 0; i < 7; i++) hearts.push({ x: at.heart[0], y: at.heart[1], k, vx: (rnd() - 0.32) * 230, vy: -330 - rnd() * 300, t: -i * 0.04, z: 0.13 + rnd() * 0.14, a: (rnd() - 0.5) * 0.7 });
       if (on && !p.liked) r.tell?.("like"); p.liked = on ? 1 : 0;
     };
     const go = (d) => { goal = Math.round(goal) + d; };
     // where the finger is: the post under it, and the thing on that post
-    const find_ = (q) => {
+    const find = (q) => {
       if (!q) return null;
       if (dist(q, at.roll) < 84) return { n: "roll" };
-      for (let i = 0; i < 4; i++) if (dist(q, at.story[i]) < 58) return { n: "story", i };
-      if (q[1] > T1) return dist(q, at.home) < 52 ? { n: "home" } : dist(q, at.more) < 52 ? { n: "more" } : dist(q, at.find) < 52 ? { n: "find" } : null;
-      if (q[1] < T0 || q[0] < 76 || q[0] > 564) return null;
-      const f = Math.floor((q[1] - T0 - 6) / PITCH + s), y = q[1] + (s - f) * PITCH, k = wrap(f);
-      if (y > at.heart[1] - 40 && y < at.heart[1] + 38) for (const n of ["heart", "talk", "send", "save"]) if (Math.abs(q[0] - at[n][0]) < 33) return { n, k };
-      if (y > py0 && y < py1 && q[0] > px0 && q[0] < px1) return { n: "pic", k };
-      return y < py0 && q[0] < 350 ? { n: "who", k } : { n: "gap", k };
+      for (let i = 0; i < 3; i++) if (dist(q, at.story[i]) < 74) return { n: "story", i };
+      if (q[1] < T0 || q[1] > T1 || q[0] < 70 || q[0] > 570) return null;
+      const f = Math.floor((q[1] - T0) / PITCH + s), y = q[1] + (s - f) * PITCH, k = wrap(f);
+      if (Math.abs(y - at.heart[1]) < 46) for (const n of ["heart", "talk", "save"]) if (Math.abs(q[0] - at[n][0]) < 42) return { n, k };
+      return y > py0 && y < py1 ? { n: "pic", k } : { n: "gap", k };
     };
     const tap = (h) => {
-      if (!h) { const k = wrap(Math.round(goal)); if (P[k].liked) go(1); else like(k); return; }   // a key, or a press on nothing much: like this one, then the next
+      if (!h || h.n === "gap") { const k = wrap(Math.round(goal)); if (P[k].liked) go(1); else like(k); return; }   // a key, or a press on nothing much: like this one, then the next
       const p = P[h.k];
-      if (h.n === "heart") like(h.k); else if (h.n === "talk") { p.talk.v = 7; p.say.x = 0; } else if (h.n === "send") { if (p.fly < 0) p.fly = 0; } else if (h.n === "save") { p.saved = 1 - p.saved; p.flag.target = p.saved; }
-      else if (h.n === "pic") { if (r.clock - p.last < 0.42) { p.big = 0.001; like(h.k, true); p.last = -9; } else { p.last = r.clock; kick(h.k); } } else if (h.n === "who") p.talk.v = 4;
-      else if (h.n === "story") { spin[h.i].target += TAU; spin[h.i].v += 9; looked[h.i] = 1; } else if (h.n === "roll") go(1);
-      else if (h.n === "home") { home.v = 9; goal = Math.round(goal) - wrap(Math.round(goal)); looked = [0, 0, 0, 0]; } else if (h.n === "more") { more.target += TAU / 4; go(-1); } else if (h.n === "find") { find.v = 9; go(2); }
+      if (h.n === "heart") like(h.k); else if (h.n === "talk") { p.talk.v = 7; p.say.x = 0; } else if (h.n === "save") { p.saved = 1 - p.saved; p.flag.target = p.saved; }
+      else if (h.n === "pic") { if (r.clock - p.last < 0.42) { p.big = 0.001; like(h.k, true); p.last = -9; } else { p.last = r.clock; kick(h.k); } }
+      else if (h.n === "roll") go(1); else if (h.n === "story") { const g = ring[h.i]; if (!g.flip) { if (g.seen) g.flip = 0.001; else g.seen = 1; g.spin.v += 7; } }
     };
-    r.clock = 0;
-    r.what = () => (hit ? hit.n : null); r.look = () => ({ s, goal, liked: P.map((p) => p.liked), saved: P.map((p) => p.saved) });
-    r.roll = (d) => { go(d); };
-    /** the finger moves while it is down. In the window it pulls the posts, on the wheel it turns the wheel, sideways it flicks to the next */
+    r.clock = 0; r.look = () => ({ s, goal, liked: P.map((p) => p.liked), saved: P.map((p) => p.saved), who: ring.map((g) => g.n) }); r.roll = go;
+    /** the finger moves while it is down. In the window it pulls the posts, on the wheel it turns the wheel, on a phone a sideways flick does it */
     r.drag = (q, touch) => {
       if (!from || !last) return; const dx = q[0] - last[0], dy = q[1] - last[1]; slid = Math.max(slid, dist(q, from));
       if (slid < 9) return; const d = hit?.n === "roll" ? (last[0] > at.roll[0] ? dy : -dy) : hit?.k !== undefined ? (touch ? -dx * 1.3 : -dy) : 0;
@@ -52,54 +53,49 @@ export const OURS = {
     };
     r.cancel = () => { hit = { n: "none" }; };   // the page took the finger to scroll, so it wasn't a press
     return {
-      press() { hit = find_(r.pointer); from = last = r.pointer; slid = 0; v = 0; start = Math.round(goal); r.at = r.clock; r.dragging = false; push.target = 1; },
+      press() { hit = find(r.pointer); from = last = r.pointer; slid = 0; v = 0; start = Math.round(goal); r.at = r.clock; r.dragging = false; push.target = 1; },
       release() {
-        push.target = 0; const h = hit;
-        if (r.dragging) { if (r.clock - r.at > 0.09) v = 0; const d = s + clamp(v, -9, 9) * 0.16 - start; goal = start + (Math.abs(d) < 0.14 ? 0 : Math.sign(d) * Math.max(1, Math.round(Math.abs(d)))); }
-        else if (h?.n !== "none") tap(h);
-        r.dragging = false; from = last = null; if (h?.n !== "none") return; goal = Math.round(goal);
+        push.target = 0;
+        if (r.dragging) { if (r.clock - r.at > 0.09) v = 0; const d = s + clamp(v, -9, 9) * 0.16 - start; goal = start + (Math.abs(d) < 0.12 ? 0 : Math.sign(d) * Math.max(1, Math.round(Math.abs(d)))); }
+        else if (hit?.n !== "none") tap(hit);
+        r.dragging = false; from = last = null;
       },
-      busy: () => r.dragging || Math.abs(goal - s) > 1e-3 || Math.abs(v) > 1e-3 || run > 0 || hearts.length > 0 || P.some((p) => p.fly >= 0 || p.big),
+      busy: () => r.dragging || Math.abs(goal - s) > 1e-3 || Math.abs(v) > 1e-3 || hearts.length > 0 || P.some((p) => p.big) || ring.some((g) => g.flip),
       update(h) {
-        r.clock += h; const was = s;
+        r.clock = (r.clock + h) % 1e4; const was = s;
         if (!r.dragging) { v += ((goal - s) * 95 - v * 14.5) * h; s += v * h; if (Math.abs(goal - s) < 1e-3 && Math.abs(v) < 1e-2) { s = goal; v = 0; } }
         turn += (s - was) * PITCH / ROLL;
-        if (run > 0) { run = Math.max(0, run - h); film = Math.min(1, film + h / 5); if (film >= 1) run = 0; } else if (film >= 1) { film = 0; }
-        for (const p of P) { if (p.say.x < 0) p.say.x = 0; if (p.fly >= 0 && (p.fly += h / 0.9) >= 1) p.fly = -1; if (p.big && (p.big += h / 0.8) >= 1) p.big = 0; }
-        for (const q of hearts) { q.t += h; if (q.t > 0) { q.x += q.vx * h; q.y += q.vy * h; q.vy += 420 * h; q.vx *= 1 - 1.4 * h; } } hearts = hearts.filter((q) => q.t < 0.95);
-        if (r.clock > 1e4) r.clock = 1e3;
+        for (const p of P) { if (p.say.x < 0) p.say.x = 0; if (p.big && (p.big += h / 0.8) >= 1) p.big = 0; }
+        for (const g of ring) if (g.flip) { const f = g.flip; g.flip += h / 0.42; if (f < 0.5 && g.flip >= 0.5) g.n = (g.n + 3) % 6; if (g.flip >= 1) g.flip = 0; }
+        if (hearts.length) { for (const q of hearts) { q.t += h; if (q.t > 0) { q.x += q.vx * h; q.y += q.vy * h; q.vy += 420 * h; q.vx *= 1 - 1.4 * h; } } hearts = hearts.filter((q) => q.t < 0.95); }
       },
       paint(p) {
-        p.body(); const dn = clamp(push.x, 0, 1.1), on = (n, k) => (hit && hit.n === n && (k === undefined || hit.k === k || hit.i === k) ? 1 - dn * 0.11 : 1);
-        // the posts. Each is painted at its place and moved along; the window cuts them off under the rods
-        const f = Math.floor(s + 1e-6);
+        const dn = clamp(push.x, 0, 1.1), on = (n, k) => (hit && hit.n === n && (hit.k ?? hit.i) === k ? 1 - dn * 0.1 : 1), big = (c, z) => scale(c, z, z);
+        // the posts. Each is painted at its place and moved along; they go in under the rod and out under the frame, so nothing out of sight is painted
+        const f = Math.floor(s + 1e-6), c = at.love;
         for (let i = f; i <= f + 1; i++) {
-          const k = wrap(i), q = P[k], y = (i - s) * PITCH, to = move(0, y), put = (n, m, more = {}) => p.piece(n, { at: m ? mul(to, m) : to, clip: WIN, ...more }), lift = { shadow: sh };
-          if (y > T1 - T0) continue;
-          put("s" + [2, 3, 4][k], mul(move(at.who[0] - at.story[k + 1][0], at.who[1] - at.story[k + 1][1]), scale(at.story[k + 1], 0.64, 0.64)), lift); put("who", null, lift);
-          put(["film", "shop", "sums"][k], null, { shadow: low });
-          const press = on("pic", k), c = at.love, sq = (m) => (press < 1 ? mul(scale(c, 1 - (1 - press) * 0.12, 1 - (1 - press) * 0.12), m) : m);
-          if (k === 0) {
-            const g = film * TAU * 2.2, wheel = (n, o, a, t) => { const w = turned(o, a, t); put(n, w.at, { fade: { at: mul(to, w.fade.at), w: w.fade.w }, ...lift }); };
-            wheel("gearA", at.A, g, 12); wheel("gearB", at.B, -g * 1.2, 10); put("play", scale(at.play, press, press), { shadow: sh, lit: run > 0 ? 0.12 : 0 }); put("knob", move(film * (at.run[1][0] - at.run[0][0] - 52), 0), lift);
-          } else if (k === 1) {
-            const j = clamp(jar.x, -60, 8), t = 1 + clamp(jar.v / 9000, -0.05, 0.07); put("jar", sq(mul(move(0, j), scale(at.jar, 2 - t, t))), { shadow: { x: 4, y: 7 - j * 0.25, a: 0.3 } }); put("price", sq(rotate(at.nail, clamp(price.x, -0.7, 0.7))), { shadow: low });
-          } else bars.forEach((b, i) => put(`bar${i + 1}`, sq(scale(at.bars[i], 1, 1 + clamp(b.x, -0.3, 0.42))), lift));
-          // what you can do with it
-          const z = on("heart", k), a = q.pop.x; if (!q.liked) put("heart", scale(at.heart, z, z), lift); else { const e = 0.41 * z * (1 + clamp(a, -0.4, 0.8)); put("love", mul(move(at.heart[0] - c[0], at.heart[1] - c[1]), scale(c, e, e)), lift); }
-          const w = on("talk", k); put("talk", mul(rotate(at.talk, q.talk.x * 0.4), scale(at.talk, w, w)), lift);
-          { const u = q.fly, m = on("send", k); if (u < 0) put("send", scale(at.send, m, m), lift); else { const away = u < 0.5, e = away ? (u * 2) ** 2 : (1 - (u - 0.5) * 2) ** 2, d = away ? 1 : -1; put("send", mul(move(d * e * (away ? 330 : 190), -d * e * (away ? 390 : 60)), rotate(at.send, d * e * 0.25)), { alpha: away ? smooth(1, 0.7, e) : smooth(1, 0.5, e), ...lift }); } }
-          { const m = on("save", k), e = clamp(q.flag.x, 0, 1.25); put("save", scale(at.save, m, m), lift); if (e > 0.02) put("saved", mul(move(0, (1 - e) * -26), scale(at.save, m, m)), { alpha: smooth(0, 0.6, e), ...lift }); }
-          const e = clamp(q.say.x, 0, 1.08); put("line1", scale(at.cut, clamp(e * 1.6, 0.02, 1.06), 1), lift); put("line2", scale(at.cut2, clamp(e * 1.9 - 0.85, 0.02, 1.06), 1), { alpha: smooth(0.42, 0.5, e), ...lift });
+          const k = wrap(i), q = P[k], y = (i - s) * PITCH, to = move(0, y); if (y > T1 - 262) continue;
+          const seen = (a, b) => y + b > T0 && y + a < T1, put = (n, m, more = {}) => p.piece(n, { at: m ? mul(to, m) : to, clip: WIN, ...more }), lift = { shadow: thin, ink };
+          if (seen(262, 322)) { const o = at.story[WHO[k] % 3]; put("who", null, lift); put("s" + (WHO[k] + 1), mul(move(at.who[0] - o[0], at.who[1] - o[1]), scale(o, 0.46, 0.46)), { ink }); }
+          if (seen(py0, py1)) {
+            put("pic", null, lift); const z = big(c, 1 - (1 - on("pic", k)) * 0.35), toy = (n, m, sh_) => put(n, m ? mul(z, m) : z, sh_ ? { shadow: sh_ } : {});
+            if (k === 0) { toy("clapper_body", null, low); toy("clapper_spring"); toy("clapper_play", move(clamp(key.x, -14, 15), 0), sh); toy("clapper_stick", rotate(at.clapper_hinge, clamp(stick.x, -0.24, 0.24)), low); toy("clapper_cap"); }
+            else if (k === 1) { const b = clamp(bag.x, -21, 6); toy("shop_body", null, low); toy("shop_spring"); toy("shop_pop", move(0, b), sh); toy("shop_door", scale(at.shop_door, clamp(door.x, 0.55, 1.02), 1), sh); toy("shop_awn", scale(at.shop_awn, 1, clamp(awn.x, 0.6, 1.12)), low); toy("shop_cap"); }
+            else { const a = inn(coin.x); toy("piggy_tail", rotate(at.piggy_tail, clamp(tail.x, -0.5, 0.5)), sh); toy("piggy_body", null, low); put("piggy_coin", mul(z, move(0, clamp(coin.x, -41, 132))), { alpha: a, shadow: { ...sh, a: sh.a * a } }); toy("piggy_cap"); }
+          }
+          if (seen(at.heart[1] - 40, at.heart[1] + 40)) {
+            const z = on("heart", k); if (!q.liked) put("heart", big(at.heart, z), lift); else { const e = 0.41 * z * (1 + clamp(q.pop.x, -0.4, 0.8)); put("love", mul(move(at.heart[0] - c[0], at.heart[1] - c[1]), big(c, e)), lift); }
+            put("talk", mul(rotate(at.talk, q.talk.x * 0.4), big(at.talk, on("talk", k))), lift);
+            const m = big(at.save, on("save", k)), e = clamp(q.flag.x, 0, 1.25); put("save", m, lift); if (e > 0.02) put("saved", mul(move(0, (1 - e) * -26), m), { alpha: smooth(0, 0.6, e), ...lift });
+          }
+          if (seen(840, 872)) put("line", scale(at.line, clamp(q.say.x, 0.03, 1.06), 1), lift);
           if (q.big) { const u = q.big, e = u < 0.25 ? smooth(0, 0.25, u) * 1.25 : 1.25 - 0.12 * smooth(0.25, 0.4, u); put("love", rotate(c, (1 - smooth(0, 0.3, u)) * -0.35, e), { alpha: smooth(1, 0.78, u), shadow: { x: 7, y: 11, a: 0.34 } }); }
         }
-        for (const q of hearts) if (q.t > 0) { const c = at.love, i = f + wrap(q.k - f), e = q.z * smooth(0, 0.12, q.t); if (i <= f + 1) p.piece("love", { at: mul(move(q.x - c[0], q.y - c[1] + (i - s) * PITCH), rotate(c, q.a * (1 + q.t), e)), alpha: smooth(0.95, 0.6, q.t), clip: WIN, shadow: { x: 3, y: 5, a: 0.24 } }); }
-        p.piece("rod", { shadow: S }); p.piece("rod", { at: move(0, T1 - T0), shadow: S });
-        // stories: the pink ring goes once you have looked
-        at.story.forEach((o, i) => { if (!looked[i]) p.piece("new", { at: move(o[0] - at.story[0][0], 0), shadow: S }); const m = on("story", i); p.piece("s" + (i + 1), { at: rotate(o, spin[i].x, m), shadow: S }); });
-        { const m = on("home"), e = clamp(home.x, -0.4, 0.6); p.piece("home", { at: scale(at.home, m * (1 - e * 0.3), m * (1 + e * 0.5)), shadow: S }); }
-        p.piece("more", { at: rotate(at.more, more.x, on("more")), shadow: S }); p.piece("find", { at: rotate(at.find, find.x * 0.8, on("find")), shadow: S });
-        p.piece("roll", { ...turned(at.roll, turn, 16), shadow: low });
+        for (const q of hearts) if (q.t > 0) { const i = f + wrap(q.k - f), e = q.z * smooth(0, 0.12, q.t); if (i <= f + 1) p.piece("love", { at: mul(move(q.x - c[0], q.y - c[1] + (i - s) * PITCH), rotate(c, q.a * (1 + q.t), e)), alpha: smooth(0.95, 0.6, q.t), clip: WIN }); }
+        p.piece("rod", { shadow: thin }); p.body();
+        // stories: the pink ring goes once you have looked. Look again and the next customer is there
+        ring.forEach((g, i) => { const o = at.story[i], m = on("story", i), w = g.flip ? Math.max(0.04, Math.abs(Math.cos(g.flip * Math.PI))) : 1; if (!g.seen) p.piece("new", { at: mul(move(o[0] - at.story[0][0], 0), big(at.story[0], m)), shadow: thin }); p.piece("s" + (g.n + 1), { at: mul(rotate(o, clamp(g.spin.x, -0.5, 0.5), m), scale(o, w, 1)), shadow: thin, ink }); });
+        p.piece("roll", { ...turned(at.roll, turn, 16), shadow: { x: 5, y: 8, a: 0.3 } });
       },
     };
   }),
@@ -237,28 +233,4 @@ export const OURS = {
   },
   // a steel rod. Nobody presses it
   rail: rig(0, () => ({ paint(p) { p.body(); } })),
-  // the light switch, from merins-corner: the glowing wire warms up and cools down
-  bulb: rig(0.16, (r) => {
-    const heat = r.add(1, 130, 13), c = r.add(0, 420, 11); r.lit = true;
-    return {
-      press() { c.target = 9; },
-      release() { c.target = 0; c.v = -300; if (r.lit) heat.v = 9; },
-      update() { heat.target = r.lit ? 1 : 0; },
-      paint(p) { const at = stretch([307, 186], [307 - c.x, 186], [205, 186]); p.body(); p.piece("coil", { at }); if (heat.x > 0.01) p.piece("hot", { at, alpha: clamp(heat.x) }); },
-    };
-  }),
-  // sound on, sound off, also from merins-corner
-  speaker: rig(0.16, (r) => {
-    const cone = r.add(0, 520, 11), waves = row(r, 2, 260, 13), loud = r.add(1, 160, 17), c = [262, 256]; r.loud = true;
-    return {
-      press() { cone.target = -20; },
-      release() { cone.target = 0; cone.v = 560; waves.forEach((w, i) => r.cue.after(0.05 + i * 0.09, () => { w.v = 430; })); },
-      update() { loud.target = r.loud ? 1 : 0; },
-      casts: () => waves.map((w, i) => ({ name: `wave${i + 1}`, x: w.x, a: clamp(loud.x) })),
-      paint(p) {
-        const d = clamp(cone.x, -26, 16), k = 0.86 + 0.14 * loud.x; p.body(); p.piece("cone", { at: move(d, 0), shadow: S }); p.piece("spring", { at: stretch([196, 256], [196 + d, 256], [126, 256]) });
-        waves.forEach((w, i) => { if (loud.x > 0.01) p.piece(`wave${i + 1}`, { at: mul(move(w.x, 0), scale(c, k, k)), alpha: clamp(loud.x) }); });
-      },
-    };
-  }),
 };

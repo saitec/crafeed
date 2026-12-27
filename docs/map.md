@@ -67,7 +67,7 @@ stateDiagram-v2
     --
     state "The feed" as A {
       [*] --> Post
-      Post --> Post: like, comment, send, save, play
+      Post --> Post: like, comment, save, play, look at a story
       Post --> Rolling: pull it, turn the wheel, or left and right arrows
       Rolling --> Post: it stops on the next one
       note right of Post: each like shows the next customer's result
@@ -75,7 +75,8 @@ stateDiagram-v2
     --
     state "The first hello" as H {
       [*] --> Button
-      Button --> Email: grab some chai
+      Button --> Email: point at it, or press it
+      Email --> Button: you leave without typing
       Email --> Mail: start chatting, the mail is written for you
     }
     --
@@ -103,14 +104,15 @@ stateDiagram-v2
     --
     state "The room" as R {
       [*] --> Light
-      Light --> Dark: lamp
-      Dark --> Light: lamp
+      Light --> Dark: the device goes dark
+      Dark --> Light: the device goes light
     }
     --
-    state "The buttons" as S {
-      [*] --> Heard
-      Heard --> Quiet: speaker
-      Quiet --> Heard: speaker
+    state "From page to page" as S {
+      [*] --> There
+      There --> Covered: a link, or back
+      Covered --> There: the pictures are in, or a second has passed
+      note right of Covered: the arrow rides along its line
     }
     --
     state "The note" as N {
@@ -127,4 +129,4 @@ stateDiagram-v2
   }
 ```
 
-The lamp and the speaker are remembered for the next visit. Nothing else is.
+Nothing is remembered for the next visit.

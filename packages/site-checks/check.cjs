@@ -1,6 +1,6 @@
 // npm run check            everything
 // node packages/site-checks/check.cjs weight scroll     only these
-const fs = require('fs'), path = require('path'), { DIST, WEB } = require('./serve.cjs'), { run } = require('./browser.cjs')
+const fs = require('fs'), path = require('path'), { DIST, WEB } = require('./serve.cjs'), { run, settled } = require('./browser.cjs')
 const must = (ok, why) => { if (!ok) throw new Error(why) }, KB = 1024
 const BUDGET = { phone: 700 * KB, laptop: 1100 * KB, file: 600 * KB } // bytes needed before the page opens, and the heaviest single file
 
@@ -31,13 +31,13 @@ const tests = {
   async hello() {
     await run(async (p, _, errors) => {
       await press(p); const paid = () => p.textContent('#paid a:not([hidden])'), was = await paid(), H = () => p.evaluate(() => document.documentElement.scrollHeight), look = () => p.evaluate(async () => { const { Workshop } = await import('./machines/workshop.js'); return [...Workshop.shared.seats].find((s) => s.name === 'feed').rig.look() })
-      const at = async (n) => { const [x, y] = await p.evaluate(async (n) => { const f = (await import('./machines/sheets.js')).default.feed, r = document.querySelector('.ad .m').getBoundingClientRect(), [a, b, c, d] = f.bounds, q = f.at[n]; return [r.left + (q[0] - a) / (c - a) * r.width, r.top + (q[1] - b) / (d - b) * r.height] }, n); return [x, y] }
+      const at = async (n) => { const [x, y] = await p.evaluate(async (n) => { const f = (await import('./machines/sheets.js')).default.feed, r = document.querySelector('.ad .m').getBoundingClientRect(), [a, b, c, d] = f.bounds, q = Array.isArray(f.at[n][0]) ? f.at[n][0] : f.at[n]; return [r.left + (q[0] - a) / (c - a) * r.width, r.top + (q[1] - b) / (d - b) * r.height] }, n); return [x, y] }
       const tap = async (n) => { await p.mouse.click(...await at(n), { delay: 80 }); await p.waitForTimeout(400) }
       await tap('heart'); must((await look()).liked[0] === 1, 'the heart does nothing'); must(await paid() !== was, 'a like brings no result'); await tap('save'); must((await look()).saved[0] === 1, 'it does not save'); await tap('roll'); must((await look()).goal === 1, 'the wheel does not roll it')
-      const a = await at('talk'), b = await at('play'); await p.mouse.move(a[0], a[1] + 40); await p.mouse.down(); await p.mouse.move(b[0], b[1] + 60, { steps: 6 }); await p.waitForTimeout(200); await p.mouse.up(); must((await look()).goal === 2, 'pulling does not roll it')
+      await tap('story'); must((await look()).who[0] === 0, 'a first look changes the story'); const a = await at('talk'), b = await at('love'); await p.mouse.move(a[0], a[1] + 40); await p.mouse.down(); await p.mouse.move(b[0], b[1], { steps: 6 }); await p.waitForTimeout(200); await p.mouse.up(); must((await look()).goal === 2, 'pulling does not roll it')
       const word = await p.textContent('#types'); await p.waitForFunction((w) => { const t = document.querySelector('#types').textContent; return t.length > 3 && t !== w && !w.startsWith(t) }, word, { timeout: 15000 })
-      const h = await H(); await p.click('#hi-open'); must(await p.evaluate(() => document.activeElement.id === 'hi-mail'), 'the email box is not ready to type in'); await p.fill('#hi-mail', 'a@b.co'); await p.click('#hi [type=submit]'); const to = decodeURIComponent(await p.getAttribute('#hi-msg a', 'href')); must(to.startsWith('mailto:hello@crafeed.com') && to.includes('a@b.co'), 'odd email: ' + to); must(await H() === h, 'the page changed its height'); must(!errors.length, errors.join())
-    }); return 'likes, saves, rolls, types, says hello'
+      const h = await H(), wide = () => p.evaluate(() => document.querySelector('.grow').offsetWidth), small = await wide(); await p.hover('.grow'); await p.waitForTimeout(900); must(await wide() > small + 100, 'the button does not grow'); await p.mouse.move(5, 5); await p.waitForTimeout(1500); must(await wide() === small, 'it does not shrink back'); await p.focus('#hi-open'); await p.keyboard.press('Enter'); await p.waitForTimeout(800); must(await p.evaluate(() => document.activeElement.id === 'hi-mail'), 'the email box is not ready to type in'); await p.fill('#hi-mail', 'a@b.co'); await p.click('#hi [type=submit]'); const to = decodeURIComponent(await p.getAttribute('#hi-msg a', 'href')); must(to.startsWith('mailto:hello@crafeed.com') && to.includes('a@b.co'), 'odd email: ' + to); must(await H() === h, 'the page changed its height'); must(!errors.length, errors.join())
+    }); return 'likes, saves, rolls, types, grows, says hello'
   },
   // every machine on the site is packed, comes alive, can be pressed, and settles again
   async machines() {
@@ -69,10 +69,16 @@ const tests = {
     await run(async (p, _, e) => { await p.waitForTimeout(2500); const shop = () => p.evaluate(async () => { const { Workshop } = await import('./machines/workshop.js'); return { live: document.querySelectorAll('.m canvas').length, busy: !!Workshop.shared.raf } })
       let s = await shop(); must(!s.live && !s.busy, 'something runs before anyone touched it'); await press(p); s = await shop(); must(s.live === 1, s.live + ' machines woke up'); await p.waitForTimeout(12000); must(!(await shop()).busy, 'it never goes quiet'); must(!e.length, e.join()) }); return 'quiet, awake, quiet'
   },
-  // dark stays dark on the next visit, and the switch never moves the page
-  async dark() { await run(async (p) => { const is = (t) => p.waitForFunction((t) => document.documentElement.dataset.theme === t, t, { timeout: 5000 }), at = () => p.evaluate(() => [scrollY, document.documentElement.scrollHeight].join())
-    await p.evaluate(() => scrollTo({ top: 4000, behavior: 'instant' })); await p.waitForTimeout(1200); const a = await at(), l = await (await p.$('#lamp')).boundingBox(); await p.mouse.click(l.x + 12, l.y + 12); await is('dark'); await p.waitForTimeout(900); const b = await at(); must(a === b, `the switch moved the page: ${a} to ${b}`)
-    await p.reload(); await is('dark'); await p.click('#lamp'); await is('light') }); return 'remembered' },
+  // light and dark follow the device, also when it changes while you look, and that never moves the page
+  async dark() { await run(async (p, _, errors) => { const at = () => p.evaluate(() => [document.documentElement.dataset.theme, scrollY, document.documentElement.scrollHeight].join()); must((await at()).startsWith('dark'), 'a dark device gets a light page')
+    await p.evaluate(() => scrollTo({ top: 4000, behavior: 'instant' })); await p.waitForTimeout(1500); const a = await at(); await p.emulateMedia({ colorScheme: 'light' }); await p.waitForTimeout(500); must(await at() === a.replace('dark', 'light'), `it went from ${a} to ${await at()}`); must(!errors.length, errors.join()) }, { dark: true }); return 'follows the device' },
+  // from page to page: the sheet covers the old one, the new one is under it, and a second press on the way still lands on the last page asked for. Back brings you to where you were
+  async turns() { for (const phone of [false, true]) await run(async (p, _, errors) => {
+    const here = () => p.evaluate(() => [...document.querySelectorAll('.view')].find((v) => !v.hidden).dataset.view); await p.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' })); await p.waitForTimeout(300)
+    await p.evaluate(() => document.querySelector('#nav a[href="#work"]').click()); await p.waitForTimeout(120); must(await p.evaluate(() => document.querySelector('#veil').classList.contains('on')), 'no sheet'); await settled(p); must(await here() === 'work' && await p.evaluate(() => scrollY === 0), 'it did not land on work')
+    await p.evaluate(() => { document.querySelector('#nav a[href="#about"]').click(); setTimeout(() => document.querySelector('#nav a[href="#services"]').click(), 200) }); await p.waitForTimeout(400); await settled(p); must(await here() === 'services', 'the last press lost')
+    await p.goBack(); await p.waitForTimeout(100); await settled(p); await p.goBack(); await p.waitForTimeout(100); await settled(p); await p.goBack(); await p.waitForTimeout(100); await settled(p); must(await here() === 'home', 'back went to ' + await here()); must(Math.abs(await p.evaluate(() => scrollY) - 1500) < 60, 'back forgot the place: ' + await p.evaluate(() => scrollY)); must(!errors.length, errors.join())
+  }, { phone }); return 'lands, keeps up, remembers' },
   // bad days: no WebGL, less motion asked for, the graphics card taken away
   async noWebGL() { await run(async (p, _, e) => { await p.waitForTimeout(800); await p.click('.ad .m'); await p.waitForTimeout(600); must(await p.evaluate(() => { const m = document.querySelector('.ad .m'); return !m.hasAttribute('data-live') && [...m.querySelectorAll('img')].some((i) => i.complete && i.naturalWidth && i.checkVisibility({ opacityProperty: true })) }), 'no picture'); must(!e.length, e.join()) }, { args: ['--disable-gpu', '--disable-webgl', '--disable-3d-apis'] }); return 'shows the pictures' },
   async lessMotion() { await run(async (p, _, e) => { await p.waitForTimeout(1200); await p.click('.part:nth-child(1) .m'); await p.waitForTimeout(150); must(await p.evaluate(() => !document.querySelector('.bead').getAnimations().length), 'the beads still run'); must(!e.length, e.join()) }, { phone: true, context: { reducedMotion: 'reduce' } }); return 'stands still' },
@@ -102,7 +108,7 @@ async function pages(context, phone) {
   let count; await run(async (p, _, errors) => {
     const views = await p.evaluate(() => [...document.querySelectorAll('.view')].map((v) => v.dataset.view)); count = views.length
     for (const v of views) {
-      await p.evaluate((v) => { location.hash = v }, v); await p.waitForTimeout(350)
+      await p.evaluate((v) => { location.hash = v }, v); await p.waitForTimeout(60); await settled(p)
       const h = await p.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < h; y += 2500) { await p.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y); await p.waitForTimeout(40) }
       const r = await p.evaluate(() => { const on = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden' }, reach = (e) => { e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return [-11.5, 0, 11.5].every((d) => e.contains(document.elementFromPoint(x, y + d))) }, // what a thumb really hits
           name = (e) => (e.className || e.id || e.textContent).toString().trim().slice(0, 24)

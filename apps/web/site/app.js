@@ -1,6 +1,5 @@
 // Starts everything. Pages are .view elements switched by the address hash; every machine is a .m element (machine.js).
 import { play, relight, seat, wake } from './machine.js'
-import { Sound } from './sound.js'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)')
 const press = (list, on) => list.forEach((b) => b.setAttribute('aria-pressed', b === on))
 const show = (list, on) => list.forEach((e) => { e.hidden = e !== on })
@@ -9,35 +8,46 @@ const fetchPic = (i) => { if (i?.dataset.src) { i.src = i.dataset.src; i.removeA
 /** a row of choices: f(index, was) runs when another one is picked */
 const choice = (list, f) => { let at = 0; const go = (i) => { if (i === at) return; const was = at; at = i; press(list, list[i]); f(i, was) }; list.forEach((b, i) => b.addEventListener('click', () => go(i))); return { go, next: () => go((at + 1) % list.length) } }
 
-// ---- light and dark, sound
-const lamp = $('#lamp'), bulb = $('.m', lamp), label = (on) => { lamp.setAttribute('aria-pressed', on); $('meta[name=theme-color]').content = on ? '#141317' : '#faf9fb' }
-label(root.dataset.theme === 'dark')
-const inView = (e) => { const r = e.getBoundingClientRect(); return r.width && r.bottom > -200 && r.top < innerHeight + 200 }
-lamp.addEventListener('click', async () => {
-  const on = root.dataset.theme !== 'dark', soon = $$(`.m img.${on ? 'dusk' : 'day'}`).filter((i) => inView(i.closest('.m')))
-  // the other set of pictures is fetched and unpacked first, so nothing blinks. Half a second is as long as anybody waits
-  await Promise.race([Promise.all(soon.map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}) })), new Promise((r) => setTimeout(r, 500))])
-  root.classList.add('turning'); root.dataset.theme = on ? 'dark' : 'light'; label(on); relight(bulb); seat(bulb).then((s) => { if (s) s.rig.lit = !on }); setTimeout(() => root.classList.remove('turning'), 420)
-  try { localStorage.setItem('crafeed-lamp', on ? 'dark' : 'light') } catch {}
-})
-const sound = new Sound(), snd = $('#snd'); let told = false
-sound.subs.push((on) => { snd.setAttribute('aria-pressed', on); if (told) seat($('.m', snd)).then((s) => { if (s) { s.rig.loud = on; s.dirty = true } }) }); sound.emit(); told = true; sound.wire(); snd.addEventListener('click', () => sound.set(!sound.on))
+// ---- light and dark: whatever the device is set to
+{ const dusk = matchMedia('(prefers-color-scheme: dark)'), paint = () => { root.dataset.theme = dusk.matches ? 'dark' : 'light'; $('meta[name=theme-color]').content = dusk.matches ? '#141317' : '#faf9fb'; relight() }
+  paint(); dusk.addEventListener('change', paint) }
 
 // ---- pages
 const views = $$('.view'), burger = $('#burger'), menu = (on) => { root.classList.toggle('menu', on); burger.setAttribute('aria-expanded', on) }
 history.scrollRestoration = 'manual'
 const OLD = { story: 'how', results: 'work', look: 'layers', stack: 'layers' }, place = {} // where you were on each page, for the back button
 let here = 'home', back = false, fresh = false
-function go(first) {
+function swap(first) {
   let id = decodeURIComponent(location.hash.slice(1)) || 'home'; id = OLD[id] ?? id; const view = views.find((v) => v.dataset.view === id), mark = !view && document.getElementById(id), page = view ?? mark?.closest('.view')
   menu(false); if (!view && !mark) return
-  if (page && page.dataset.view !== here) { show(views, page); here = page.dataset.view; if (!first) page.classList.add('in') }
+  if (page && page.dataset.view !== here) { show(views, page); here = page.dataset.view; }
   document.title = here === 'home' ? 'Crafeed' : `${page?.dataset.title ?? $(`[data-view="${here}"]`).dataset.title} | Crafeed`
   $$('#nav a').forEach((a) => { const on = a.hash === '#' + here || (a.hash === '#work' && $(`[data-view="${here}"] .tale`)); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current') })
   if (view) scrollTo({ top: back ? place[id] ?? 0 : 0, behavior: 'instant' }); else if (!first || id !== 'contact') mark.scrollIntoView({ behavior: first || calm.matches ? 'instant' : 'smooth' })
   if (view && !first) $('#main').focus({ preventScroll: true })
   back = false
 }
+// From one page to the next: a sheet rises over the old page, the mark rides along its line while the pictures of the new one arrive, and the sheet leaves upwards.
+// Only transforms move, so the graphics card does all of it
+const veil = $('#veil'), [tint, sheet, ride] = veil.children, soft = 'cubic-bezier(.7, 0, .2, 1)', nap = (ms) => new Promise((r) => setTimeout(r, ms))
+const glide = (el, frames, duration, delay = 0, easing = soft) => el.animate(frames, { duration, delay, easing, fill: 'both' }), Y = (a, b) => [{ transform: `translate3d(0, ${a}, 0)` }, { transform: `translate3d(0, ${b}, 0)` }]
+/** everything you are about to see is there. Nobody waits longer than a second for it */
+const ready = () => Promise.race([Promise.all([document.fonts.ready, ...$$('img').filter((i) => { const r = i.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight }).map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}) })]), nap(1000)])
+const rideOn = (ms) => { for (const a of ride.getAnimations({ subtree: true })) a.cancel(); ride.style.opacity = 1; ride.firstElementChild.animate([{ transform: 'translateX(-110px) rotate(-7deg)' }, { transform: 'translateX(0) rotate(5deg)', offset: .55 }, { transform: 'translateX(110px) rotate(0)' }], { duration: ms, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'both' }); ride.lastElementChild.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: ms, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'both' }) }
+const leave = async () => {
+  const view = views.find((v) => !v.hidden); glide(ride, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-60px)' }], 260); glide(sheet, Y('0', '-136%'), 660); glide(tint, Y('0', '-118%'), 660)
+  await view.animate([{ transform: 'translate3d(0, 9vh, 0)' }, { transform: 'none' }], { duration: 860, easing: 'cubic-bezier(.16, 1, .3, 1)' }).finished.catch(() => {})
+}
+let turning = null, again = false
+async function turn() {
+  if (turning) { again = true; return } turning = true; veil.classList.add('on'); const old = views.find((v) => !v.hidden)
+  try {
+    glide(tint, Y('118%', '0'), 500); old.animate([{ transform: 'none' }, { transform: 'translate3d(0, -7vh, 0)' }], { duration: 540, easing: soft }); ride.style.opacity = 0; setTimeout(() => { rideOn(620); glide(ride, [{ opacity: 0, transform: 'translateY(70px)' }, { opacity: 1, transform: 'none' }], 320, 0, 'cubic-bezier(.16, 1, .3, 1)') }, 260)
+    await glide(sheet, Y('136%', '0'), 500).finished; do { again = false; swap(); await Promise.all([ready(), nap(300)]) } while (again); await leave()
+  } finally { veil.classList.remove('on'); turning = null; if (again) { again = false; go() } }
+}
+const pageOf = () => { let id = decodeURIComponent(location.hash.slice(1)) || 'home'; id = OLD[id] ?? id; return (views.find((v) => v.dataset.view === id) ?? document.getElementById(id)?.closest('.view'))?.dataset.view }
+function go() { const to = pageOf(); if (turning || (to && to !== here && !calm.matches)) turn(); else swap() }
 addEventListener('popstate', () => { back = !fresh; fresh = false })
 addEventListener('click', (e) => {
   const a = e.target.closest?.('a[href^="#"]'); if (!a) { if (root.classList.contains('menu') && !e.target.closest('header')) menu(false); return }
@@ -47,7 +57,13 @@ addEventListener('click', (e) => {
   if (a.hash === location.hash) { e.preventDefault(); fresh = false; go() }
 })
 addEventListener('hashchange', () => go()); burger.addEventListener('click', () => menu(!root.classList.contains('menu'))); addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false) })
-go(true)
+swap(true)
+// the first time, the same sheet is already there
+{ const open = () => root.classList.remove('wait'); if (calm.matches) open(); else { turning = true; veil.classList.add('on'); rideOn(640); Promise.all([ready(), nap(560)]).then(() => { open(); return leave() }).finally(() => { veil.classList.remove('on'); turning = null; if (again) { again = false; go() } }) } }
+
+// ---- from one part of the page to the next: each part glides into its place once, the first time you get there
+if (!calm.matches) { const io = new IntersectionObserver((es) => { let i = 0; for (const e of es) if (e.isIntersecting) { const el = e.target; io.unobserve(el); el.style.transitionDelay = `${Math.min(i++, 3) * 80}ms`; el.classList.add('here'); setTimeout(() => { el.classList.remove('rise', 'here'); el.style.transitionDelay = '' }, 1400) } }, { rootMargin: '0px 0px -7% 0px' })
+  for (const el of $$('.view > section:not(:first-child) > *, .view > section:not(:first-child) > .words > *, .contact form > *')) { if (el.matches('.words')) continue; el.classList.add('rise'); io.observe(el) } }
 
 // ---- the feed pays out. Every like brings the next customer's result
 { const all = $$('#paid a'), feed = $('.ad .m'); let n = 0; const next = () => { n = (n + 1) % all.length; show(all, all[n]) }
@@ -64,12 +80,14 @@ go(true)
   const go = () => { clearTimeout(t); if (calm.matches) { n = words[w].length; back = false; el.textContent = words[w] } t = setTimeout(step, 1200) }
   new IntersectionObserver((e) => { on = e.at(-1).isIntersecting; if (on) go() }).observe(el); document.addEventListener('visibilitychange', go); calm.addEventListener('change', go) }
 
-// ---- the first hello: the button turns into one box for an email. It writes the mail, you send it
-{ const form = $('#hi'), open = $('#hi-open'), row = $('.hi-mail', form), mail = $('#hi-mail'), msg = $('#hi-msg')
-  open.addEventListener('click', () => { open.hidden = true; row.hidden = false; mail.focus({ preventScroll: true }) }); mail.addEventListener('input', () => mail.classList.remove('bad'))
+// ---- the first hello: point at the button and it grows into a box for your email. It writes the mail, you send it
+{ const form = $('#hi'), pill = $('.grow', form), open = $('#hi-open'), mail = $('#hi-mail'), send = $('#hi-send'), msg = $('#hi-msg'); let t = 0
+  const set = (on) => { clearTimeout(t); if (!on && (mail.value || pill.contains(document.activeElement))) return; pill.classList.toggle('open', on); open.setAttribute('aria-expanded', on); open.tabIndex = on ? -1 : 0; mail.tabIndex = send.tabIndex = on ? 0 : -1 }
+  pill.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') set(true) }); pill.addEventListener('pointerleave', () => { clearTimeout(t); t = setTimeout(set, 500, false) }); pill.addEventListener('focusout', () => { clearTimeout(t); t = setTimeout(() => { if (!pill.matches(':hover')) set(false) }, 300) })
+  const write = () => { set(true); mail.focus({ preventScroll: true }) }; open.addEventListener('click', write); pill.addEventListener('click', (e) => { if (e.target === pill) write() }); mail.addEventListener('input', () => { pill.classList.remove('bad'); msg.textContent = '' })
   form.addEventListener('submit', (e) => { e.preventDefault(); const to = mail.value.trim()
-    if (!/^\S+@\S+\.\S+$/.test(to)) { mail.classList.remove('bad'); void mail.offsetWidth; mail.classList.add('bad'); mail.focus({ preventScroll: true }); msg.textContent = 'That email looks a bit off. Try again?'; return }
-    const a = document.createElement('a'); a.href = `mailto:hello@crafeed.com?subject=${encodeURIComponent('Chai and a chat')}&body=${encodeURIComponent(`Hi Crafeed,\n\nLet's grab chai. Write to me at ${to}.`)}`; a.textContent = 'Open it'; msg.replaceChildren('All written. ', a, ' and hit send.'); a.focus({ preventScroll: true }) }) }
+    if (!/^\S+@\S+\.\S+$/.test(to)) { pill.classList.remove('bad'); void pill.offsetWidth; pill.classList.add('bad'); write(); msg.textContent = to ? 'That email looks a bit off. Try again?' : 'Pop your email in first.'; return }
+    const a = document.createElement('a'); a.href = `mailto:hello@crafeed.com?subject=${encodeURIComponent('Chai and a chat')}&body=${encodeURIComponent(`Hi Crafeed,\n\nLet's grab chai. Write to me at ${to}.`)}`; a.textContent = 'Open it'; msg.replaceChildren('All written. ', a, ' and hit send.'); a.focus({ preventScroll: true }); a.click() }) }
 
 // ---- creative, strategy, sales, on one shaft. Press one and it knocks a bead into the next, and that one goes too
 { const line = $('#train .line'), P = $$('.part .m', line), beads = $$('.bead', line); let busy = false

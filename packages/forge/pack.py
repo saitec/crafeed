@@ -35,6 +35,7 @@ def glow(s,cases,x0,y0,x1,y1):
     for c in cases:
         F=FLOORC.get(c['tone']) if isinstance(c['tone'],str) else np.clip(np.array(c['tone'])**.45,.02,.95)
         if F is None: F=(.86,.88,.90) if c['tone'] in ('clear','glass') else (.62,.63,.66)
+        if c.get('fringe'): F=(.56,.72,.96)
         F=np.array(F,np.float32); F=F+(1-F)*.16; im=Image.new('L',(w,h),0); d=ImageDraw.Draw(im)
         for i,q in enumerate(c['poly']): d.polygon([(x-x0,y-y0) for x,y in q],fill=0 if i else 255)
         m=np.asarray(im,np.float32)/255; mv=lambda dx,dy,g: cv2.GaussianBlur(cv2.warpAffine(m,np.float32([[1,0,dx],[0,1,dy]]),(w,h)),(0,0),g); a=np.clip(.80*mv(10,13,2.8)+.20*mv(20,25,7),0,1); Y,X=np.mgrid[0:h,0:w]
@@ -69,6 +70,12 @@ def pack(t):
     if dusk: items['night']=crop(*dusk)
     if os.path.exists(d+'/m_cap.png'): items['cap']=crop(body,mask(d+'/m_cap.png'),deep=deep)
     for n in S['boxes']: m=mask(d+f'/m_p_{n}.png'); q=look(raw(d+f'/l_p_{n}.png'),n,m); items[n]=crop(q,m,deep=deep)
+    for n,(k,dx,dy) in S.get('borrow',{}).items():   # pieces of machines that are packed already, a size smaller
+        M=json.load(open(LIST))[n]; A=np.asarray(Image.open(f'{OUT}/{n}.webp').convert('RGBA'),np.float32)/255; q=M['k']; g=k*K/q
+        for m,(x,y,a_,b_,ox,oy) in M['sprites'].items():
+            if m.startswith('shadow'): continue
+            u=A[round(y*q):round((y+b_)*q),round(x*q):round((x+a_)*q)]; X0,Y0=(dx+k*ox)*K,(dy+k*oy)*K; fx,fy=X0-int(X0),Y0-int(Y0); size=(int(np.ceil(u.shape[1]*g))+2,int(np.ceil(u.shape[0]*g))+2)
+            u=cv2.warpAffine(u,np.float32([[g,0,fx+(g-1)/2],[0,g,fy+(g-1)/2]]),size,flags=cv2.INTER_CUBIC if g>1 else cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE); u[...,3][-1:]=0; u[...,3][:,-1:]=0; items[f'{n}_{m}']=(np.clip(u,0,1),(int(X0),int(Y0)))
     sh={}
     for n in ['']+solo:
         x0,y0,x1,y1=S['cast'][n] if n else (-64,-64,w+64,h+64); s=raw(d+f'/l_shadow{"_"+n if n else ""}.png'); s=cv2.GaussianBlur(srgb(np.clip(s/paper_of(s),0,1)),(0,0),.7); l=s.mean(-1,keepdims=True); c=cv2.GaussianBlur(s-l,(0,0),9); s=np.clip(l+c,0,1); q=s.min(-1,keepdims=True); s=s**(1-.60*(1-(s.max(-1,keepdims=True)-q)/np.maximum(1-q,.02))); far=cv2.GaussianBlur(cv2.warpAffine(s,np.float32([[1,0,11],[0,1,15]]),s.shape[1::-1],borderValue=(1,1,1)),(0,0),11); g=far.mean(-1,keepdims=True)*.72+far*.28; s=np.clip(s,0,1)**.92*g**.22; M=[mask(d+f'/m_p_{n}.png')] if n else [bm]+[mask(d+f'/m_p_{k}.png') for k in S['boxes'] if k not in solo+S.get('quiet',[])]

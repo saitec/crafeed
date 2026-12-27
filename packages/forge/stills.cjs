@@ -10,7 +10,7 @@ const BIG = 'feed play knight tag mac sorter calendar chai flame mark'.split(' '
     const got = await p.evaluate(async ([n, w]) => {
       const { Seat, Workshop } = await import('/machines/workshop.js'), shop = Workshop.shared; shop.boot(); shop.stop(); const o = []
       for (const [dark, size] of [[0, w], [1, w], [0, 340], [1, 340]]) {
-        const c = document.createElement('canvas'), q = new Seat(n, c, () => {}); q.fit(size); shop.dark = shop.darkGoal = dark; if (n === 'bulb') { q.rig.lit = !dark; q.advance(2, true) }
+        const c = document.createElement('canvas'), q = new Seat(n, c, () => {}); q.fit(size); shop.dark = shop.darkGoal = dark;
         for (let i = 0; i < 400 && !(shop.fetchSheet(n, 'big'), shop.tex.get(n).big); i++) { await new Promise((r) => setTimeout(r, 20)); shop.jobs.splice(0).forEach((j) => j()) }
         shop.paint([q]); o.push(c.toDataURL('image/png').split(',')[1])
       } return o }, [n, width(n)])

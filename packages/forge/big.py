@@ -29,55 +29,39 @@ def heart(c,w):    # from the well known curve, so both halves agree
 def outline(p,w=6.4): return p.difference(p.buffer(-w,48))
 def bubble(c,r): x,y=c; return R(disc(x,y,r).union(Polygon([(x-r*.98,y+r*1.02),(x-r*.86,y),(x,y+r*.9)])),2,3)
 def ribbon(c,w,h): x,y=c; return R(Polygon([(x-w/2,y-h/2),(x+w/2,y-h/2),(x+w/2,y+h/2),(x,y+h*.2),(x-w/2,y+h/2)]),3,1)
-def feed():        # a timeline you can play with. Stories on top, posts that roll by, and a wheel at the side to roll them with
-    t=T.Toy('feed',700,1000); O=rr(40,40,600,960,98); x0,x1=98,532
-    case(t,O,'blue',wall=WIDE,H=58,pale=(.075,.33,.93),screws=((108,104),(532,104),(108,900),(532,900)),r=17)
-    t.solid(rr(262,96,378,112,8),ST,'fix',8,16,3); t.solid(rr(270,101,370,107,3),T.BLACK,'fix',15.4,16.6,.5)
-    # stories: a steel ring each, a pink one over it until you have looked, and a button in the middle that spins
-    SX=(133,257,383,507); SY=190; s=lambda i:(SX[i],SY)
-    for i in range(4): t.solid(ring(*s(i),47,40),ST,'fix',8,22,3)
-    t.solid(ring(*s(0),48.5,38.5),T.gloss(.95,.06,.33,rough=.12),'p:new',10,28,4.5)
-    for g in T.put(brand(),h=36,c=(s(0)[0]+2,SY)): t.solid(R(g.buffer(-.5),1,1),T.gloss(.01,.12,.86,rough=.14),'p:s1',28,36,3)
-    t.add(plate(disc(*s(0),36),10,30,7),NY,'p:s1')
-    t.add(plate(disc(*s(1),36),10,32,5,[(ring(*s(1),31,-1).intersection(disc(*s(1),30)),4,3)]),T.spun(*s(1)),'p:s2'); t.solid(aff.translate(aff.scale(rupee(),.40,.40,origin=(0,0)),*s(1)),ST,'p:s2',27,37,1.6)
-    x,y=s(2); t.add(plate(disc(x,y,36),10,30,7),T.gloss(.98,.24,.012,rough=.12),'p:s3'); t.solid(R(Polygon([(x-15,y-8),(x+15,y-8),(x+10,y+19),(x-10,y+19)]),3,0),NY,'p:s3',28,38,3)
-    for d in (-6,6): t.solid(LineString([(x+d,y-14),(x+d+2,y-18),(x+d,y-23)]).buffer(2.2,16),NY,'p:s3',28,35,1.6)
-    x,y=s(3); t.add(plate(disc(x,y,36),10,30,7),T.gloss(.20,.62,.03,rough=.12),'p:s4'); t.solid(LineString([T.around((x,y-1),18,a) for a in np.linspace(.25,math.pi-.25,30)]).buffer(3.4,16),NY,'p:s4',28,37,2.6); [t.solid(disc(x+d,y-9,4.4),NY,'p:s4',28,37,3) for d in (-10,10)]
-    # what the posts slide under: a steel rod, used twice
-    TOP,END=256,856
-    q=TOP; rodded(t,(76,q),(564,q),6.5,30,[((74,q),(92,q),12),((548,q),(566,q),12)],'p:rod')
-    # one post, in outline: who, the picture, what you can do with it, and a caption
-    y=306; av=(126,y); t.solid(rr(166,y-15,318,y-3,6).union(rr(166,y+6,258,y+15,4.5)),NY,'p:who',8,18,3.5); [t.solid(disc(q,y,4.6),NY,'p:who',8,17,3.5) for q in (494,509,524)]
-    y=708; h,c,p,b=(124,y),(188,y-1),(252,y),(510,y)
-    t.solid(outline(heart(h,54)),NY,'p:heart',8,20,3); t.solid(outline(bubble(c,23)),NY,'p:talk',8,20,3)
-    pl=R(Polygon([(p[0]-25,y-21),(p[0]+27,y-21),(p[0]+3,y+25),(p[0]-5,y-1)]),4,1); t.solid(outline(pl,6).union(LineString([(p[0]-4,y-2),(p[0]+18,y-15)]).buffer(2.8,16)),NY,'p:send',8,20,3)
-    t.solid(outline(ribbon(b,36,48)),NY,'p:save',8,20,3); t.solid(ribbon(b,38,50),T.gloss(.98,.50,.012,rough=.12),'p:saved',10,26,6)
-    t.solid(rr(100,750,430,762,6),NY,'p:line1',8,18,3.5); t.solid(rr(100,776,300,788,6),NY,'p:line2',8,18,3.5)
-    L=(315,504); t.solid(heart(L,132),T.gloss(.95,.05,.27,rough=.10),'p:love',14,52,17)
-    card=rr(x0,344,x1,664,34); low=dict(wall=16,H=30)
-    # a film: press play, the wheels turn and the knob runs along the bottom
-    case(t,card,'pink','p:film',**low); k=(206,476); t.solid(ring(*k,60,51),ST,'p:film',10,30,4)
-    t.add(plate(disc(*k,48),12,40,12),NY,'p:play'); t.solid(R(Polygon([(k[0]-14,k[1]-23),(k[0]-14,k[1]+23),(k[0]+26,k[1])]),5,0),T.gloss(.95,.06,.33,rough=.1),'p:play',34,46,4)
-    m=9; ga=(342,466); gb,q=meshed(ga,12,m,10,24); wheel(t,ga,m*6,12,'p:gearA',z0=12,z1=34,m=m); wheel(t,gb,m*5,10,'p:gearB',z0=12,z1=34,m=m,phase=q)
-    run=((146,602),(484,602)); t.add(rod(*run,5.5,18),ST,'p:film'); [t.solid(disc(*e,12),NY,'p:film',8,28,4) for e in run]; t.solid(disc(172,602,17),NY,'p:knob',12,40,9)
-    # something to sell: a jar on a shelf, and a price that swings
-    case(t,card,'violet','p:shop',**low); t.add(rod((134,622),(496,622),7,18),ST,'p:shop'); [t.solid(disc(e,622,13),NY,'p:shop',8,30,5) for e in (134,496)]
-    t.solid(rr(172,440,298,614,26),NY,'p:jar',14,48,14); t.solid(rr(180,408,290,446,8),ST,'p:jar',14,44,8); t.solid(rr(172,484,298,574,3),T.gloss(.90,.10,.02,rough=.18),'p:jar',44,50,2)
-    bean=aff.rotate(aff.scale(disc(235,529,30),.68,1),32,origin=(235,529)); cut_=aff.rotate(LineString([(235+5*math.sin(v/9),529+v) for v in range(-34,35)]),32,origin=(235,529)).buffer(2.6); t.solid(R(bean.difference(cut_),2,0),NY,'p:jar',48,55,3)
-    nail=(412,392); tag_p=R(Polygon([(382,456),(396,440),(428,440),(442,456),(442,560),(382,560)]),8,1).difference(disc(412,460,6)); t.solid(tag_p,NY,'p:price',16,28,4); t.solid(ring(412,460,11,6),ST,'p:price',26,31,1.6)
-    t.add(tube([(412,394,26),(411,415,27),(410,440,30),(412,458,32)],2.2),ST,'p:price'); t.solid(aff.translate(aff.scale(rupee(),.62,.62,origin=(0,0)),412,514),RED,'p:price',26,34,2.4); t.add(screw(*nail,20,11),ST,'p:shop')
-    # numbers: four bars that jump
-    case(t,card,'green','p:sums',**low); t.add(rod((134,626),(496,626),7,18),ST,'p:sums'); [t.solid(disc(e,626,13),NY,'p:sums',8,30,5) for e in (134,496)]
-    B=[(170+i*76,618-hh) for i,hh in enumerate((64,104,92,164))]
-    for i,(bx,by) in enumerate(B): t.solid(rr(bx,by,bx+52,619,9),T.gloss(.95,.06,.33,rough=.12) if i==3 else NY,f'p:bar{i+1}',12,38,9)
-    # home, one more, look around
-    y=906; x=212; t.solid(outline(R(Polygon([(x,y-26),(x+26,y-3),(x+21,y-3),(x+21,y+22),(x-21,y+22),(x-21,y-3),(x-26,y-3)]),3,1),6.4),NY,'p:home',8,20,3)
-    x=320; t.solid(ring(x,y-1,33,27),ST,'fix',8,22,2.5); t.add(plate(disc(x,y-1,25),10,32,8),T.gloss(.95,.06,.33,rough=.1),'p:more'); t.solid(bar((x-11,y-1),(x+11,y-1),3.6).union(bar((x,y-12),(x,y+10),3.6)),NY,'p:more',30,38,3)
-    x=428; t.solid(ring(x-4,y-5,20,13.4).union(bar((x+10,y+9),(x+21,y+20),4)),NY,'p:find',8,20,3)
+SLATE=T.gloss(.085,.092,.112,rough=.16)   # the phone, and everything in it that is only an outline
+def marks():       # customers small enough to sit in a ring: only the symbol of each logo, in the brand's own colour
+    G=[T.S_(g.buffer(1.6),2.5,1.4) for g in T.logo('cosmix',w=930,c=(512,142))]; s=G[0]; b=s.bounds; r=(b[3]-b[1])/2; inn=s.intersection(disc(b[2]-r,(b[1]+b[3])/2,r)); swirl=[max(getattr(inn,'geoms',[inn]),key=lambda g:g.area)]
+    n=T.logo('necesera',w=930,c=(512,122),exact=True)[:2]; d=T.logo('dressfolk',h=300,c=(256,180),ref=[0,1,2,3],W=9000)[:4]
+    m=T.logo('myavni',w=410,c=(262,262),ref=range(16),exact=True); o=T.logo('sleepyowl',w=900,c=(516,198)); k=T.logo('knya',w=930,c=(512,172),exact=True)[:4]
+    return [(swirl,[.016,.15,.010],50),(n,T.SMOKE,44),(d,[.84,.40,.03],52),([m[i].buffer(1.6) for i in (5,10,7,9)],[.010,.072,.036],46),(o[:3],[.007,.007,.009],52),(k,[.098,.032,.38],46)]
+def feed():        # a timeline you can play with, in a phone with nothing in it but the timeline. The page shows right through
+    t=T.Toy('feed',700,1000); O=rr(40,40,600,960,104); x0,x1=104,536; X=(x0+x1)/2
+    case(t,O.difference(rr(70,70,570,930,76)),'grey',wall=13.5,H=44,floor=0,fringe=1)
+    for y0,y1 in ((236,292),(312,412)): t.solid(rr(31,y0,41,y1,4),ST,'fix',10,26,3)     # the buttons on its side
+    # stories: a grey ring each, a pink one over it until you have looked, and a customer in the middle
+    SX=(154,320,486); SY=152; s=lambda i:(SX[i%3],SY)
+    for i in range(3): t.solid(ring(*s(i),50,43.5),SLATE,'fix',8,18,3)
+    t.solid(ring(*s(0),52,42),T.gloss(.95,.06,.33,rough=.12),'p:new',10,26,4.5)
+    for i,(G,c,h) in enumerate(marks()):
+        G=T.put([T.S_(g,1,.6) for g in G],h=h,c=s(i)); w=unary_union(G).bounds
+        if w[2]-w[0]>58: G=T.put(G,w=58,c=s(i))
+        for g in G: t.solid(g,T.gloss(*c,rough=.14),f'p:s{i+1}',8,22,3)
+    TOP,END=234,945; t.add(rod((66,TOP),(574,TOP),3.2,24),ST,'p:rod')     # the posts go in under this, and out under the frame
+    # one post, in outline: who, the picture, what you can do with it, and a line about it
+    y=292; av=(130,y); t.solid(ring(*av,25,20.5),SLATE,'p:who',8,16,2); t.solid(rr(172,y-6,300,y+6,6),SLATE,'p:who',8,16,3)
+    P=(x0,342,x1,742); t.solid(outline(rr(*P,40),6),SLATE,'p:pic',8,18,3)
+    y=796; h,c,b=(130,y),(210,y-1),(512,y)
+    t.solid(outline(heart(h,54),6),SLATE,'p:heart',8,18,3); t.solid(outline(bubble(c,23),6),SLATE,'p:talk',8,18,3); t.solid(outline(ribbon(b,36,48),6),SLATE,'p:save',8,18,3); t.solid(ribbon(b,38,50),T.gloss(.98,.50,.012,rough=.12),'p:saved',10,26,6)
+    t.solid(rr(x0,850,400,862,6),SLATE,'p:line',8,16,3)
+    L=(X,542); t.solid(heart(L,132),T.gloss(.95,.05,.27,rough=.10),'p:love',14,52,17)
     # the wheel you roll it with, half out of the case
-    G=(600,556); wheel(t,G,63,16,'p:roll',z0=52,z1=84,m=7.6)
-    t.info['quiet']=[n for n in t.box if n!='roll']; t.info['faint']={n:0 for n in 'shop jar price sums bar1 bar2 bar3 bar4 saved love'.split()}
-    t.note(story=[s(i) for i in range(4)],who=av,heart=h,talk=c,send=p,save=b,love=L,win=(TOP,END),pic=(x0,344,x1,664),play=k,A=ga,B=gb,run=run,knob=(172,602),jar=(235,614),nail=nail,bars=[(bx+26,619) for bx,_ in B],home=(212,906),more=(320,905),find=(428,906),roll=G,cut=(100,756),cut2=(100,782)).save()
+    G=(600,560); wheel(t,G,63,16,'p:roll',z0=46,z1=78,m=7.6)
+    # what is in the pictures: three toys that are on the site already. pack.py brings their pieces over
+    k=.68; put=lambda n,c,**at: (t.info.setdefault('borrow',{}).update({n:[k,X-k*c[0],L[1]-k*c[1]]}),t.note(**{n+'_'+q:(X+k*(v[0]-c[0]),L[1]+k*(v[1]-c[1])) for q,v in at.items()}))
+    put('clapper',(251,255),hinge=(88,194)); put('shop',(256,263),awn=(256,74),door=(418,350)); put('piggy',(255,277),tail=(74,266))
+    t.info['quiet']=[n for n in t.box if n!='roll']; t.info['faint']={n:0 for n in 's4 s5 s6 saved love'.split()}
+    t.note(story=[s(i) for i in range(3)],who=av,heart=h,talk=c,save=b,love=L,win=(TOP,END),pic=P,roll=G,line=(x0,856)).save()
 def play():        # creative: one reel, and an arm that keeps the tape tight
     t=toy('play','pink',((100,118),(100,542),(494,330))); c=(226,330)
     tape=T.gloss(.10,.035,.012,rough=.3); hub=disc(*c,74)
