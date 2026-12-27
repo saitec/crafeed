@@ -8,14 +8,14 @@ const ease = (t) => t * t * (3 - 2 * t)
 
 // what happens in each scene. c is the camera crew below
 const SCENES = {
-  top: { do: async (c) => { await c.wait(.6); await c.press('.hello .m[data-m="bag"]', .5); await c.wait(2.6); await c.press('.hello .m[data-m="bag"]', .3); await c.wait(2) } },
+  top: { at: '.ad', do: async (c) => { await c.wait(.4); await c.feed('play'); await c.wait(1.2); await c.feed('heart'); await c.wait(1); await c.feed('save'); await c.wait(.4); await c.feed('roll'); await c.wait(1.3); await c.feed('jar'); await c.wait(.8); await c.feed('heart'); await c.wait(.9); await c.pull(-420); await c.wait(1.2); await c.feed('bars', 1); await c.wait(1.3) } },
   layers: { at: '#layers', do: async (c, phone) => { await c.wait(.7); await c.press('.part:nth-child(1) .m', .3); await c.wait(2.6); if (phone) { await c.swipe('#train', 1); await c.wait(.3); await c.press('.part:nth-child(2) .m', .3); await c.wait(1.8); await c.swipe('#train', 1); await c.wait(.3) } await c.press('.part:nth-child(3) .m', .3); await c.wait(2.6) } },
   sorter: { at: '#sort .wide', do: async (c) => { await c.wait(.5); await c.press('#sort .wide .m', .5); await c.wait(3.4) } },
   monday: { at: '#monday', do: async (c) => { await c.wait(.5); await c.press('#monday .m', .3); await c.wait(1.6); await c.press('#monday .m', .3); await c.wait(1.8) } },
   services: { at: '.do', do: async (c) => { await c.wait(.5); for (const i of [1, 2, 3, 5]) { await c.press(`.do .tool >> nth=${i}`, .2); await c.wait(1.1) } await c.wait(.5) } },
   results: { at: '.proof', foot: '.story', do: async (c) => { await c.wait(.8); for (const i of [2, 3, 4]) { await c.press(`.story .pick button:nth-of-type(${i})`); await c.wait(1.5) } } },
   customers: { at: '#table', do: async (c) => { await c.wait(.5); await c.toss('petsy', 120, 170); await c.wait(1); await c.toss('perfora', -230, 60); await c.wait(1); await c.toss('phool', 60, 190); await c.wait(1.2); await c.scroll('#tidy'); await c.wait(.2); await c.press('#tidy'); await c.wait(1.8) } },
-  lamp: { do: async (c) => { await c.wait(.6); await c.press('#lamp'); await c.wait(1.6); await c.press('.hello .m[data-m="bag"]', .5); await c.wait(2.4) } },
+  lamp: { do: async (c) => { await c.wait(.6); await c.press('#lamp'); await c.wait(1.6); await c.feed('heart'); await c.wait(1); await c.feed('roll'); await c.wait(1.6) } },
 }
 const LEAVE_OUT = { phone: ['results', 'monday'] }
 
@@ -43,7 +43,10 @@ async function film(kind, name) {
     const spot = async (sel) => { const b = await p.locator(sel).first().boundingBox({ timeout: 5000 }), v = p.viewportSize(); if (!b) throw new Error('nothing at ' + sel); if (b.y + b.height / 2 > v.height || b.y < 0) throw new Error(sel + ' is off the screen, so nobody would see it pressed'); return [b.x + b.width / 2, b.y + b.height / 2] }
     const move = async (to, secs) => { const from = [x, y], N = Math.max(1, Math.round(secs * FPS)); for (let i = 1; i <= N; i++) { const k = ease(i / N); x = from[0] + (to[0] - from[0]) * k; y = from[1] + (to[1] - from[1]) * k; await p.mouse.move(x, y); await frame() } }
     const wait = async (secs) => { for (let i = 0; i < secs * FPS; i++) await frame() }
+    const S = require('../../apps/web/site/machines/sheets.json').feed, onFeed = async ([a, b]) => { const r = await p.locator('.ad .m').boundingBox(), [x0, y0, x1, y1] = S.bounds; return [r.x + (a - x0) / (x1 - x0) * r.width, r.y + (b - y0) / (y1 - y0) * r.height] }
     const c = { wait,
+      feed: async (what, i) => { const q = S.at[what]; await move(await onFeed(i === undefined ? q : [q[i][0], q[i][1] - 30]), .55); down = 1; await p.mouse.down(); await wait(.12); down = 0; await p.mouse.up(); await frame() },
+      pull: async (d) => { const a = await onFeed([330, 690]), b = await onFeed([330, 690 + d]); await move(a, .4); down = 1; await p.mouse.down(); await move(b, .45); down = 0; await p.mouse.up(); await frame() },
       press: async (sel, hold = .1) => { await move(await spot(sel), .6); down = 1; await p.mouse.down(); await wait(hold); down = 0; await p.mouse.up(); await frame() },
       scroll: async (sel) => { const by = await p.evaluate((q) => Math.max(0, document.querySelector(q).getBoundingClientRect().bottom + 60 - innerHeight), sel), top = await p.evaluate(() => scrollY); for (let i = 1; i <= 24; i++) { await p.evaluate((t) => scrollTo({ top: t, behavior: 'instant' }), top + by * ease(i / 24)); await frame() } },
       swipe: async (sel, way) => { const from = await p.evaluate((q) => { const e = document.querySelector(q); e.style.scrollSnapType = 'none'; return e.scrollLeft }, sel), by = way * p.viewportSize().width * .82; for (let i = 1; i <= 20; i++) { await p.evaluate(([q, t]) => document.querySelector(q).scrollTo({ left: t, behavior: 'instant' }), [sel, from + by * ease(i / 20)]); await frame() } },

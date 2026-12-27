@@ -126,7 +126,7 @@ void main() {
       vec2 q = p + vec2(cos(t), sin(t)) * sqrt(k) * 7.0;
       a += dot(textureLod(uMask, at(q), 2.0), uChannel) * inside(q, uSrc);
     }
-    a *= uSoft.a * uAlpha / 12.0;
+    a *= uSoft.a * uAlpha * inside(vP, uClip) / 12.0;
     o = vec4(uSoft.rgb * a, a);
     return;
   }
@@ -135,7 +135,7 @@ void main() {
   if (uMix > 0.0) {
     // one shape, two lightings: mixing (not stacking) leaves no edge behind
     vec2 q = (uInvB * vec3(vP, 1.0)).xy;
-    float b = dot(texture(uMask, at(q)), uChannel) * inside(q, uSrc) * uAlpha;
+    float b = dot(texture(uMask, at(q)), uChannel) * inside(q, uSrc) * inside(vP, uClip) * uAlpha;
     float m = mix(a, b, uMix);
     c = mix(c * a, texture(uTex, at(q)).rgb * b, uMix) / max(m, 1e-4);
     a = m;

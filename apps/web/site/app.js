@@ -1,5 +1,5 @@
 // Starts everything. Pages are .view elements switched by the address hash; every machine is a .m element (machine.js).
-import { play, relight, seat } from './machine.js'
+import { play, relight, seat, wake } from './machine.js'
 import { Sound } from './sound.js'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)')
 const press = (list, on) => list.forEach((b) => b.setAttribute('aria-pressed', b === on))
@@ -49,10 +49,27 @@ addEventListener('click', (e) => {
 addEventListener('hashchange', () => go()); burger.addEventListener('click', () => menu(!root.classList.contains('menu'))); addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false) })
 go(true)
 
-// ---- the bag pays out. Every toss brings the next customer's result, about when the coin lands
-{ const all = $$('#paid a'); let n = 0; $('.ad .m').addEventListener('click', () => { n = (n + 1) % all.length; const now = n; setTimeout(() => show(all, all[now]), calm.matches ? 0 : 420) })
+// ---- the feed pays out. Every like brings the next customer's result
+{ const all = $$('#paid a'), feed = $('.ad .m'); let n = 0; const next = () => { n = (n + 1) % all.length; show(all, all[n]) }
+  feed.addEventListener('like', next); feed.addEventListener('click', () => seat(feed).then((s) => { if (!s) next() }))   // without WebGL a press on the picture still brings one
+  feed.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); seat(feed).then((s) => { if (!s) return; s.rig.roll(d); s.dirty = true; wake() }) } })
   // one button at a time: the one in the header waits until the big one has gone
-  new IntersectionObserver((e) => document.documentElement.classList.toggle('atop', e.at(-1).isIntersecting), { rootMargin: '-72px 0px 0px' }).observe($('.start .key')) }
+  new IntersectionObserver((e) => document.documentElement.classList.toggle('atop', e.at(-1).isIntersecting), { rootMargin: '-72px 0px 0px' }).observe($('#hi')) }
+
+// ---- the last word of the headline types itself. It waits while nobody can see it, and stands still for people who asked for less motion
+{ const el = $('#types'), words = el.dataset.words.split(' '); let w = 0, n = words[0].length, back = false, t = 0, on = false
+  const step = () => { t = 0; if (!on || document.hidden || calm.matches) return; let wait = 55
+    if (!back && n === words[w].length) { back = true; wait = 1900 } else if (back && !n) { back = false; w = (w + 1) % words.length; wait = 260 } else { n += back ? -1 : 1; wait = back ? 45 : 85 + Math.random() * 60; if (!back && n === words[w].length) wait = 0 }
+    el.textContent = words[w].slice(0, n) || '\u200b'; t = setTimeout(step, wait) }
+  const go = () => { clearTimeout(t); if (calm.matches) { n = words[w].length; back = false; el.textContent = words[w] } t = setTimeout(step, 1200) }
+  new IntersectionObserver((e) => { on = e.at(-1).isIntersecting; if (on) go() }).observe(el); document.addEventListener('visibilitychange', go); calm.addEventListener('change', go) }
+
+// ---- the first hello: the button turns into one box for an email. It writes the mail, you send it
+{ const form = $('#hi'), open = $('#hi-open'), row = $('.hi-mail', form), mail = $('#hi-mail'), msg = $('#hi-msg')
+  open.addEventListener('click', () => { open.hidden = true; row.hidden = false; mail.focus({ preventScroll: true }) }); mail.addEventListener('input', () => mail.classList.remove('bad'))
+  form.addEventListener('submit', (e) => { e.preventDefault(); const to = mail.value.trim()
+    if (!/^\S+@\S+\.\S+$/.test(to)) { mail.classList.remove('bad'); void mail.offsetWidth; mail.classList.add('bad'); mail.focus({ preventScroll: true }); msg.textContent = 'That email looks a bit off. Try again?'; return }
+    const a = document.createElement('a'); a.href = `mailto:hello@crafeed.com?subject=${encodeURIComponent('Chai and a chat')}&body=${encodeURIComponent(`Hi Crafeed,\n\nLet's grab chai. Write to me at ${to}.`)}`; a.textContent = 'Open it'; msg.replaceChildren('All written. ', a, ' and hit send.'); a.focus({ preventScroll: true }) }) }
 
 // ---- creative, strategy, sales, on one shaft. Press one and it knocks a bead into the next, and that one goes too
 { const line = $('#train .line'), P = $$('.part .m', line), beads = $$('.bead', line); let busy = false

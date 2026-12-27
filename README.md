@@ -1,8 +1,8 @@
 # Crafeed
 
-The Crafeed website. Crafeed is a performance marketing agency, and everything here is see-through: a shopping bag with a whole business running inside it, a computer with a disk in it, a machine full of balls, and every customer's logo rebuilt in clear plastic. Press things. They all do something.
+The Crafeed website. Crafeed is a performance marketing agency, and everything here is see-through: a phone with a feed you can roll and like, a computer with a disk in it, a machine full of balls, and every customer's logo rebuilt in clear plastic. Press things. They all do something.
 
-![Somebody presses the bag. Wheels turn, a coin goes up in a lift and rolls home](docs/gifs/laptop-top.gif)
+![Somebody likes a post, saves it and rolls the feed on to the next one](docs/gifs/laptop-top.gif)
 
 **Hosted version: [saitec.github.io/crafeed](https://saitec.github.io/crafeed/).** Change a line, push it, and it's live a few minutes later. That's the whole idea of this repo. The rest of this page is how to keep it that way.
 
@@ -150,7 +150,7 @@ node packages/site-checks/check.cjs scroll weight
 
 Agents like Claude Code open `AGENTS.md` first (`CLAUDE.md` just points to it). It tells them where things are, what they must never do, and how to prove a change works. A few habits get much better work out of them:
 
-- **Say what you want to see, not which file to edit.** "Make the gears in the bag turn slower" is enough.
+- **Say what you want to see, not which file to edit.** "Make the gears in the feed turn slower" is enough.
 - **Ask for a screenshot.** `npm run shots` takes every picture in this repo again. An agent that hasn't looked at the page is guessing.
 - **Let the checks argue for you.** An agent that says "done" with a failing check isn't done.
 - **When you correct it twice, write it down.** Put the rule in `AGENTS.md`, in one line. That's how it learns for good.

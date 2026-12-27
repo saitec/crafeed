@@ -4,7 +4,7 @@ import json,html,os,shutil,re,struct,sys
 os.chdir(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0,'.'); sys.dont_write_bytecode=True
 from words import *
 E=html.escape; SHEETS=json.load(open('site/machines/sheets.json'))
-BIG={n:round((SHEETS[n]['cell'][0]+128)*(2 if n in 'bag play knight tag' else 1.5)) for n in 'bag play knight tag mac sorter calendar chai flame mark'.split()}
+BIG={n:round((SHEETS[n]['cell'][0]+128)*(2 if n in 'feed play knight tag' else 1.5)) for n in 'feed play knight tag mac sorter calendar chai flame mark'.split()}
 def M(n,label='',cls='',style='',attrs='',small=False,eager=False,wide=''):
     """a machine: a picture for the day and one for the night. The live canvas is added when somebody touches it (machine.js). With a label it is a button, without one it is part of the button round it. small: beside words"""
     s=SHEETS[n]; x0,y0,x1,y1=s['bounds']; W,H=s['cell'][0]+128,s['cell'][1]+128; w,h=x1-x0,y1-y0; tag='button' if label else 'span'; a=f'type="button" aria-label="{E(label)}"' if label else 'aria-hidden="true"'; i='.i' if small else ''
@@ -33,16 +33,18 @@ def reel(files,name,cls=''):
     """a clear case with more than one picture in it. Press, and the next one slides in"""
     im=''.join(f'<img {"src" if i==0 else "data-src"}="{pic(f)}" alt="{E(name)}, picture {i+1}" loading="lazy"{" class=on" if i==0 else ""}>' for i,f in enumerate(files)); return f'<button class="case reel {cls}" type="button" aria-label="{E(name)}. Show the next one">{im}</button>'
 def proof(k,line): c=C[k]; return f'<a class="proof-line" href="#{k}"><b>{c[1]} {c[2]}</b><span>{NAMES[k]}. {line}</span></a>'
-# press the bag and it pays out: a real result, from a real customer. The first one is there before anybody presses
+# like a post and it pays out: a real result, from a real customer. The first one is there before anybody presses
 def paid(c,i): k,num,what=c[:3]; return f'<a href="#{k}"{" hidden" if i else ""}>{M(k,small=True,style=f"--w:{min(4.4,1.75*ratio(k)**.5):.2f}")}<span><b>{num}</b> {what}</span></a>'
+fx0,fy0,fx1,fy1=bound('feed'); at=SHEETS['feed']['at']['roll']   # the wheel is the one part a finger can turn without the page scrolling along
 hero=f"""<section class="hello wrap" id="hello">
-  <h1>We own *the outcome*.</h1>
-  <div class="start"><p>Sales, ads, and everything in between.</p>
-    <a class="key" href="#contact" data-pick="k-audit">Roast my ads</a>
+  <h1><span class="line-of">{TOP[0]} </span><span class="line-of">{TOP[1]} </span><span class="sr">{', '.join(TOP[2][:-1])} and {TOP[2][-1]}</span><b class="types" id="types" aria-hidden="true" data-words="{' '.join(TOP[2])}">{TOP[2][0]}</b></h1>
+  <div class="start"><p>{TOP[3]}</p>
+    <form class="hi" id="hi" novalidate><button class="key" type="button" id="hi-open">Grab some chai</button>
+      <div class="hi-mail" hidden><input id="hi-mail" name="email" type="email" placeholder="you@brand.com" aria-label="Your email" autocomplete="email" required><button class="key" type="submit">Start chatting</button></div>
+      <p class="msg" id="hi-msg" role="status"></p></form>
     <div class="paid" id="paid" aria-live="polite">{''.join(paid(c,i) for i,c in enumerate(CASES))}</div></div>
-  <div class="ad">{M('bag','A blue shopping bag with wheels, a lift and coins inside. Press it to see what came out for our customers',eager=True,wide='(max-width: 900px) 82vw, 44vw')}</div>
+  <div class="ad">{M('feed','A see-through phone with a feed inside. Press to like a post, use the left and right arrows for the next one',eager=True,wide='(max-width: 900px) 76vw, 36vw').replace('</button>',f'<i class="grab" style="left:{(at[0]-88-fx0)/(fx1-fx0)*100:.1f}%;top:{(at[1]-92-fy0)/(fy1-fy0)*100:.1f}%;width:{176/(fx1-fx0)*100:.1f}%;height:{184/(fy1-fy0)*100:.1f}%"></i></button>')}</div>
 </section>"""
-hero=B_(hero)
 def part(k,n,t): x0,y0,x1,y1=bound(k); return f'<li class="part"><div class="stand">{M(k,n+". Press it, and it passes it on",style=f"--w:{x1-x0:g};--y:{y0:g}",wide="(max-width: 700px) 80vw, 30vw")}</div><h3>{n}</h3><p>{t}</p></li>'
 layers=B_(f"""<section class="layers" id="layers">
   <div class="wrap"><h2>Strategy, creative and sales usually meet on the blame call. *Ours move together.*</h2></div>
@@ -116,7 +118,7 @@ R={k:read(k) for k in POSTS+['privacy','terms']}
 reading=top('Things *worth reading*.','From our blog. Best with something hot.')+f'<section class="wrap list posts">{"".join(f"""<div class="row"><a href="#{k}"><b>{R[k][0]}</b><span>{POST_NOTE[k]}</span></a></div>""" for k in POSTS)}</section>'
 questions=top('Things people ask us *over chai*.')+f'<section class="wrap ask one"><div>{ask(ASK)}</div></section><section class="wrap gloss"><h2>The three-letter words, <b>explained</b>.</h2><dl>{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a,b in GLOSSARY)}</dl></section>'
 def paper(k,back=True): return view(k,R[k][0],f'<article class="wrap paper"><h1><b>{R[k][0]}</b></h1>{R[k][1]}{f"<p><a href=#reading>More to read</a></p>" if back else ""}</article>')
-pages=view('home','Crafeed. We own the outcome',home)+view('work','Work',work)+''.join(story(i) for i in range(len(CASES)))+view('customers','Customers',customers)+view('services','Services',svc)+view('how','How we work',how)+view('about','About',about)+view('reading','Reading',reading)+''.join(paper(k) for k in POSTS)+view('questions','Questions',questions)+paper('privacy',False)+paper('terms',False)
+pages=view('home','Crafeed. Performance ads',home)+view('work','Work',work)+''.join(story(i) for i in range(len(CASES)))+view('customers','Customers',customers)+view('services','Services',svc)+view('how','How we work',how)+view('about','About',about)+view('reading','Reading',reading)+''.join(paper(k) for k in POSTS)+view('questions','Questions',questions)+paper('privacy',False)+paper('terms',False)
 
 contact=f"""<section class="contact wrap" id="contact"><form id="form" novalidate>
   <div class="cup"><div data-for="k-call">{M('chai','A glass of cutting chai. Press for a sip')}</div><div data-for="k-audit" hidden>{M('flame','A flame. Press to turn it up')}</div></div>
@@ -143,10 +145,10 @@ out=f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>Crafeed</title>
-<meta name="claude:search" content="Crafeed website. A performance marketing agency for D2C brands that signs up for sales, run on frontier AI agents and some incredible humans. Everything is see-through: a blue shopping bag with a coin lift inside, a play button, a chess knight and a price tag on one steel shaft, a ball machine, a clear computer with seven case studies, and every customer logo rebuilt as a clear plastic machine you can press. Light and dark. Chai and a chat, or Roast My Ads.">
+<meta name="claude:search" content="Crafeed website. A performance marketing agency for D2C brands that signs up for sales, run on frontier AI agents and some incredible humans. Everything is see-through: a blue phone with a feed you can roll, like and save, a play button, a chess knight and a price tag on one steel shaft, a ball machine, a clear computer with seven case studies, and every customer logo rebuilt as a clear plastic machine you can press. Light and dark. Chai and a chat, or Roast My Ads.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A performance marketing agency for D2C brands. We own the outcome: sales, ads, and everything in between. Frontier AI agents do the fast part, some incredible humans do the tasteful part."><meta name="theme-color" content="#faf9fb">
-<meta property="og:title" content="Crafeed. We own the outcome."><meta property="og:type" content="website"><meta property="og:url" content="{LIVE}"><meta property="og:description" content="Go on, press the bag."><meta property="og:image" content="{LIVE}img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Performance ads for D2C brands. We set up the system, own the outcome, get it done. Frontier AI agents do the fast part, some incredible humans do the tasteful part."><meta name="theme-color" content="#faf9fb">
+<meta property="og:title" content="Crafeed. Performance ads."><meta property="og:type" content="website"><meta property="og:url" content="{LIVE}"><meta property="og:description" content="Go on, like something."><meta property="og:image" content="{LIVE}img/share.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
 <script>{{let t;try{{t=localStorage.getItem('crafeed-lamp')}}catch{{}}document.documentElement.dataset.theme=t==='dark'?'dark':'light';document.documentElement.classList.add('js')}}</script>
 <link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>

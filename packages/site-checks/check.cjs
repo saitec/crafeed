@@ -27,6 +27,18 @@ const tests = {
       const to = decodeURIComponent(await p.getAttribute('#msg a', 'href')); must(to.startsWith('mailto:hello@crafeed.com') && to.includes('acme.co'), 'odd email: ' + to.slice(0, 120)); must(!errors.length, errors.join())
     }); return 'writes the right email'
   },
+  // the feed at the top: it likes, saves, rolls and pays out, the headline types, and the button turns into one box for an email
+  async hello() {
+    await run(async (p, _, errors) => {
+      await press(p); const paid = () => p.textContent('#paid a:not([hidden])'), was = await paid(), H = () => p.evaluate(() => document.documentElement.scrollHeight), look = () => p.evaluate(async () => { const { Workshop } = await import('./machines/workshop.js'); return [...Workshop.shared.seats].find((s) => s.name === 'feed').rig.look() })
+      const at = async (n) => { const [x, y] = await p.evaluate(async (n) => { const f = (await import('./machines/sheets.js')).default.feed, r = document.querySelector('.ad .m').getBoundingClientRect(), [a, b, c, d] = f.bounds, q = f.at[n]; return [r.left + (q[0] - a) / (c - a) * r.width, r.top + (q[1] - b) / (d - b) * r.height] }, n); return [x, y] }
+      const tap = async (n) => { await p.mouse.click(...await at(n), { delay: 80 }); await p.waitForTimeout(400) }
+      await tap('heart'); must((await look()).liked[0] === 1, 'the heart does nothing'); must(await paid() !== was, 'a like brings no result'); await tap('save'); must((await look()).saved[0] === 1, 'it does not save'); await tap('roll'); must((await look()).goal === 1, 'the wheel does not roll it')
+      const a = await at('talk'), b = await at('play'); await p.mouse.move(a[0], a[1] + 40); await p.mouse.down(); await p.mouse.move(b[0], b[1] + 60, { steps: 6 }); await p.waitForTimeout(200); await p.mouse.up(); must((await look()).goal === 2, 'pulling does not roll it')
+      const word = await p.textContent('#types'); await p.waitForFunction((w) => { const t = document.querySelector('#types').textContent; return t.length > 3 && t !== w && !w.startsWith(t) }, word, { timeout: 15000 })
+      const h = await H(); await p.click('#hi-open'); must(await p.evaluate(() => document.activeElement.id === 'hi-mail'), 'the email box is not ready to type in'); await p.fill('#hi-mail', 'a@b.co'); await p.click('#hi [type=submit]'); const to = decodeURIComponent(await p.getAttribute('#hi-msg a', 'href')); must(to.startsWith('mailto:hello@crafeed.com') && to.includes('a@b.co'), 'odd email: ' + to); must(await H() === h, 'the page changed its height'); must(!errors.length, errors.join())
+    }); return 'likes, saves, rolls, types, says hello'
+  },
   // every machine on the site is packed, comes alive, can be pressed, and settles again
   async machines() {
     const names = [...new Set([...fs.readFileSync(path.join(DIST, 'index.html'), 'utf8').matchAll(/data-m="(\w+)"/g)].map((m) => m[1]))]

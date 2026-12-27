@@ -1,4 +1,6 @@
 # Every word, number and quote on the site. Facts come from crafeed.com. Never add one you can't point to.
+# the top of the page: the last word of the headline types itself, one after the other
+TOP=('Performance ads','that bridge your',['revenue','creative','strategy','numbers','ROAS'],'We set up the system, own the outcome, get it done.')
 B='https://crafeed.com'
 LIVE='https://saitec.github.io/crafeed/' # where this build is published, for the picture people see when they share it
 MAIL='hello@crafeed.com'; TEL='+91 935 460 9592'

@@ -72,8 +72,8 @@ def pack(t):
     sh={}
     for n in ['']+solo:
         x0,y0,x1,y1=S['cast'][n] if n else (-64,-64,w+64,h+64); s=raw(d+f'/l_shadow{"_"+n if n else ""}.png'); s=cv2.GaussianBlur(srgb(np.clip(s/paper_of(s),0,1)),(0,0),.7); l=s.mean(-1,keepdims=True); c=cv2.GaussianBlur(s-l,(0,0),9); s=np.clip(l+c,0,1); q=s.min(-1,keepdims=True); s=s**(1-.60*(1-(s.max(-1,keepdims=True)-q)/np.maximum(1-q,.02))); far=cv2.GaussianBlur(cv2.warpAffine(s,np.float32([[1,0,11],[0,1,15]]),s.shape[1::-1],borderValue=(1,1,1)),(0,0),11); g=far.mean(-1,keepdims=True)*.72+far*.28; s=np.clip(s,0,1)**.92*g**.22; M=[mask(d+f'/m_p_{n}.png')] if n else [bm]+[mask(d+f'/m_p_{k}.png') for k in S['boxes'] if k not in solo+S.get('quiet',[])]
-        s=np.clip(glow(s*ground(np.maximum.reduce(M),w,h,x0,y0,x1,y1),mine(n) if n else [c for c in C if c['layer'][2:] not in solo],x0,y0,x1,y1),0,1); sh[n]=(s,(x0,y0)); items['shadow'+('_'+n if n else '')]=(np.dstack([s,np.ones(s.shape[:2],np.float32)]),(x0*K,y0*K))
-    least=max(a.shape[1] for a,_ in items.values()); (pos,H),WW=min(((shelves(items,x),x) for x in range(-(-least//64)*64,2049,64)),key=lambda q:(q[0][1]*q[1],q[1])); H+=H%2; A=np.zeros((H,WW,4),np.float32)
+        s=np.clip(glow(s*ground(np.maximum.reduce(M),w,h,x0,y0,x1,y1),mine(n) if n else [c for c in C if c['layer'][2:] not in solo+S.get('quiet',[])],x0,y0,x1,y1),0,1); sh[n]=(s,(x0,y0)); items['shadow'+('_'+n if n else '')]=(np.dstack([s,np.ones(s.shape[:2],np.float32)]),(x0*K,y0*K))
+    least=max(a.shape[1] for a,_ in items.values()); (pos,H),WW=min(((shelves(items,x),x) for x in range(-(-least//64)*64,2049,64)),key=lambda q:(q[0][1]>4096,q[0][1]*q[1],q[1])); H+=H%2; A=np.zeros((H,WW,4),np.float32)   # some phones can't hold a picture taller than 4096
     for k,(a,_) in items.items(): x,y=pos[k]; A[y:y+a.shape[0],x:x+a.shape[1]]=a
     e=A.sum(-1)==0
     if e.any(): i=nd.distance_transform_edt(e,return_distances=False,return_indices=True); A[...,:3]=A[...,:3][i[0],i[1]]

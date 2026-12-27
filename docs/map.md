@@ -7,7 +7,7 @@ Two drawings: every page and what's on it, and everything the site can be doing 
 ```mermaid
 flowchart LR
   home(["Home"])
-  home --> h1["We own the outcome: the bag, and what came out"] --> h2["Strategy, creative and sales, on one shaft"] --> h3["Machines make plenty, people pick"] --> h8["The leak, the score, Monday, the second order"] --> h4["What we do"] --> h5["It worked for them"] --> h6["Founders"] --> h7["Every customer, on one table"] --> h9["Questions"] --> note{{"The note: chai, or roast my ads"}}
+  home --> h1["Performance ads: the feed, and what came out"] --> h2["Strategy, creative and sales, on one shaft"] --> h3["Machines make plenty, people pick"] --> h8["The leak, the score, Monday, the second order"] --> h4["What we do"] --> h5["It worked for them"] --> h6["Founders"] --> h7["Every customer, on one table"] --> h9["Questions"] --> note{{"The note: chai, or roast my ads"}}
 
   home --> work["Work"]
   work --> cosmix["Cosmix, 7x"] & necesera["NeceSera, 2x"] & dressfolk["Dressfolk, 3x"] & countrybean["Country Bean, 124%"] & oddgiraffe["Odd Giraffe, 120%"] & myavni["My Avni, 40%"] & petsy["Petsy, lower CAC"]
@@ -65,12 +65,18 @@ stateDiagram-v2
       Resting --> Picture: out of view and others were touched since
     }
     --
-    state "The bag" as A {
-      [*] --> Queue
-      Queue --> Lift: press, the wheels turn and a coin goes up
-      Lift --> Rolling: down the rails, past the bell
-      Rolling --> Queue: back in line
-      note right of Lift: each press shows the next customer's result
+    state "The feed" as A {
+      [*] --> Post
+      Post --> Post: like, comment, send, save, play
+      Post --> Rolling: pull it, turn the wheel, or left and right arrows
+      Rolling --> Post: it stops on the next one
+      note right of Post: each like shows the next customer's result
+    }
+    --
+    state "The first hello" as H {
+      [*] --> Button
+      Button --> Email: grab some chai
+      Email --> Mail: start chatting, the mail is written for you
     }
     --
     state "Three machines, one shaft" as A2 {
