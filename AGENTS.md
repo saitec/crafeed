@@ -41,7 +41,7 @@ The Crafeed website: one static page full of see-through plastic machines. They 
 - Every machine has a day picture and a night picture, painted by the same code as the live one, so waking it up shifts nothing. They are what you see on slow connections, without WebGL and when the graphics card is lost.
 - A customer's logo is the brand's own current one, in its real colour, from its own site. No tile and no coin round it. Black logos use `T.SMOKE`; the painter turns them pale at night so they stay readable.
 - The feed's phone is a hollow gray frame with a little blue on its edges. The page shows through it, the colour comes from what is in the posts, and it stays airy. Its stories are customers: the symbol from their own logo.
-- No sound, and no switches for light or sound: light and dark follow the device.
+- One quiet switch in the header does light and sound together: lights on, the buttons click, lights off, all quiet. Until it is pressed the device decides. Keep it small.
 - Metal is silver. Gold only if it is a brand's own colour.
 - Never change the page's height while someone scrolls. Respect `prefers-reduced-motion`.
 - Type is Inter Tight: headings at 250 and lowercase on screen, words at 370, a hairline above every section, and title, words, picture side by side on a laptop. On a phone the words come first, then the machine.
@@ -56,4 +56,4 @@ Short, casual, a bit funny, true. No em dashes, no hype, no counting things for 
 1. `npm run check` says `all good`.
 2. You took a screenshot of what changed, on phone and laptop, light and dark, and looked at it.
 3. If the look changed, the pictures in `docs/screenshots`, the films in `docs/film` and the GIFs in `docs/gifs` are new. Every release gets all of them.
-4. You said what you could not check. Real phones always belong on that list.
+4. You said what you could not check. Real phones and sound always belong on that list.

@@ -57,7 +57,7 @@ apps/web/                     the website
   words.py                    every word, number and quote on the site
   reading/                    the blog posts, privacy, terms
   build.py                    turns those into one page
-  site/                       styles, pictures, and the code that runs
+  site/                       styles, pictures, sounds, and the code that runs
     machines/                 every machine: how it's painted, how it moves
   dist/                       what gets published (made by the build, never edited)
 packages/
@@ -122,7 +122,7 @@ The checks open the site in a real browser on a phone-sized and a laptop-sized s
 | `weightPhone`, `weightLaptop` | too much has to load before the first machine runs |
 | `machines` | a machine is missing, comes up empty, or never settles after a press |
 | `layers` | a push on the first of the three machines stops reaching the others |
-| `dark` | the site ignores that your device is set to dark |
+| `dark` | the light switch forgets, ignores your device, or moves the page |
 | `turns` | going from page to page gets stuck, or back forgets where you were |
 | `pagesPhone`, `pagesLaptop` | anything scrolls sideways, text is tiny, a button is too small, or a link goes nowhere |
 | `form` | the form stops writing the right email |
@@ -210,7 +210,7 @@ The way this repo is set up is a skill you can reuse. It lives in [skills/go-liv
 
 ## Still not perfect
 
-- Nobody has measured how smooth it is on real phones.
+- Nobody has measured how smooth it is on real phones, or listened to the button sounds.
 - Several logos were rebuilt from small files from the old site. If a brand has a better file, put it in `packages/forge/logos` and mould it again.
 - The ads and portraits are small files from the old site too. They go a bit soft on very large screens.
 - "We promise outcomes" is a promise. Make sure the contracts say the same.

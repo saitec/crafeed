@@ -104,8 +104,9 @@ stateDiagram-v2
     --
     state "The room" as R {
       [*] --> Light
-      Light --> Dark: the device goes dark
-      Dark --> Light: the device goes light
+      Light --> Dark: the switch, or the device goes dark
+      Dark --> Light: the switch, or the device goes light
+      note right of Dark: the buttons are quiet
     }
     --
     state "From page to page" as S {
@@ -129,4 +130,4 @@ stateDiagram-v2
   }
 ```
 
-Nothing is remembered for the next visit.
+The light switch is remembered for the next visit. Nothing else is.
